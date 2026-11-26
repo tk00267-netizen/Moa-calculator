@@ -1,0 +1,2580 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>모아스터디카페 카운터 계산기</title>
+
+  <!-- PWA Manifest & Icons (Vercel HTTPS Hosting) -->
+  <link rel="manifest" href="/manifest.json">
+  <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+  <link rel="apple-touch-icon" sizes="192x192" href="/icon-192.png">
+  <meta name="theme-color" content="#0f172a">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="MOA 계산기">
+
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-soft: #f8fafc;
+      --navy: #0f172a;
+      --slate: #334155;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --primary-soft: #eff6ff;
+      --green: #15803d;
+      --green-soft: #dcfce7;
+      --amber: #b45309;
+      --amber-soft: #fef3c7;
+      --red: #b91c1c;
+      --red-soft: #fee2e2;
+      --radius: 14px;
+      --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+      --bottom-nav-h: 68px;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+      background: var(--bg);
+      color: var(--navy);
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Header */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+      color: #fff;
+      padding: calc(12px + env(safe-area-inset-top)) 16px 12px;
+      box-shadow: 0 2px 12px rgba(15, 23, 42, 0.22);
+    }
+    .header-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand-badge {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: rgba(56, 189, 248, 0.2);
+      border: 1px solid rgba(147, 197, 253, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 13px;
+      letter-spacing: 0.5px;
+      color: #e0f2fe;
+    }
+    .brand-title { font-size: 16px; font-weight: 800; letter-spacing: -0.3px; }
+    .brand-sub { font-size: 11px; color: #cbd5e1; }
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .hdr-select {
+      background: rgba(255,255,255,0.14);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.28);
+      border-radius: 9px;
+      padding: 6px 8px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .hdr-select option { color: var(--navy); background: #fff; }
+    .hdr-btn {
+      background: rgba(255,255,255,0.15);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.28);
+      border-radius: 9px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+    }
+    .hdr-btn:hover { background: rgba(255,255,255,0.24); }
+    .hdr-btn.install-ready {
+      background: #38bdf8;
+      color: #0f172a;
+      border-color: #7dd3fc;
+      animation: pulseGlow 2.2s infinite;
+    }
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.55); }
+      50% { box-shadow: 0 0 0 7px rgba(56, 189, 248, 0); }
+    }
+
+    /* Install Banner (shown when native PWA install is available) */
+    .install-banner {
+      display: none;
+      background: linear-gradient(90deg, #0284c7, #2563eb);
+      color: #fff;
+      padding: 10px 16px;
+    }
+    .install-banner.show { display: block; }
+    .install-banner-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .install-banner-btn {
+      background: #fff;
+      color: #0f172a;
+      border: none;
+      border-radius: 8px;
+      padding: 7px 14px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    /* Desktop Top Tabs */
+    .desktop-nav {
+      max-width: 1120px;
+      margin: 14px auto 0;
+      padding: 0 16px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+    .nav-tab {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 10px;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--slate);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+    .nav-tab:hover { border-color: #93c5fd; background: #f8fafc; }
+    .nav-tab.active {
+      background: var(--navy);
+      color: #fff;
+      border-color: var(--navy);
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.18);
+    }
+
+    /* Main Container */
+    .main-wrap {
+      max-width: 1120px;
+      margin: 14px auto 32px;
+      padding: 0 16px;
+    }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* Grid & Cards */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 16px;
+      align-items: start;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+    }
+    .card + .card { margin-top: 14px; }
+    .card-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--navy);
+      margin: 0 0 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .badge-blue { background: var(--primary-soft); color: var(--primary-dark); }
+    .badge-green { background: var(--green-soft); color: var(--green); }
+    .badge-amber { background: var(--amber-soft); color: var(--amber); }
+    .badge-red { background: var(--red-soft); color: var(--red); }
+    .badge-slate { background: #e2e8f0; color: var(--slate); }
+
+    /* Pills & Preset Grids */
+    .pill-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .pill-btn {
+      padding: 8px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--slate);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      min-height: 38px;
+    }
+    .pill-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    .preset-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
+      gap: 8px;
+    }
+    .preset-card {
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      border-radius: 11px;
+      padding: 10px;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.12s ease;
+      min-height: 62px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .preset-card:hover { border-color: #93c5fd; background: #f8fafc; }
+    .preset-card.selected {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.15);
+    }
+    .preset-name { font-size: 13px; font-weight: 800; color: var(--navy); }
+    .preset-meta { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .preset-price { font-size: 14px; font-weight: 800; color: var(--primary-dark); margin-top: 5px; }
+
+    /* Form Controls */
+    .form-row {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .form-row-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .field { margin-bottom: 10px; }
+    .field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--slate);
+      margin-bottom: 5px;
+    }
+    .input, .select {
+      width: 100%;
+      min-height: 44px;
+      padding: 10px 12px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 10px;
+      font-size: 16px; /* Prevents mobile zoom */
+      font-weight: 600;
+      color: var(--navy);
+      background: #fff;
+    }
+    .input:focus, .select:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+
+    /* Checkboxes & Toggle Boxes */
+    .check-box {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 11px 12px;
+      border-radius: 11px;
+      border: 1.5px solid #bbf7d0;
+      background: #f0fdf4;
+      cursor: pointer;
+      margin: 10px 0;
+      user-select: none;
+    }
+    .check-box input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      margin: 1px 0 0;
+      accent-color: #16a34a;
+      flex-shrink: 0;
+    }
+    .check-box.amber {
+      border-color: #fde68a;
+      background: #fffbeb;
+    }
+    .check-box.amber input[type="checkbox"] { accent-color: #d97706; }
+    .check-box-title { font-size: 13px; font-weight: 800; color: var(--navy); }
+    .check-box-sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+
+    /* Alert & Info Boxes */
+    .alert-box {
+      border-radius: 11px;
+      padding: 11px 12px;
+      font-size: 12.5px;
+      margin: 10px 0;
+      line-height: 1.5;
+    }
+    .alert-amber { background: var(--amber-soft); border: 1px solid #fcd34d; color: #78350f; }
+    .alert-blue { background: var(--primary-soft); border: 1px solid #bfdbfe; color: #1e3a8a; }
+    .alert-green { background: var(--green-soft); border: 1px solid #86efac; color: #14532d; }
+    .alert-red { background: var(--red-soft); border: 1px solid #fca5a5; color: #7f1d1d; }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 42px;
+      padding: 9px 14px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.12s ease;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-dark { background: var(--navy); color: #fff; }
+    .btn-outline { background: #fff; color: var(--slate); border-color: #cbd5e1; }
+    .btn-outline:hover { background: #f8fafc; }
+    .btn-amber { background: #d97706; color: #fff; }
+    .btn-sm { min-height: 34px; padding: 6px 10px; font-size: 12px; }
+    .btn-full { width: 100%; }
+
+    /* Result Summary Card */
+    .result-hero {
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      color: #fff;
+      border-radius: 13px;
+      padding: 16px;
+      margin-bottom: 12px;
+    }
+    .result-hero.green { background: linear-gradient(135deg, #14532d 0%, #15803d 100%); }
+    .result-hero.amber { background: linear-gradient(135deg, #78350f 0%, #b45309 100%); }
+    .result-label { font-size: 12px; color: rgba(255,255,255,0.8); font-weight: 600; }
+    .result-big { font-size: 28px; font-weight: 900; letter-spacing: -0.6px; margin: 4px 0; }
+    .result-sub { font-size: 12.5px; color: rgba(255,255,255,0.88); }
+
+    .kv-list { border-top: 1px solid var(--border); margin-top: 10px; }
+    .kv-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 0;
+      border-bottom: 1px solid #f1f5f9;
+      font-size: 13px;
+    }
+    .kv-key { color: var(--muted); font-weight: 600; }
+    .kv-val { color: var(--navy); font-weight: 800; text-align: right; }
+
+    /* Copy Script Box */
+    .script-box {
+      background: #f8fafc;
+      border: 1px dashed #94a3b8;
+      border-radius: 10px;
+      padding: 11px 12px;
+      font-size: 12.5px;
+      color: var(--slate);
+      white-space: pre-wrap;
+      margin-top: 12px;
+      line-height: 1.55;
+    }
+
+    /* Queue Chips (Tab 4 Extensions) */
+    .chip-list { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+      border: 1px solid #bfdbfe;
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .chip button {
+      background: none;
+      border: none;
+      color: #ef4444;
+      font-weight: 900;
+      cursor: pointer;
+      padding: 0 2px;
+      font-size: 14px;
+      line-height: 1;
+    }
+
+    /* Sub-mode Segment Control */
+    .seg-bar {
+      display: flex;
+      background: #e2e8f0;
+      border-radius: 11px;
+      padding: 4px;
+      gap: 4px;
+      margin-bottom: 14px;
+    }
+    .seg-btn {
+      flex: 1;
+      border: none;
+      background: transparent;
+      border-radius: 8px;
+      padding: 9px 8px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--slate);
+      cursor: pointer;
+    }
+    .seg-btn.active {
+      background: #fff;
+      color: var(--navy);
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.12);
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(15, 23, 42, 0.6);
+      padding: 16px;
+      overflow-y: auto;
+    }
+    .modal-backdrop.open { display: flex; align-items: flex-start; justify-content: center; }
+    .modal-card {
+      background: #fff;
+      width: 100%;
+      max-width: 760px;
+      border-radius: 16px;
+      margin: 20px auto;
+      overflow: hidden;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.28);
+    }
+    .modal-head {
+      background: var(--navy);
+      color: #fff;
+      padding: 14px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .modal-head h3 { margin: 0; font-size: 15px; font-weight: 800; }
+    .modal-close {
+      background: rgba(255,255,255,0.16);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      width: 32px;
+      height: 32px;
+      font-size: 18px;
+      cursor: pointer;
+    }
+    .modal-body { padding: 16px 18px 22px; max-height: 78vh; overflow-y: auto; }
+    .mini-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+      margin-bottom: 14px;
+    }
+    .mini-table th, .mini-table td {
+      border: 1px solid var(--border);
+      padding: 7px 8px;
+      text-align: center;
+    }
+    .mini-table th { background: #f1f5f9; font-weight: 800; color: var(--navy); }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(24px + env(safe-area-inset-bottom));
+      transform: translateX(-50%) translateY(20px);
+      background: rgba(15, 23, 42, 0.94);
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 200;
+      white-space: nowrap;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* Mobile Bottom Tab Bar */
+    .mobile-nav {
+      display: none;
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 50;
+      background: #fff;
+      border-top: 1px solid var(--border);
+      padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
+      box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.08);
+    }
+    .mobile-nav-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+    }
+    .m-tab {
+      border: none;
+      background: transparent;
+      padding: 6px 4px;
+      border-radius: 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .m-tab .ico { font-size: 18px; line-height: 1; }
+    .m-tab.active {
+      color: var(--primary-dark);
+      background: var(--primary-soft);
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 860px) {
+      .grid-2 { grid-template-columns: 1fr; }
+      .desktop-nav { display: none; }
+      .mobile-nav { display: block; }
+      .main-wrap { margin-bottom: calc(var(--bottom-nav-h) + 28px + env(safe-area-inset-bottom)); padding: 0 12px; }
+      .card { padding: 14px; }
+      .preset-grid { grid-template-columns: repeat(2, 1fr); }
+      .form-row, .form-row-3 { grid-template-columns: 1fr; }
+      .toast { bottom: calc(var(--bottom-nav-h) + 16px + env(safe-area-inset-bottom)); }
+      .brand-sub { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-badge">MOA</div>
+        <div>
+          <div class="brand-title">모아스터디카페 계산기</div>
+          <div class="brand-sub">요금 조회 · 좌석 변경 · 법정 환불 · 연장 만료일</div>
+        </div>
+      </div>
+      <div class="header-actions">
+        <select id="roundUnit" class="hdr-select" title="원단위 절사 기준">
+          <option value="10">10원 절사</option>
+          <option value="100">100원 절사</option>
+          <option value="1000">1,000원 절사</option>
+          <option value="1">절사 없음</option>
+        </select>
+        <button type="button" class="hdr-btn" id="btnOpenPriceModal">📋 요금표</button>
+        <button type="button" class="hdr-btn" id="btnHeaderInstall">📲 앱 설치</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Native PWA Install Prompt Banner -->
+  <div id="installBanner" class="install-banner">
+    <div class="install-banner-inner">
+      <span>📱 홈 화면에 앱으로 설치하면 주소창 없이 오프라인에서도 바로 실행됩니다!</span>
+      <button type="button" class="install-banner-btn" id="btnBannerInstall">지금 앱 설치하기</button>
+    </div>
+  </div>
+
+  <!-- Desktop Top Nav -->
+  <nav class="desktop-nav" aria-label="주 메뉴">
+    <button type="button" class="nav-tab active" data-tab="tab1">💳 1. 요금 조회</button>
+    <button type="button" class="nav-tab" data-tab="tab2">🔄 2. 좌석 변경</button>
+    <button type="button" class="nav-tab" data-tab="tab3">🧾 3. 환불 계산</button>
+    <button type="button" class="nav-tab" data-tab="tab4">📅 4. 연장 · 만료</button>
+  </nav>
+
+  <!-- Main Content -->
+  <main class="main-wrap">
+
+    <!-- ==================== TAB 1: 요금 조회 & 비표준 산정 ==================== -->
+    <section id="tab1" class="tab-panel active">
+      <div class="grid-2">
+        <div>
+          <div class="card">
+            <div class="card-title">
+              <span>이용권 카테고리 선택</span>
+              <span class="badge badge-blue">공식 요금표 5종 반영</span>
+            </div>
+            <div class="pill-row" id="t1CatPills">
+              <button type="button" class="pill-btn active" data-cat="single">1회 이용권</button>
+              <button type="button" class="pill-btn" data-cat="time">시간제(자유석)</button>
+              <button type="button" class="pill-btn" data-cat="freePeriod">기간제(자유석)</button>
+              <button type="button" class="pill-btn" data-cat="vip">고정석 특실</button>
+              <button type="button" class="pill-btn" data-cat="singleRoom">고정석 1인실</button>
+              <button type="button" class="pill-btn" data-cat="multiRoom">고정석 다인실</button>
+            </div>
+            <div class="preset-grid" id="t1PresetGrid"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">
+              <span>표에 없는 시간 / 일수 직접 산정</span>
+              <span class="badge badge-slate">자동 보간 계산</span>
+            </div>
+            <div class="form-row">
+              <div class="field" id="t1SubSeatWrap" style="display:none;">
+                <label for="t1SubSeat">좌석 구분 (1회권)</label>
+                <select id="t1SubSeat" class="select">
+                  <option value="자유석">자유석 (2~12시간)</option>
+                  <option value="1인실">1인실 (2~8시간)</option>
+                  <option value="특실">특실 (2~8시간)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="t1CustomVal" id="t1CustomLabel">직접 입력할 일수 / 시간</label>
+                <input type="number" id="t1CustomVal" class="input" min="1" placeholder="예: 7, 20, 45">
+              </div>
+              <div class="field">
+                <label for="t1StartDate">결제(시작) 일자</label>
+                <input type="date" id="t1StartDate" class="input">
+              </div>
+            </div>
+            <button type="button" class="btn btn-outline btn-sm" id="t1ClearCustom">선택한 정가 프리셋으로 돌아가기</button>
+          </div>
+        </div>
+
+        <div>
+          <div class="card">
+            <div class="card-title">
+              <span>결제 금액 및 유효기간 결과</span>
+              <span class="badge badge-green" id="t1ModeBadge">정가 프리셋</span>
+            </div>
+
+            <label class="check-box">
+              <input type="checkbox" id="t1CashCheck">
+              <div>
+                <div class="check-box-title">💵 현금결제 할인 적용</div>
+                <div class="check-box-sub">10만(-5천) · 20만(-1만) · 40만(-1.5만) · 50만(-2만) · 80만(-2.5만) · 90만(-3만)</div>
+              </div>
+            </label>
+
+            <div class="result-hero" id="t1Hero">
+              <div class="result-label" id="t1HeroTitle">선택된 이용권</div>
+              <div class="result-big" id="t1HeroPrice">0원</div>
+              <div class="result-sub" id="t1HeroSub">유효기간 및 만료일 안내</div>
+            </div>
+
+            <div class="kv-list" id="t1KvList"></div>
+            <div id="t1ExtraAlert"></div>
+
+            <div class="script-box" id="t1Script"></div>
+            <button type="button" class="btn btn-dark btn-full" style="margin-top:10px;" id="t1CopyBtn">📋 고객 안내 문구 복사</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: 좌석 변경 (업/다운그레이드 + 현금가 자동 연동) ==================== -->
+    <section id="tab2" class="tab-panel">
+      <div class="pill-row" style="margin-bottom:12px;">
+        <button type="button" class="btn btn-outline btn-sm" id="t2Ex1">📌 예시1: 1인실 2개월→특실 (카드, 10일 사용)</button>
+        <button type="button" class="btn btn-outline btn-sm" id="t2Ex2">💵 예시2: 1인실 3개월→특실 (현금가 연동, 30일)</button>
+        <button type="button" class="btn btn-outline btn-sm" id="t2Ex3">⬇️ 예시3: 1인실 2개월→자유석 (다운그레이드)</button>
+      </div>
+
+      <div class="grid-2">
+        <div>
+          <!-- Box 1: Existing Pass -->
+          <div class="card">
+            <div class="card-title">
+              <span>1. 기존 이용권 정보</span>
+              <span class="badge badge-slate" id="t2OldPriceBadge">카드가 기준</span>
+            </div>
+            <div class="field">
+              <label for="t2OldPreset">기존 이용권 프리셋 선택</label>
+              <select id="t2OldPreset" class="select"></select>
+            </div>
+            <div class="form-row">
+              <div class="field">
+                <label for="t2TotalDays">기존 총 기간 (일)</label>
+                <input type="number" id="t2TotalDays" class="input" min="1" value="60">
+              </div>
+              <div class="field">
+                <label for="t2OldPaid">기존 실제 결제액 (원)</label>
+                <input type="number" id="t2OldPaid" class="input" min="0" step="1000" value="290000">
+              </div>
+            </div>
+
+            <label class="check-box">
+              <input type="checkbox" id="t2CashSync">
+              <div>
+                <div class="check-box-title">💵 기존 이용권 현금가 적용 (2번 변경 좌석도 현금가 자동 연동)</div>
+                <div class="check-box-sub">체크 시 1번 결제액과 2번 변경 좌석 기준가가 동시에 현금할인가로 맞춰집니다.</div>
+              </div>
+            </label>
+
+            <!-- Smart Manual Cash Price Detector -->
+            <div id="t2ManualCashAlert" class="alert-box alert-amber" style="display:none;">
+              <div style="font-weight:800; margin-bottom:6px;">⚠️ 현금 할인가가 수기 입력되었습니다!</div>
+              <div id="t2ManualCashMsg" style="margin-bottom:8px;"></div>
+              <button type="button" class="btn btn-amber btn-sm" id="t2BtnAutoSync">✓ 2번도 현금가로 자동 연동하기</button>
+            </div>
+          </div>
+
+          <!-- Box 2: Target Seat & Usage Days -->
+          <div class="card">
+            <div class="card-title">
+              <span>2. 변경할 좌석 및 사용 기간</span>
+              <span class="badge badge-slate" id="t2NewPriceBadge">카드가 기준</span>
+            </div>
+            <div class="form-row">
+              <div class="field">
+                <label for="t2NewSeat">변경할 좌석 등급</label>
+                <select id="t2NewSeat" class="select">
+                  <option value="vip">고정석 특실</option>
+                  <option value="singleRoom">고정석 1인실</option>
+                  <option value="multiRoom">고정석 다인실</option>
+                  <option value="freePeriod">기간제 자유석</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="t2NewFullPrice">변경 좌석 동일기간 기준가 (원)</label>
+                <input type="number" id="t2NewFullPrice" class="input" min="0" step="1000" value="350000">
+              </div>
+            </div>
+            <div id="t2NewPriceHint" style="font-size:12px; color:var(--muted); margin:-4px 0 8px;"></div>
+
+            <!-- Exception unsync option (only visible when Box 1 cash sync is ON) -->
+            <label class="check-box amber" id="t2UnsyncWrap" style="display:none;">
+              <input type="checkbox" id="t2UnsyncNew">
+              <div>
+                <div class="check-box-title">예외: 2번 변경 좌석은 카드가 기준으로 계산 (연동 해제)</div>
+                <div class="check-box-sub">기존은 현금 결제였지만 변경 좌석은 카드 정가로 비교할 때만 체크하세요.</div>
+              </div>
+            </label>
+
+            <div class="seg-bar" style="margin-top:12px;">
+              <button type="button" class="seg-btn active" data-t2mode="days">사용 일수 직접 입력</button>
+              <button type="button" class="seg-btn" data-t2mode="dates">시작일 · 변경일 선택</button>
+            </div>
+
+            <div id="t2DaysBox">
+              <div class="field">
+                <label for="t2UsedDays">이미 사용한 일수 (일)</label>
+                <input type="number" id="t2UsedDays" class="input" min="0" value="10">
+              </div>
+            </div>
+            <div id="t2DatesBox" style="display:none;">
+              <div class="form-row">
+                <div class="field">
+                  <label for="t2StartDate">기존 시작일</label>
+                  <input type="date" id="t2StartDate" class="input">
+                </div>
+                <div class="field">
+                  <label for="t2ChangeDate">좌석 변경일</label>
+                  <input type="date" id="t2ChangeDate" class="input">
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Result Panel -->
+        <div>
+          <div class="card">
+            <div class="card-title">
+              <span>좌석 변경 정산 결과</span>
+              <span class="badge badge-blue" id="t2DirectionBadge">업그레이드</span>
+            </div>
+
+            <div id="t2MismatchWarn" class="alert-box alert-amber" style="display:none;"></div>
+
+            <div class="result-hero" id="t2Hero">
+              <div class="result-label" id="t2HeroLabel">고객 추가 결제 금액</div>
+              <div class="result-big" id="t2HeroAmount">0원</div>
+              <div class="result-sub" id="t2HeroSub">잔여 기간 기준 차액 산정</div>
+            </div>
+
+            <!-- Extra cash discount on upgrade diff (hidden when both 1 & 2 already synced to cash price) -->
+            <label class="check-box" id="t2DiffCashWrap" style="display:none;">
+              <input type="checkbox" id="t2DiffCashCheck">
+              <div>
+                <div class="check-box-title">💵 추가 결제액(10만원 이상) 현금할인 적용</div>
+                <div class="check-box-sub">카드가 기준 차액이 10만원 이상이고 추가금을 현금 결제할 때 체크하세요.</div>
+              </div>
+            </label>
+
+            <div class="kv-list" id="t2KvList"></div>
+            <div id="t2DowngradeBox"></div>
+
+            <div class="script-box" id="t2Script"></div>
+            <button type="button" class="btn btn-dark btn-full" style="margin-top:10px;" id="t2CopyBtn">📋 변경 안내 문구 복사</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: 독서실 환불 계산기 ==================== -->
+    <section id="tab3" class="tab-panel">
+      <div class="seg-bar">
+        <button type="button" class="seg-btn active" data-t3mode="legal">법정 독서실 기준 (별표 4)</button>
+        <button type="button" class="seg-btn" data-t3mode="store">매장 일할 정산 (PDF 3p)</button>
+        <button type="button" class="seg-btn" data-t3mode="time">시간제 환불</button>
+      </div>
+
+      <div class="grid-2">
+        <div>
+          <!-- Mode A: Legal -->
+          <div id="t3LegalCard" class="card">
+            <div class="card-title">
+              <span>법정 독서실 환불 입력</span>
+              <span class="badge badge-blue">학원법 시행령 별표4 (2020.3.31 현행)</span>
+            </div>
+            <div class="field">
+              <label for="t3LegalPreset">이용권 선택 (또는 아래 금액 직접 입력)</label>
+              <select id="t3LegalPreset" class="select"></select>
+            </div>
+            <label class="check-box">
+              <input type="checkbox" id="t3LegalCash">
+              <div>
+                <div class="check-box-title">💵 현금 할인가로 납부한 건</div>
+                <div class="check-box-sub">체크 시 실제 납부액이 현금할인가로 자동 반영됩니다.</div>
+              </div>
+            </label>
+            <div class="form-row-3">
+              <div class="field">
+                <label for="t3LegalPaid">실제 납부액 (원)</label>
+                <input type="number" id="t3LegalPaid" class="input" step="1000" value="150000">
+              </div>
+              <div class="field">
+                <label for="t3LegalTotalDays">총 등록 기간 (일)</label>
+                <input type="number" id="t3LegalTotalDays" class="input" min="1" value="30">
+              </div>
+              <div class="field">
+                <label for="t3LegalDailyFee">게시 1일 요금 (원)</label>
+                <input type="number" id="t3LegalDailyFee" class="input" step="500" value="10000">
+              </div>
+            </div>
+            <div class="form-row-3">
+              <div class="field">
+                <label for="t3LegalStart">사용 시작일</label>
+                <input type="date" id="t3LegalStart" class="input">
+              </div>
+              <div class="field">
+                <label for="t3LegalCancel">환불 요청일</label>
+                <input type="date" id="t3LegalCancel" class="input">
+              </div>
+              <div class="field">
+                <label for="t3LegalUsedDays">사용 일수 (직접 수정 가능)</label>
+                <input type="number" id="t3LegalUsedDays" class="input" min="0" value="5">
+              </div>
+            </div>
+          </div>
+
+          <!-- Mode B: Store PDF 3p Daily Rate -->
+          <div id="t3StoreCard" class="card" style="display:none;">
+            <div class="card-title">
+              <span>매장 일할 정산표 기준 (PDF 3페이지)</span>
+              <span class="badge badge-green">1개월=30일 · 원단위 절사</span>
+            </div>
+            <div class="field">
+              <label for="t3StorePreset">매장 정산 기준표 선택</label>
+              <select id="t3StorePreset" class="select">
+                <option value="140000|4666|30|학생 정가 (모든 좌석)">학생 140,000원 (일기준금 4,666원)</option>
+                <option value="126000|4200|30|학생 10%할인 (모든 좌석)">학생 10%할인 126,000원 (일기준금 4,200원)</option>
+                <option value="160000|5333|30|성인 자유석·고정석">성인 자유석·고정석 160,000원 (일기준금 5,333원)</option>
+                <option value="144000|4800|30|성인 자유·고정 10%할인">성인 자유·고정 10%할인 144,000원 (일기준금 4,800원)</option>
+                <option value="180000|6000|30|성인 1인실">성인 1인실 180,000원 (일기준금 6,000원)</option>
+                <option value="162000|5400|30|성인 1인실 10%할인">성인 1인실 10%할인 162,000원 (일기준금 5,400원)</option>
+                <option value="35000|7000|5|학생 쿠폰 5일권">학생 쿠폰 5일권 35,000원 (일기준금 7,000원)</option>
+                <option value="70000|7000|10|학생 쿠폰 10일권">학생 쿠폰 10일권 70,000원 (일기준금 7,000원)</option>
+                <option value="50000|10000|5|성인 쿠폰 5일권">성인 쿠폰 5일권 50,000원 (일기준금 10,000원)</option>
+                <option value="90000|9000|10|성인 쿠폰 10일권">성인 쿠폰 10일권 90,000원 (일기준금 9,000원)</option>
+              </select>
+            </div>
+            <div class="form-row-3">
+              <div class="field">
+                <label for="t3StorePaid">실제 납부액 (원)</label>
+                <input type="number" id="t3StorePaid" class="input" value="140000">
+              </div>
+              <div class="field">
+                <label for="t3StoreDaily">일기준금 (원)</label>
+                <input type="number" id="t3StoreDaily" class="input" value="4666">
+              </div>
+              <div class="field">
+                <label for="t3StoreUsed">사용 일수 (일)</label>
+                <input type="number" id="t3StoreUsed" class="input" min="0" value="14">
+              </div>
+            </div>
+          </div>
+
+          <!-- Mode C: Time Pass Refund -->
+          <div id="t3TimeCard" class="card" style="display:none;">
+            <div class="card-title">
+              <span>시간제 이용권 환불 입력</span>
+              <span class="badge badge-amber">시간제 전용</span>
+            </div>
+            <div class="field">
+              <label for="t3TimePreset">시간제 이용권 선택</label>
+              <select id="t3TimePreset" class="select"></select>
+            </div>
+            <label class="check-box">
+              <input type="checkbox" id="t3TimeCash">
+              <div>
+                <div class="check-box-title">💵 현금 할인가로 납부한 건</div>
+                <div class="check-box-sub">10만원 이상 시간권(165시간·220시간) 현금 결제 시 자동 반영됩니다.</div>
+              </div>
+            </label>
+            <div class="form-row-3">
+              <div class="field">
+                <label for="t3TimePaid">실제 납부액 (원)</label>
+                <input type="number" id="t3TimePaid" class="input" value="85000">
+              </div>
+              <div class="field">
+                <label for="t3TimeTotalH">총 충전 시간 (시간)</label>
+                <input type="number" id="t3TimeTotalH" class="input" min="1" value="100">
+              </div>
+              <div class="field">
+                <label for="t3TimeUsedH">사용한 시간 (시간)</label>
+                <input type="number" id="t3TimeUsedH" class="input" min="0" step="0.5" value="20">
+              </div>
+            </div>
+            <div class="field">
+              <label for="t3TimeMethod">공제 산정 방식</label>
+              <select id="t3TimeMethod" class="select">
+                <option value="singleRate">1회권 정가 단가 공제 (자유석 1시간당 1,250원 기준)</option>
+                <option value="proRata">구매 단가 시간당 비례 공제 (납부액 ÷ 총시간 × 사용시간)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Refund Result -->
+        <div>
+          <div class="card">
+            <div class="card-title">
+              <span>환불 정산 결과</span>
+              <span class="badge badge-green" id="t3ModeTag">법정 독서실 기준</span>
+            </div>
+            <div class="result-hero green" id="t3Hero">
+              <div class="result-label">최종 환불 금액</div>
+              <div class="result-big" id="t3RefundAmt">0원</div>
+              <div class="result-sub" id="t3RefundSub">공제액 및 적용 기준</div>
+            </div>
+            <div class="kv-list" id="t3KvList"></div>
+            <div class="alert-box alert-blue" id="t3RuleNote"></div>
+            <div class="script-box" id="t3Script"></div>
+            <button type="button" class="btn btn-dark btn-full" style="margin-top:10px;" id="t3CopyBtn">📋 환불 안내 문구 복사</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: 이용권 연장 & 만료일 ==================== -->
+    <section id="tab4" class="tab-panel">
+      <div class="seg-bar">
+        <button type="button" class="seg-btn active" data-t4mode="period">📅 기간권 연장</button>
+        <button type="button" class="seg-btn" data-t4mode="time">⏱️ 시간권 연장 (유효기간 누적)</button>
+      </div>
+
+      <!-- Mode A: Period Pass Extension -->
+      <div id="t4PeriodWrap">
+        <div class="pill-row">
+          <button type="button" class="btn btn-outline btn-sm" id="t4ExPeriod">📌 기간권 예시 (11/25 2주권 → +30일 연장 → 27.01.08)</button>
+        </div>
+        <div class="grid-2">
+          <div>
+            <div class="card">
+              <div class="card-title">1. 기존 이용권 및 만료일 설정</div>
+              <div class="form-row">
+                <div class="field">
+                  <label for="t4PSeat">좌석 등급</label>
+                  <select id="t4PSeat" class="select">
+                    <option value="freePeriod">기간제 자유석</option>
+                    <option value="vip">고정석 특실</option>
+                    <option value="singleRoom">고정석 1인실</option>
+                    <option value="multiRoom">고정석 다인실</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="t4PBasePass">기존 결제 이용권</label>
+                  <select id="t4PBasePass" class="select"></select>
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="field">
+                  <label for="t4PStartDate">기존 결제(시작)일</label>
+                  <input type="date" id="t4PStartDate" class="input">
+                </div>
+                <div class="field">
+                  <label for="t4PBaseExp">기존 만료일 (직접 수정 가능)</label>
+                  <input type="date" id="t4PBaseExp" class="input">
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-title">
+                <span>2. 연장할 이용권 추가 (여러 개 클릭 누적 가능)</span>
+                <button type="button" class="btn btn-outline btn-sm" id="t4PClearQ">초기화</button>
+              </div>
+              <div class="preset-grid" id="t4PAddGrid"></div>
+              <div class="form-row" style="margin-top:12px;">
+                <div class="field">
+                  <label for="t4PCustomDays">표에 없는 연장 일수 직접 추가 (일)</label>
+                  <input type="number" id="t4PCustomDays" class="input" min="1" placeholder="예: 10일">
+                </div>
+                <div class="field" style="display:flex; align-items:flex-end;">
+                  <button type="button" class="btn btn-primary btn-full" id="t4PAddCustomBtn">+ 직접 일수 추가</button>
+                </div>
+              </div>
+              <div class="chip-list" id="t4PChips"></div>
+            </div>
+          </div>
+
+          <div>
+            <div class="card">
+              <div class="card-title">기간권 연장 결과</div>
+              <label class="check-box">
+                <input type="checkbox" id="t4PCashCheck">
+                <div>
+                  <div class="check-box-title">💵 연장 금액 현금결제 할인 적용</div>
+                  <div class="check-box-sub">총 연장 결제액 기준 구간별 할인 자동 적용</div>
+                </div>
+              </label>
+              <div class="result-hero">
+                <div class="result-label">연장 후 최종 만료일</div>
+                <div class="result-big" id="t4PFinalDate">-</div>
+                <div class="result-sub" id="t4PFinalSub">연장 결제 금액: 0원</div>
+              </div>
+              <div class="kv-list" id="t4PKvList"></div>
+              <div class="script-box" id="t4PScript"></div>
+              <button type="button" class="btn btn-dark btn-full" style="margin-top:10px;" id="t4PCopyBtn">📋 연장 안내 문구 복사</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mode B: Time Pass Extension (Validity Days Cumulative) -->
+      <div id="t4TimeWrap" style="display:none;">
+        <div class="pill-row">
+          <button type="button" class="btn btn-outline btn-sm" id="t4ExTime">📌 시간권 예시 (11/5 55시간권(60일)→1/4 + 50시간(30일)→2/3)</button>
+        </div>
+        <div class="grid-2">
+          <div>
+            <div class="card">
+              <div class="card-title">1. 기존 시간권 정보</div>
+              <div class="form-row">
+                <div class="field">
+                  <label for="t4TBasePass">기존 시간권</label>
+                  <select id="t4TBasePass" class="select"></select>
+                </div>
+                <div class="field">
+                  <label for="t4TRemainH">현재 남은 시간 (선택, 시간)</label>
+                  <input type="number" id="t4TRemainH" class="input" min="0" step="0.5" placeholder="예: 12">
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="field">
+                  <label for="t4TStartDate">기존 결제일</label>
+                  <input type="date" id="t4TStartDate" class="input">
+                </div>
+                <div class="field">
+                  <label for="t4TBaseExp">기존 만료일 (직접 수정 가능)</label>
+                  <input type="date" id="t4TBaseExp" class="input">
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-title">
+                <span>2. 추가 충전할 시간권 선택 (유효기간 누적 합산)</span>
+                <button type="button" class="btn btn-outline btn-sm" id="t4TClearQ">초기화</button>
+              </div>
+              <div class="preset-grid" id="t4TAddGrid"></div>
+              <div class="chip-list" id="t4TChips"></div>
+            </div>
+          </div>
+
+          <div>
+            <div class="card">
+              <div class="card-title">
+                <span>시간권 연장 결과</span>
+                <span class="badge badge-green">기존 만료일 + 추가 유효기간</span>
+              </div>
+              <label class="check-box">
+                <input type="checkbox" id="t4TCashCheck">
+                <div>
+                  <div class="check-box-title">💵 추가 결제액 현금결제 할인 적용</div>
+                  <div class="check-box-sub">추가 충전 총액 기준 구간별 할인 자동 적용</div>
+                </div>
+              </label>
+              <div class="result-hero">
+                <div class="result-label">연장 후 최종 만료일</div>
+                <div class="result-big" id="t4TFinalDate">-</div>
+                <div class="result-sub" id="t4TFinalSub">추가 결제액: 0원</div>
+              </div>
+              <div class="kv-list" id="t4TKvList"></div>
+              <div class="script-box" id="t4TScript"></div>
+              <button type="button" class="btn btn-dark btn-full" style="margin-top:10px;" id="t4TCopyBtn">📋 시간권 연장 문구 복사</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Mobile Bottom Navigation -->
+  <nav class="mobile-nav" aria-label="모바일 하단 메뉴">
+    <div class="mobile-nav-grid">
+      <button type="button" class="m-tab active" data-tab="tab1"><span class="ico">💳</span><span>요금조회</span></button>
+      <button type="button" class="m-tab" data-tab="tab2"><span class="ico">🔄</span><span>좌석변경</span></button>
+      <button type="button" class="m-tab" data-tab="tab3"><span class="ico">🧾</span><span>환불계산</span></button>
+      <button type="button" class="m-tab" data-tab="tab4"><span class="ico">📅</span><span>연장·만료</span></button>
+    </div>
+  </nav>
+
+  <!-- Modal 1: Full Price & Cash Discount Table -->
+  <div id="priceModal" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>📋 모아스터디카페 전체 요금표 & 현금할인표</h3>
+        <button type="button" class="modal-close" data-close-modal="priceModal">×</button>
+      </div>
+      <div class="modal-body" id="priceModalBody"></div>
+    </div>
+  </div>
+
+  <!-- Modal 2: App Install & Vercel Status Guide -->
+  <div id="installModal" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>📲 스마트폰 앱 설치 안내 (PWA)</h3>
+        <button type="button" class="modal-close" data-close-modal="installModal">×</button>
+      </div>
+      <div class="modal-body">
+        <div id="pwaStatusBox" class="alert-box alert-blue"></div>
+        <div id="modalInstallBtnWrap" style="display:none; margin-bottom:14px;">
+          <button type="button" class="btn btn-primary btn-full" id="btnModalInstall">📲 지금 바로 홈 화면에 앱 설치</button>
+        </div>
+        <h4 style="margin:10px 0 6px; font-size:14px;">안드로이드 (갤럭시 크롬 / 삼성 인터넷)</h4>
+        <ul style="margin:0 0 12px; padding-left:18px; font-size:13px; color:var(--slate); line-height:1.65;">
+          <li><strong>크롬(Chrome):</strong> Vercel 주소(<code>https://...vercel.app</code>)로 접속 후 상단 <strong>[📲 앱 설치]</strong> 버튼 또는 우측 상단 <code>⋮</code> → <strong>앱 설치</strong></li>
+          <li><strong>삼성 인터넷:</strong> 주소창 오른쪽 <strong>다운로드(↓) 아이콘</strong> 또는 하단 <code>≡</code> → <strong>현재 페이지 추가 → 홈 화면</strong></li>
+        </ul>
+        <h4 style="margin:10px 0 6px; font-size:14px;">아이폰 (Safari)</h4>
+        <ul style="margin:0 0 12px; padding-left:18px; font-size:13px; color:var(--slate); line-height:1.65;">
+          <li>Safari로 Vercel 주소 접속 → 하단 <strong>공유(□↑)</strong> → <strong>홈 화면에 추가</strong></li>
+        </ul>
+        <h4 style="margin:10px 0 6px; font-size:14px;">카운터 PC (크롬 / 엣지)</h4>
+        <ul style="margin:0; padding-left:18px; font-size:13px; color:var(--slate); line-height:1.65;">
+          <li>주소창 오른쪽 끝 <strong>컴퓨터+화살표(앱 설치) 아이콘</strong> 클릭 → 바탕화면 바로가기 앱으로 실행</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast">복사되었습니다.</div>
+
+<script>
+(() => {
+  'use strict';
+
+  // =========================================================
+  // 1. Official Tariff Data (Exact match to uploaded 5 images)
+  // =========================================================
+  const DATA = {
+    single: [
+      { id: 's_vip_2', seat: '특실', name: '특실 2시간', unit: 2, unitType: 'hour', price: 4000, validDays: 7 },
+      { id: 's_vip_3', seat: '특실', name: '특실 3시간', unit: 3, unitType: 'hour', price: 5000, validDays: 7 },
+      { id: 's_vip_4', seat: '특실', name: '특실 4시간', unit: 4, unitType: 'hour', price: 6000, validDays: 7 },
+      { id: 's_vip_5', seat: '특실', name: '특실 5시간', unit: 5, unitType: 'hour', price: 7000, validDays: 7 },
+      { id: 's_vip_6', seat: '특실', name: '특실 6시간', unit: 6, unitType: 'hour', price: 8000, validDays: 7 },
+      { id: 's_vip_8', seat: '특실', name: '특실 8시간', unit: 8, unitType: 'hour', price: 10000, validDays: 7 },
+      { id: 's_1r_2', seat: '1인실', name: '1인실 2시간', unit: 2, unitType: 'hour', price: 3000, validDays: 7 },
+      { id: 's_1r_3', seat: '1인실', name: '1인실 3시간', unit: 3, unitType: 'hour', price: 4000, validDays: 7 },
+      { id: 's_1r_4', seat: '1인실', name: '1인실 4시간', unit: 4, unitType: 'hour', price: 5000, validDays: 7 },
+      { id: 's_1r_5', seat: '1인실', name: '1인실 5시간', unit: 5, unitType: 'hour', price: 6000, validDays: 7 },
+      { id: 's_1r_6', seat: '1인실', name: '1인실 6시간', unit: 6, unitType: 'hour', price: 7000, validDays: 7 },
+      { id: 's_1r_8', seat: '1인실', name: '1인실 8시간', unit: 8, unitType: 'hour', price: 8000, validDays: 7 },
+      { id: 's_fr_2', seat: '자유석', name: '자유석 2시간', unit: 2, unitType: 'hour', price: 2500, validDays: 7 },
+      { id: 's_fr_3', seat: '자유석', name: '자유석 3시간', unit: 3, unitType: 'hour', price: 3500, validDays: 7 },
+      { id: 's_fr_4', seat: '자유석', name: '자유석 4시간', unit: 4, unitType: 'hour', price: 4500, validDays: 7 },
+      { id: 's_fr_5', seat: '자유석', name: '자유석 5시간', unit: 5, unitType: 'hour', price: 5000, validDays: 7 },
+      { id: 's_fr_6', seat: '자유석', name: '자유석 6시간', unit: 6, unitType: 'hour', price: 5500, validDays: 7 },
+      { id: 's_fr_9', seat: '자유석', name: '자유석 9시간', unit: 9, unitType: 'hour', price: 7500, validDays: 7 },
+      { id: 's_fr_12', seat: '자유석', name: '자유석 12시간', unit: 12, unitType: 'hour', price: 9500, validDays: 7 }
+    ],
+    time: [
+      { id: 't_20', seat: '자유석', name: '자유석 20시간', unit: 20, unitType: 'hour', price: 25000, validDays: 30 },
+      { id: 't_30', seat: '자유석', name: '자유석 30시간', unit: 30, unitType: 'hour', price: 35000, validDays: 30 },
+      { id: 't_50', seat: '자유석', name: '자유석 50시간', unit: 50, unitType: 'hour', price: 40000, validDays: 30 },
+      { id: 't_55', seat: '자유석', name: '자유석 55시간', unit: 55, unitType: 'hour', price: 45000, validDays: 60 },
+      { id: 't_100', seat: '자유석', name: '자유석 100시간', unit: 100, unitType: 'hour', price: 85000, validDays: 60 },
+      { id: 't_110', seat: '자유석', name: '자유석 110시간', unit: 110, unitType: 'hour', price: 90000, validDays: 120 },
+      { id: 't_165', seat: '자유석', name: '자유석 165시간', unit: 165, unitType: 'hour', price: 135000, validDays: 150 },
+      { id: 't_220', seat: '자유석', name: '자유석 220시간', unit: 220, unitType: 'hour', price: 165000, validDays: 200 }
+    ],
+    freePeriod: [
+      { id: 'fp_7', seat: '자유석', name: '자유석 7일권', unit: 7, unitType: 'day', price: 30000, validDays: 7 },
+      { id: 'fp_8', seat: '자유석', name: '자유석 8일권', unit: 8, unitType: 'day', price: 35000, validDays: 8 },
+      { id: 'fp_14', seat: '자유석', name: '자유석 14일권', unit: 14, unitType: 'day', price: 60000, validDays: 14 },
+      { id: 'fp_16', seat: '자유석', name: '자유석 16일권', unit: 16, unitType: 'day', price: 65000, validDays: 16 },
+      { id: 'fp_30', seat: '자유석', name: '자유석 한달권', unit: 30, unitType: 'day', price: 95000, validDays: 30 },
+      { id: 'fp_33', seat: '자유석', name: '자유석 33일권', unit: 33, unitType: 'day', price: 100000, validDays: 33 },
+      { id: 'fp_66', seat: '자유석', name: '자유석 66일권', unit: 66, unitType: 'day', price: 190000, validDays: 66 }
+    ],
+    vip: [
+      { id: 'vip_1', seat: '특실', name: '특실 1일권', unit: 1, unitType: 'day', price: 12000, validDays: 1 },
+      { id: 'vip_7', seat: '특실', name: '특실 1주권', unit: 7, unitType: 'day', price: 60000, validDays: 7 },
+      { id: 'vip_14', seat: '특실', name: '특실 2주권', unit: 14, unitType: 'day', price: 100000, validDays: 14 },
+      { id: 'vip_30', seat: '특실', name: '특실 1개월권', unit: 30, unitType: 'day', price: 180000, validDays: 30 },
+      { id: 'vip_60', seat: '특실', name: '특실 2개월권', unit: 60, unitType: 'day', price: 350000, validDays: 60 },
+      { id: 'vip_90', seat: '특실', name: '특실 3개월권', unit: 90, unitType: 'day', price: 510000, validDays: 90 },
+      { id: 'vip_120', seat: '특실', name: '특실 4개월권', unit: 120, unitType: 'day', price: 660000, validDays: 120 },
+      { id: 'vip_150', seat: '특실', name: '특실 5개월권', unit: 150, unitType: 'day', price: 800000, validDays: 150 },
+      { id: 'vip_180', seat: '특실', name: '특실 6개월권', unit: 180, unitType: 'day', price: 930000, validDays: 180 }
+    ],
+    singleRoom: [
+      { id: '1r_1', seat: '1인실', name: '1인실 1일권', unit: 1, unitType: 'day', price: 10000, validDays: 1 },
+      { id: '1r_7', seat: '1인실', name: '1인실 1주권', unit: 7, unitType: 'day', price: 45000, validDays: 7 },
+      { id: '1r_14', seat: '1인실', name: '1인실 2주권', unit: 14, unitType: 'day', price: 80000, validDays: 14 },
+      { id: '1r_30', seat: '1인실', name: '1인실 1개월권', unit: 30, unitType: 'day', price: 150000, validDays: 30 },
+      { id: '1r_60', seat: '1인실', name: '1인실 2개월권', unit: 60, unitType: 'day', price: 290000, validDays: 60 },
+      { id: '1r_90', seat: '1인실', name: '1인실 3개월권', unit: 90, unitType: 'day', price: 425000, validDays: 90 },
+      { id: '1r_120', seat: '1인실', name: '1인실 4개월권', unit: 120, unitType: 'day', price: 550000, validDays: 120 },
+      { id: '1r_150', seat: '1인실', name: '1인실 5개월권', unit: 150, unitType: 'day', price: 670000, validDays: 150 },
+      { id: '1r_180', seat: '1인실', name: '1인실 6개월권', unit: 180, unitType: 'day', price: 780000, validDays: 180 }
+    ],
+    multiRoom: [
+      { id: 'mr_1', seat: '다인실', name: '다인실 1일권', unit: 1, unitType: 'day', price: 8000, validDays: 1 },
+      { id: 'mr_7', seat: '다인실', name: '다인실 1주권', unit: 7, unitType: 'day', price: 35000, validDays: 7 },
+      { id: 'mr_14', seat: '다인실', name: '다인실 2주권', unit: 14, unitType: 'day', price: 65000, validDays: 14 },
+      { id: 'mr_30', seat: '다인실', name: '다인실 1개월권', unit: 30, unitType: 'day', price: 120000, validDays: 30 },
+      { id: 'mr_60', seat: '다인실', name: '다인실 2개월권', unit: 60, unitType: 'day', price: 235000, validDays: 60 },
+      { id: 'mr_90', seat: '다인실', name: '다인실 3개월권', unit: 90, unitType: 'day', price: 345000, validDays: 90 },
+      { id: 'mr_120', seat: '다인실', name: '다인실 4개월권', unit: 120, unitType: 'day', price: 450000, validDays: 120 },
+      { id: 'mr_150', seat: '다인실', name: '다인실 5개월권', unit: 150, unitType: 'day', price: 550000, validDays: 150 },
+      { id: 'mr_180', seat: '다인실', name: '다인실 6개월권', unit: 180, unitType: 'day', price: 645000, validDays: 180 }
+    ]
+  };
+
+  const POSTED_DAILY_FEE = {
+    vip: 12000,
+    singleRoom: 10000,
+    multiRoom: 8000,
+    freePeriod: 9500
+  };
+
+  const SEAT_LABELS = {
+    vip: '고정석 특실',
+    singleRoom: '고정석 1인실',
+    multiRoom: '고정석 다인실',
+    freePeriod: '기간제 자유석'
+  };
+
+  const CASH_TIERS = [
+    { min: 900000, discount: 30000, label: '90만원 이상' },
+    { min: 800000, discount: 25000, label: '80만원 이상' },
+    { min: 500000, discount: 20000, label: '50만원 이상' },
+    { min: 400000, discount: 15000, label: '40만원 이상' },
+    { min: 200000, discount: 10000, label: '20만원 이상' },
+    { min: 100000, discount: 5000,  label: '10만원 이상' }
+  ];
+
+  // =========================================================
+  // 2. Common Utilities
+  // =========================================================
+  const $ = (id) => document.getElementById(id);
+
+  function getRoundUnit() {
+    return parseInt($('roundUnit').value, 10) || 10;
+  }
+
+  function floorUnit(val, customUnit) {
+    const u = customUnit || getRoundUnit();
+    if (u <= 1) return Math.round(val);
+    const sign = val < 0 ? -1 : 1;
+    return sign * Math.floor(Math.abs(val) / u) * u;
+  }
+
+  function won(n) {
+    const num = Math.round(Number(n) || 0);
+    return num.toLocaleString('ko-KR') + '원';
+  }
+
+  function getCashDiscountInfo(cardPrice) {
+    const amt = Math.max(0, Number(cardPrice) || 0);
+    let matched = { min: 0, discount: 0, label: '할인 구간 미만' };
+    for (const tier of CASH_TIERS) {
+      if (amt >= tier.min) {
+        matched = tier;
+        break;
+      }
+    }
+    // Next tier hint
+    let nextTier = null;
+    const asc = [...CASH_TIERS].reverse();
+    for (const tier of asc) {
+      if (amt < tier.min) {
+        nextTier = tier;
+        break;
+      }
+    }
+    return {
+      discount: matched.discount,
+      label: matched.label,
+      finalPrice: Math.max(0, amt - matched.discount),
+      nextTier
+    };
+  }
+
+  function todayISO() {
+    const d = new Date();
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${y}-${m}-${day}`;
+  }
+
+  function parseISO(str) {
+    if (!str) return null;
+    const [y, m, d] = str.split('-').map(Number);
+    if (!y || !m || !d) return null;
+    return new Date(y, m - 1, d);
+  }
+
+  function addDays(isoStr, days) {
+    const d = parseISO(isoStr);
+    if (!d) return '';
+    d.setDate(d.getDate() + Number(days || 0));
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${y}-${m}-${day}`;
+  }
+
+  function diffDays(startISO, endISO) {
+    const a = parseISO(startISO);
+    const b = parseISO(endISO);
+    if (!a || !b) return 0;
+    return Math.round((b - a) / 86400000);
+  }
+
+  function fmtDateKor(isoStr) {
+    const d = parseISO(isoStr);
+    if (!d) return '-';
+    const w = ['일', '월', '화', '수', '목', '금', '토'][d.getDay()];
+    return `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getDate()).padStart(2, '0')} (${w})`;
+  }
+
+  function showToast(msg) {
+    const t = $('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(showToast._timer);
+    showToast._timer = setTimeout(() => t.classList.remove('show'), 2200);
+  }
+
+  function copyText(text) {
+    if (!text) return;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text)
+        .then(() => showToast('안내 문구가 복사되었습니다!'))
+        .catch(() => fallbackCopy(text));
+    } else {
+      fallbackCopy(text);
+    }
+  }
+
+  function fallbackCopy(text) {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try {
+      document.execCommand('copy');
+      showToast('안내 문구가 복사되었습니다!');
+    } catch (e) {
+      showToast('복사에 실패했습니다. 직접 선택해 복사해 주세요.');
+    }
+    document.body.removeChild(ta);
+  }
+
+  // Linear interpolation / extrapolation on sorted list of { unit, price, validDays }
+  function interpolatePrice(items, targetUnit) {
+    const sorted = [...items].sort((a, b) => a.unit - b.unit);
+    const exact = sorted.find(x => x.unit === targetUnit);
+    if (exact) {
+      return {
+        exact: true,
+        price: exact.price,
+        validDays: exact.validDays,
+        method: `공식 정가 (${exact.name})`,
+        comboPrice: exact.price,
+        comboDesc: exact.name
+      };
+    }
+
+    let price = 0;
+    let validDays = 0;
+    let method = '';
+
+    if (targetUnit < sorted[0].unit) {
+      const first = sorted[0];
+      price = (first.price / first.unit) * targetUnit;
+      validDays = first.unitType === 'day' ? targetUnit : first.validDays;
+      method = `최소 구간(${first.name}) 단가 비례 산정`;
+    } else if (targetUnit > sorted[sorted.length - 1].unit) {
+      const last = sorted[sorted.length - 1];
+      price = (last.price / last.unit) * targetUnit;
+      validDays = last.unitType === 'day' ? targetUnit : Math.round((last.validDays / last.unit) * targetUnit);
+      method = `최대 구간(${last.name}) 단가 비례 산정`;
+    } else {
+      let lo = sorted[0], hi = sorted[sorted.length - 1];
+      for (let i = 0; i < sorted.length - 1; i++) {
+        if (sorted[i].unit < targetUnit && targetUnit < sorted[i + 1].unit) {
+          lo = sorted[i];
+          hi = sorted[i + 1];
+          break;
+        }
+      }
+      const ratio = (targetUnit - lo.unit) / (hi.unit - lo.unit);
+      price = lo.price + (hi.price - lo.price) * ratio;
+      validDays = lo.unitType === 'day'
+        ? targetUnit
+        : Math.round(lo.validDays + (hi.validDays - lo.validDays) * ratio);
+      method = `${lo.name} ~ ${hi.name} 구간 선형 보간`;
+    }
+
+    // Lower-tier greedy combination reference
+    let rem = targetUnit;
+    let comboPrice = 0;
+    const parts = [];
+    const desc = [...sorted].reverse();
+    for (const item of desc) {
+      while (rem >= item.unit) {
+        rem -= item.unit;
+        comboPrice += item.price;
+        parts.push(item.name);
+      }
+    }
+    if (rem > 0) {
+      const smallest = sorted[0];
+      comboPrice += (smallest.price / smallest.unit) * rem;
+      parts.push(`잔여 ${rem}${smallest.unitType === 'day' ? '일' : '시간'} 비례`);
+    }
+
+    return {
+      exact: false,
+      price,
+      validDays,
+      method,
+      comboPrice,
+      comboDesc: parts.join(' + ')
+    };
+  }
+
+  function renderKv(containerId, rows) {
+    $(containerId).innerHTML = rows.map(r => `
+      <div class="kv-row">
+        <span class="kv-key">${r[0]}</span>
+        <span class="kv-val" style="${r[2] || ''}">${r[1]}</span>
+      </div>
+    `).join('');
+  }
+
+  // =========================================================
+  // 3. TAB 1: 요금 조회 & 비표준 산정
+  // =========================================================
+  const t1State = {
+    cat: 'single',
+    selectedId: 's_fr_4'
+  };
+
+  function renderT1Presets() {
+    const items = DATA[t1State.cat];
+    const isSingle = t1State.cat === 'single';
+    $('t1SubSeatWrap').style.display = isSingle ? 'block' : 'none';
+    const isHour = isSingle || t1State.cat === 'time';
+    $('t1CustomLabel').textContent = isHour ? '직접 입력할 시간 (시간)' : '직접 입력할 기간 (일)';
+
+    if (!items.some(x => x.id === t1State.selectedId)) {
+      t1State.selectedId = items[0].id;
+    }
+
+    $('t1PresetGrid').innerHTML = items.map(item => `
+      <button type="button" class="preset-card ${item.id === t1State.selectedId ? 'selected' : ''}" data-t1id="${item.id}">
+        <div>
+          <div class="preset-name">${item.name}</div>
+          <div class="preset-meta">${item.unitType === 'hour' ? `유효기간 ${item.validDays}일` : `이용기간 ${item.unit}일`}</div>
+        </div>
+        <div class="preset-price">${won(item.price)}</div>
+      </button>
+    `).join('');
+
+    $('t1PresetGrid').querySelectorAll('.preset-card').forEach(btn => {
+      btn.addEventListener('click', () => {
+        t1State.selectedId = btn.dataset.t1id;
+        $('t1CustomVal').value = '';
+        renderT1Presets();
+        calcTab1();
+      });
+    });
+  }
+
+  function calcTab1() {
+    const startISO = $('t1StartDate').value || todayISO();
+    const cashOn = $('t1CashCheck').checked;
+    const customRaw = parseFloat($('t1CustomVal').value);
+    const items = DATA[t1State.cat];
+    const isSingle = t1State.cat === 'single';
+    const isHour = isSingle || t1State.cat === 'time';
+
+    let title = '', basePrice = 0, validDays = 0, unitStr = '', methodNote = '', comboHtml = '';
+
+    if (customRaw > 0) {
+      const pool = isSingle ? items.filter(x => x.seat === $('t1SubSeat').value) : items;
+      const res = interpolatePrice(pool, customRaw);
+      basePrice = res.exact ? res.price : floorUnit(res.price);
+      validDays = res.validDays;
+      const seatLabel = isSingle ? $('t1SubSeat').value : pool[0].seat;
+      unitStr = `${customRaw}${isHour ? '시간' : '일'}`;
+      title = `${seatLabel} ${unitStr} ${res.exact ? '(공식 정가)' : '(비표준 산정)'}`;
+      methodNote = res.method;
+      $('t1ModeBadge').textContent = res.exact ? '공식 정가 일치' : '비표준 자동 산정';
+      $('t1ModeBadge').className = res.exact ? 'badge badge-green' : 'badge badge-amber';
+      if (!res.exact) {
+        comboHtml = `<div class="alert-box alert-blue"><strong>참고 (하위 정가 합산 시):</strong> ${won(floorUnit(res.comboPrice))}<br><span style="font-size:11.5px;">구성: ${res.comboDesc}</span></div>`;
+      }
+    } else {
+      const item = items.find(x => x.id === t1State.selectedId) || items[0];
+      title = item.name;
+      basePrice = item.price;
+      validDays = item.validDays;
+      unitStr = `${item.unit}${item.unitType === 'hour' ? '시간' : '일'}`;
+      methodNote = '공식 요금표 정가';
+      $('t1ModeBadge').textContent = '공식 정가';
+      $('t1ModeBadge').className = 'badge badge-green';
+    }
+
+    const cashInfo = getCashDiscountInfo(basePrice);
+    const finalPrice = cashOn ? cashInfo.finalPrice : basePrice;
+    const appliedDiscount = cashOn ? cashInfo.discount : 0;
+    const expISO = addDays(startISO, validDays);
+
+    $('t1HeroTitle').textContent = title + (cashOn && appliedDiscount > 0 ? ' · 현금할인 적용' : '');
+    $('t1HeroPrice').textContent = won(finalPrice);
+    $('t1HeroSub').textContent = `${isHour ? '유효기간' : '이용기간'} ${validDays}일 · 만료일 ${fmtDateKor(expISO)}`;
+
+    const rows = [
+      ['카드 정가', won(basePrice)],
+      ['현금결제 할인', cashOn ? (appliedDiscount > 0 ? `-${won(appliedDiscount)} (${cashInfo.label})` : '0원 (10만원 미만)') : '미적용'],
+      ['최종 결제 금액', won(finalPrice), 'color:var(--primary-dark); font-size:15px;'],
+      ['결제(시작)일', fmtDateKor(startISO)],
+      [isHour ? '시간권 유효기간' : '이용 기간', `${validDays}일`],
+      ['만료 예정일', fmtDateKor(expISO), 'color:var(--green);'],
+      ['산정 방식', methodNote]
+    ];
+    renderKv('t1KvList', rows);
+
+    let extra = comboHtml;
+    if (cashOn && cashInfo.nextTier) {
+      const need = cashInfo.nextTier.min - basePrice;
+      extra += `<div class="alert-box alert-green">💡 <strong>${won(need)}</strong> 추가 시 <strong>${cashInfo.nextTier.label}</strong> 구간으로 <strong>${won(cashInfo.nextTier.discount)} 할인</strong> 적용 가능합니다.</div>`;
+    }
+    $('t1ExtraAlert').innerHTML = extra;
+
+    const script = [
+      `[모아스터디카페 이용권 안내]`,
+      `• 이용권: ${title}`,
+      `• 결제 금액: ${won(finalPrice)}${cashOn && appliedDiscount > 0 ? ` (정가 ${won(basePrice)} / 현금할인 -${won(appliedDiscount)})` : ' (카드 정가)'}`,
+      `• ${isHour ? '유효기간' : '이용기간'}: ${validDays}일 (${fmtDateKor(startISO)} ~ ${fmtDateKor(expISO)})`
+    ].join('\n');
+    $('t1Script').textContent = script;
+  }
+
+  // =========================================================
+  // 4. TAB 2: 좌석 변경 (업/다운그레이드 + 현금가 자동 연동)
+  // =========================================================
+  const ALL_PERIOD_PASSES = [
+    ...DATA.singleRoom.map(x => ({ ...x, cat: 'singleRoom' })),
+    ...DATA.vip.map(x => ({ ...x, cat: 'vip' })),
+    ...DATA.multiRoom.map(x => ({ ...x, cat: 'multiRoom' })),
+    ...DATA.freePeriod.map(x => ({ ...x, cat: 'freePeriod' }))
+  ];
+
+  const t2State = {
+    usageMode: 'days', // 'days' | 'dates'
+    lastPresetCardPrice: 290000,
+    lastTargetCardPrice: 350000
+  };
+
+  function populateT2OldPresets() {
+    const groups = [
+      { label: '고정석 1인실', list: DATA.singleRoom },
+      { label: '고정석 특실', list: DATA.vip },
+      { label: '고정석 다인실', list: DATA.multiRoom },
+      { label: '기간제 자유석', list: DATA.freePeriod }
+    ];
+    $('t2OldPreset').innerHTML = groups.map(g => `
+      <optgroup label="${g.label}">
+        ${g.list.map(x => `<option value="${x.id}">${x.name} (${x.unit}일 / ${won(x.price)})</option>`).join('')}
+      </optgroup>
+    `).join('');
+    $('t2OldPreset').value = '1r_60';
+  }
+
+  function getT2OldPresetObj() {
+    return ALL_PERIOD_PASSES.find(x => x.id === $('t2OldPreset').value) || DATA.singleRoom[4];
+  }
+
+  function syncT2PricesFromPreset(updateOldPrice = true) {
+    const preset = getT2OldPresetObj();
+    const cashSync = $('t2CashSync').checked;
+    const unsyncNew = $('t2UnsyncNew').checked;
+    const totalDays = parseInt($('t2TotalDays').value, 10) || preset.unit;
+
+    t2State.lastPresetCardPrice = preset.price;
+
+    if (updateOldPrice) {
+      const oldTarget = cashSync ? getCashDiscountInfo(preset.price).finalPrice : preset.price;
+      $('t2OldPaid').value = oldTarget;
+    }
+
+    // Compute target seat card price for same totalDays
+    const targetCat = $('t2NewSeat').value;
+    const interp = interpolatePrice(DATA[targetCat], totalDays);
+    const targetCardPrice = interp.exact ? interp.price : floorUnit(interp.price);
+    t2State.lastTargetCardPrice = targetCardPrice;
+
+    const applyCashToNew = cashSync && !unsyncNew;
+    const targetCashInfo = getCashDiscountInfo(targetCardPrice);
+    const targetDisplayPrice = applyCashToNew ? targetCashInfo.finalPrice : targetCardPrice;
+    $('t2NewFullPrice').value = targetDisplayPrice;
+
+    const hintParts = [];
+    hintParts.push(interp.exact ? `공식 정가 ${won(targetCardPrice)}` : `동일 ${totalDays}일 환산 정가 ${won(targetCardPrice)} (${interp.method})`);
+    if (applyCashToNew && targetCashInfo.discount > 0) {
+      hintParts.push(`현금할인 -${won(targetCashInfo.discount)} 적용됨`);
+    }
+    $('t2NewPriceHint').textContent = hintParts.join(' · ');
+
+    // Show/hide unsync exception toggle
+    $('t2UnsyncWrap').style.display = cashSync ? 'flex' : 'none';
+    if (!cashSync) $('t2UnsyncNew').checked = false;
+
+    calcTab2();
+  }
+
+  function calcTab2() {
+    const preset = getT2OldPresetObj();
+    const totalDays = Math.max(1, parseInt($('t2TotalDays').value, 10) || 1);
+    const oldPaid = Math.max(0, parseFloat($('t2OldPaid').value) || 0);
+    const newFullPrice = Math.max(0, parseFloat($('t2NewFullPrice').value) || 0);
+    const cashSync = $('t2CashSync').checked;
+    const unsyncNew = cashSync && $('t2UnsyncNew').checked;
+
+    // Smart manual cash price detection when cashSync is OFF
+    const presetCashInfo = getCashDiscountInfo(preset.price);
+    const isManuallyTypedCash = !cashSync && presetCashInfo.discount > 0 && Math.abs(oldPaid - presetCashInfo.finalPrice) <= 100;
+    const manualAlert = $('t2ManualCashAlert');
+    if (isManuallyTypedCash) {
+      manualAlert.style.display = 'block';
+      $('t2ManualCashMsg').innerHTML = `1번에 <strong>${preset.name} 현금가(${won(presetCashInfo.finalPrice)})</strong>가 입력되었지만, 2번 변경 좌석은 아직 <strong>카드가(${won(t2State.lastTargetCardPrice)})</strong> 기준입니다. 그대로 계산하면 차액이 과다 산출됩니다.`;
+    } else {
+      manualAlert.style.display = 'none';
+    }
+
+    // Update Badges
+    const oldBadge = $('t2OldPriceBadge');
+    const newBadge = $('t2NewPriceBadge');
+    if (cashSync) {
+      oldBadge.textContent = '현금가 적용 중';
+      oldBadge.className = 'badge badge-green';
+    } else if (isManuallyTypedCash) {
+      oldBadge.textContent = '수기 현금가 감지';
+      oldBadge.className = 'badge badge-amber';
+    } else {
+      oldBadge.textContent = '카드가 기준';
+      oldBadge.className = 'badge badge-slate';
+    }
+
+    if (cashSync && !unsyncNew) {
+      newBadge.textContent = '현금가 자동 연동 중';
+      newBadge.className = 'badge badge-green';
+    } else if (unsyncNew) {
+      newBadge.textContent = '연동 해제 (카드가)';
+      newBadge.className = 'badge badge-amber';
+    } else {
+      newBadge.textContent = '카드가 기준';
+      newBadge.className = 'badge badge-slate';
+    }
+
+    // Mismatch warning
+    const warn = $('t2MismatchWarn');
+    if (unsyncNew) {
+      warn.style.display = 'block';
+      warn.innerHTML = '⚠️ <strong>혼합 기준 정산 중:</strong> 1번(기존)은 현금가, 2번(변경)은 카드가 기준으로 계산되고 있습니다.';
+    } else if (isManuallyTypedCash) {
+      warn.style.display = 'block';
+      warn.innerHTML = '⚠️ <strong>기준 불일치 주의:</strong> 1번만 현금가로 수정된 상태입니다. 왼쪽 주황색 버튼으로 2번도 현금가 연동하세요.';
+    } else {
+      warn.style.display = 'none';
+    }
+
+    // Used & Remaining Days
+    let usedDays = 0;
+    if (t2State.usageMode === 'dates') {
+      usedDays = Math.max(0, diffDays($('t2StartDate').value, $('t2ChangeDate').value));
+      $('t2UsedDays').value = usedDays;
+    } else {
+      usedDays = Math.max(0, parseInt($('t2UsedDays').value, 10) || 0);
+    }
+    usedDays = Math.min(usedDays, totalDays);
+    const remDays = Math.max(0, totalDays - usedDays);
+
+    const oldDaily = oldPaid / totalDays;
+    const newDaily = newFullPrice / totalDays;
+    const oldUsedVal = oldDaily * usedDays;
+    const oldRemVal = oldPaid - oldUsedVal;
+    const newRemCost = newDaily * remDays;
+    const rawDiff = newRemCost - oldRemVal;
+    const roundedDiff = floorUnit(rawDiff);
+
+    const isUpgrade = rawDiff >= 0;
+    const bothCashSynced = cashSync && !unsyncNew;
+
+    // Show extra cash discount checkbox only if upgrade >= 100,000 AND not already cash-synced
+    const showDiffCash = isUpgrade && roundedDiff >= 100000 && !bothCashSynced;
+    $('t2DiffCashWrap').style.display = showDiffCash ? 'flex' : 'none';
+    if (!showDiffCash) $('t2DiffCashCheck').checked = false;
+
+    const diffCashOn = showDiffCash && $('t2DiffCashCheck').checked;
+    const diffCashInfo = getCashDiscountInfo(roundedDiff);
+    const finalPay = isUpgrade ? (diffCashOn ? diffCashInfo.finalPrice : roundedDiff) : Math.abs(roundedDiff);
+
+    const hero = $('t2Hero');
+    const dirBadge = $('t2DirectionBadge');
+    if (isUpgrade) {
+      hero.className = 'result-hero';
+      dirBadge.textContent = '업그레이드 (추가결제)';
+      dirBadge.className = 'badge badge-blue';
+      $('t2HeroLabel').textContent = bothCashSynced ? '고객 추가 결제 금액 (현금가 기준 연동)' : '고객 추가 결제 금액';
+      $('t2HeroAmount').textContent = '+' + won(finalPay);
+      $('t2HeroSub').textContent = `잔여 ${remDays}일 기준 (하루 차액 ${won(newDaily - oldDaily)})`;
+    } else {
+      hero.className = 'result-hero green';
+      dirBadge.textContent = '다운그레이드 (환급/연장)';
+      dirBadge.className = 'badge badge-green';
+      $('t2HeroLabel').textContent = '차액 환급 금액 (또는 기간 연장 선택)';
+      $('t2HeroAmount').textContent = '-' + won(finalPay);
+      $('t2HeroSub').textContent = `잔여 ${remDays}일 기준 (하루 차액 ${won(oldDaily - newDaily)})`;
+    }
+
+    const kv = [
+      ['기존 이용권 / 기준액', `${preset.name} (${won(oldPaid)})`],
+      ['변경 좌석 / 동일기간 기준액', `${SEAT_LABELS[$('t2NewSeat').value]} (${won(newFullPrice)})`],
+      ['이용 현황', `총 ${totalDays}일 중 ${usedDays}일 사용 / 잔여 ${remDays}일`],
+      ['기존 일일 단가 × 잔여일', `${won(oldDaily)} × ${remDays}일 = ${won(oldRemVal)}`],
+      ['변경 일일 단가 × 잔여일', `${won(newDaily)} × ${remDays}일 = ${won(newRemCost)}`],
+      [isUpgrade ? '산출 차액 (추가결제)' : '산출 차액 (환급 기준)', (isUpgrade ? '+' : '-') + won(Math.abs(roundedDiff)), 'color:var(--primary-dark);']
+    ];
+    if (diffCashOn && diffCashInfo.discount > 0) {
+      kv.push(['추가금 현금할인', `-${won(diffCashInfo.discount)} (${diffCashInfo.label})`, 'color:var(--green);']);
+      kv.push(['최종 추가 결제액', '+' + won(finalPay), 'color:var(--primary-dark); font-size:15px;']);
+    }
+    renderKv('t2KvList', kv);
+
+    // Downgrade bonus extension days calculation
+    let downHtml = '';
+    let extraDays = 0;
+    if (!isUpgrade && newDaily > 0) {
+      extraDays = Math.floor(Math.abs(rawDiff) / newDaily);
+      const totalNewRemDays = remDays + extraDays;
+      downHtml = `
+        <div class="alert-box alert-green">
+          <strong>⬇️ 다운그레이드 정산 선택지</strong><br>
+          ① <strong>차액 환급 시:</strong> ${won(finalPay)} 환급 (잔여 기간 ${remDays}일 유지)<br>
+          ② <strong>기간 연장 대체 시:</strong> 환급 없이 <strong>+${extraDays}일 추가 연장</strong> (변경 좌석 기준 총 잔여 <strong>${totalNewRemDays}일</strong> 이용)
+        </div>`;
+    }
+    $('t2DowngradeBox').innerHTML = downHtml;
+
+    const targetLabel = SEAT_LABELS[$('t2NewSeat').value];
+    const basisTxt = bothCashSynced ? '현금가 기준 연동' : (unsyncNew ? '혼합 기준' : '카드가 기준');
+    const script = isUpgrade
+      ? [
+          `[모아스터디카페 좌석 변경 안내]`,
+          `• 변경 내용: ${preset.name} → ${targetLabel} (${basisTxt})`,
+          `• 기간 정산: 총 ${totalDays}일 중 ${usedDays}일 사용 / 잔여 ${remDays}일`,
+          `• 잔여 가치 비교: 신규 ${won(newRemCost)} - 기존 ${won(oldRemVal)}`,
+          `• 추가 결제 금액: ${won(finalPay)}`
+        ].join('\n')
+      : [
+          `[모아스터디카페 좌석 변경(하향) 안내]`,
+          `• 변경 내용: ${preset.name} → ${targetLabel} (${basisTxt})`,
+          `• 기간 정산: 총 ${totalDays}일 중 ${usedDays}일 사용 / 잔여 ${remDays}일`,
+          `• 정산 방법 ① 차액 환급: ${won(finalPay)} 환급`,
+          `• 정산 방법 ② 기간 연장 대체: +${extraDays}일 추가 (총 잔여 ${remDays + extraDays}일 이용)`
+        ].join('\n');
+    $('t2Script').textContent = script;
+  }
+
+  // =========================================================
+  // 5. TAB 3: 독서실 환불 계산기
+  // =========================================================
+  const t3State = { mode: 'legal' };
+
+  function populateT3Presets() {
+    $('t3LegalPreset').innerHTML = ALL_PERIOD_PASSES.map(x =>
+      `<option value="${x.id}">${x.name} (${x.unit}일 / ${won(x.price)})</option>`
+    ).join('');
+    $('t3LegalPreset').value = '1r_30';
+
+    $('t3TimePreset').innerHTML = DATA.time.map(x =>
+      `<option value="${x.id}">${x.name} (유효 ${x.validDays}일 / ${won(x.price)})</option>`
+    ).join('');
+    $('t3TimePreset').value = 't_100';
+  }
+
+  function applyT3LegalPreset() {
+    const p = ALL_PERIOD_PASSES.find(x => x.id === $('t3LegalPreset').value) || DATA.singleRoom[3];
+    const cash = $('t3LegalCash').checked;
+    $('t3LegalPaid').value = cash ? getCashDiscountInfo(p.price).finalPrice : p.price;
+    $('t3LegalTotalDays').value = p.unit;
+    $('t3LegalDailyFee').value = POSTED_DAILY_FEE[p.cat] || 10000;
+    calcTab3();
+  }
+
+  function applyT3StorePreset() {
+    const [paid, daily] = $('t3StorePreset').value.split('|');
+    $('t3StorePaid').value = Number(paid);
+    $('t3StoreDaily').value = Number(daily);
+    calcTab3();
+  }
+
+  function applyT3TimePreset() {
+    const p = DATA.time.find(x => x.id === $('t3TimePreset').value) || DATA.time[4];
+    const cash = $('t3TimeCash').checked;
+    $('t3TimePaid').value = cash ? getCashDiscountInfo(p.price).finalPrice : p.price;
+    $('t3TimeTotalH').value = p.unit;
+    calcTab3();
+  }
+
+  function calcTab3() {
+    if (t3State.mode === 'legal') {
+      const paid = Math.max(0, parseFloat($('t3LegalPaid').value) || 0);
+      const totalDays = Math.max(1, parseInt($('t3LegalTotalDays').value, 10) || 30);
+      const dailyFee = Math.max(0, parseFloat($('t3LegalDailyFee').value) || 0);
+      const usedDays = Math.max(0, parseInt($('t3LegalUsedDays').value, 10) || 0);
+
+      let refund = 0, deduct = 0, ruleSummary = '';
+      if (usedDays === 0) {
+        refund = paid;
+        deduct = 0;
+        ruleSummary = '학습장소 사용 전: 이미 납부한 교습비등 전액 반환';
+      } else if (totalDays <= 30) {
+        // 1개월 이내
+        deduct = dailyFee * usedDays;
+        refund = Math.max(0, paid - deduct);
+        ruleSummary = `1개월 이내 기준 적용: 납부액(${won(paid)}) - [게시 1일 요금(${won(dailyFee)}) × ${usedDays}일]`;
+      } else {
+        // 1개월 초과 (30일 단위 월 분리)
+        const totalMonths = totalDays / 30;
+        const monthlyPaid = paid / totalMonths;
+        const fullElapsedMonths = Math.floor(usedDays / 30);
+        const daysInCurrentMonth = usedDays % 30;
+        const remainingFullMonths = Math.max(0, totalMonths - fullElapsedMonths - (daysInCurrentMonth > 0 ? 1 : 0));
+
+        if (usedDays >= totalDays) {
+          refund = 0;
+          deduct = paid;
+          ruleSummary = '등록 기간 경과로 반환 금액 없음';
+        } else {
+          const curMonthRefund = daysInCurrentMonth > 0
+            ? Math.max(0, monthlyPaid - dailyFee * daysInCurrentMonth)
+            : 0;
+          const remMonthsRefund = monthlyPaid * remainingFullMonths;
+          refund = curMonthRefund + remMonthsRefund;
+          deduct = paid - refund;
+          ruleSummary = `1개월 초과 기준 적용: 해당 월 반환액(${won(curMonthRefund)}) + 나머지 ${remainingFullMonths.toFixed(1).replace('.0','')}개월 전액(${won(remMonthsRefund)})`;
+        }
+      }
+
+      const finalRefund = floorUnit(refund);
+      $('t3ModeTag').textContent = totalDays <= 30 ? '법정 1개월 이내' : '법정 1개월 초과';
+      $('t3RefundAmt').textContent = won(finalRefund);
+      $('t3RefundSub').textContent = `공제 금액 ${won(paid - finalRefund)} · 사용 ${usedDays}일 / 총 ${totalDays}일`;
+
+      renderKv('t3KvList', [
+        ['실제 납부액', won(paid)],
+        ['게시 1일 요금', won(dailyFee)],
+        ['사용 일수', `${usedDays}일 (총 ${totalDays}일)`],
+        ['총 공제 금액', `-${won(paid - finalRefund)}`, 'color:var(--red);'],
+        ['최종 환불 금액', won(finalRefund), 'color:var(--green); font-size:15px;']
+      ]);
+      $('t3RuleNote').innerHTML = `<strong>적용 규정 (학원법 시행령 별표 4, 2020.3.31 개정 현행):</strong><br>${ruleSummary}`;
+      $('t3Script').textContent = [
+        `[모아스터디카페 독서실 환불 안내]`,
+        `• 적용 기준: 학원법 시행령 별표 4 (${totalDays <= 30 ? '1개월 이내' : '1개월 초과'})`,
+        `• 실제 납부액: ${won(paid)} / 사용 일수: ${usedDays}일`,
+        `• 공제 금액: ${won(paid - finalRefund)}`,
+        `• 최종 환불 금액: ${won(finalRefund)}`
+      ].join('\n');
+
+    } else if (t3State.mode === 'store') {
+      const paid = Math.max(0, parseFloat($('t3StorePaid').value) || 0);
+      const daily = Math.max(0, parseFloat($('t3StoreDaily').value) || 0);
+      const used = Math.max(0, parseInt($('t3StoreUsed').value, 10) || 0);
+      // PDF page 3 rule: 원단위 절사 (10원 단위 내림)
+      const rawUsedCost = daily * used;
+      const usedCost = Math.floor(rawUsedCost / 10) * 10;
+      const refund = Math.max(0, paid - usedCost);
+
+      $('t3ModeTag').textContent = '매장 일할 정산 (PDF 3p)';
+      $('t3RefundAmt').textContent = won(refund);
+      $('t3RefundSub').textContent = `사용금액 ${won(usedCost)} 공제 (원단위 절사 적용)`;
+
+      renderKv('t3KvList', [
+        ['실제 납부액', won(paid)],
+        ['적용 일기준금', won(daily)],
+        ['사용 일수', `${used}일`],
+        ['사용금액 (절사 전 → 후)', `${won(rawUsedCost)} → ${won(usedCost)}`, 'color:var(--red);'],
+        ['최종 환불 금액', won(refund), 'color:var(--green); font-size:15px;']
+      ]);
+      $('t3RuleNote').innerHTML = `<strong>매장 정산 기준 (PDF 3페이지):</strong> 1개월은 30일 기준이며, 사용일수 정산 후 <strong>원단위 금액은 절사(10원 단위)</strong>합니다. (예: 4,666 × 14일 = 65,324 → 65,320원)`;
+      $('t3Script').textContent = [
+        `[모아스터디카페 일할 정산 환불 안내]`,
+        `• 납부 금액: ${won(paid)}`,
+        `• 사용 공제: ${won(daily)} × ${used}일 = ${won(usedCost)} (원단위 절사)`,
+        `• 최종 환불 금액: ${won(refund)}`
+      ].join('\n');
+
+    } else {
+      const paid = Math.max(0, parseFloat($('t3TimePaid').value) || 0);
+      const totalH = Math.max(1, parseFloat($('t3TimeTotalH').value) || 1);
+      const usedH = Math.max(0, parseFloat($('t3TimeUsedH').value) || 0);
+      const method = $('t3TimeMethod').value;
+
+      const hourlyRate = method === 'singleRate' ? 1250 : (paid / totalH);
+      const deduct = floorUnit(hourlyRate * usedH);
+      const refund = Math.max(0, paid - deduct);
+
+      $('t3ModeTag').textContent = '시간제 환불';
+      $('t3RefundAmt').textContent = won(refund);
+      $('t3RefundSub').textContent = `사용 ${usedH}시간 / 총 ${totalH}시간 (잔여 ${Math.max(0, totalH - usedH)}시간)`;
+
+      renderKv('t3KvList', [
+        ['실제 납부액', won(paid)],
+        ['적용 시간당 공제 단가', `${won(hourlyRate)} / 시간`],
+        ['사용 / 잔여 시간', `${usedH}시간 사용 / ${Math.max(0, totalH - usedH)}시간 잔여`],
+        ['공제 금액', `-${won(deduct)}`, 'color:var(--red);'],
+        ['최종 환불 금액', won(refund), 'color:var(--green); font-size:15px;']
+      ]);
+      $('t3RuleNote').innerHTML = method === 'singleRate'
+        ? `<strong>1회권 정가 단가 공제:</strong> 자유석 1회권 기본 단가(2시간 2,500원 = 시간당 1,250원) 기준으로 사용 시간을 공제합니다.`
+        : `<strong>구매 단가 비례 공제:</strong> 납부액을 총 충전 시간으로 나눈 시간당 단가로 사용 시간을 공제합니다.`;
+      $('t3Script').textContent = [
+        `[모아스터디카페 시간제 환불 안내]`,
+        `• 납부 금액: ${won(paid)} (총 ${totalH}시간)`,
+        `• 사용 시간: ${usedH}시간 / 공제액: ${won(deduct)}`,
+        `• 최종 환불 금액: ${won(refund)}`
+      ].join('\n');
+    }
+  }
+
+  // =========================================================
+  // 6. TAB 4: 이용권 연장 & 만료일 (기간권 / 시간권 유효기간 누적)
+  // =========================================================
+  const t4State = {
+    mode: 'period',
+    pQueue: [], // { name, days, price }
+    tQueue: []  // { name, hours, validDays, price }
+  };
+
+  function populateT4Period() {
+    const cat = $('t4PSeat').value;
+    const list = DATA[cat];
+    $('t4PBasePass').innerHTML = list.map(x => `<option value="${x.id}">${x.name} (${x.unit}일)</option>`).join('');
+    if (cat === 'freePeriod') $('t4PBasePass').value = 'fp_14';
+    updateT4PBaseExp();
+
+    $('t4PAddGrid').innerHTML = list.map(x => `
+      <button type="button" class="preset-card" data-padd="${x.id}">
+        <div class="preset-name">+ ${x.name}</div>
+        <div class="preset-meta">+${x.unit}일 연장</div>
+        <div class="preset-price">${won(x.price)}</div>
+      </button>
+    `).join('');
+
+    $('t4PAddGrid').querySelectorAll('.preset-card').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const item = list.find(x => x.id === btn.dataset.padd);
+        if (item) {
+          t4State.pQueue.push({ name: item.name, days: item.unit, price: item.price });
+          calcTab4Period();
+        }
+      });
+    });
+  }
+
+  function updateT4PBaseExp() {
+    const cat = $('t4PSeat').value;
+    const item = DATA[cat].find(x => x.id === $('t4PBasePass').value) || DATA[cat][0];
+    const start = $('t4PStartDate').value || todayISO();
+    $('t4PBaseExp').value = addDays(start, item.unit);
+    calcTab4Period();
+  }
+
+  function calcTab4Period() {
+    const baseExp = $('t4PBaseExp').value || todayISO();
+    const totalAddDays = t4State.pQueue.reduce((s, x) => s + x.days, 0);
+    const totalCard = t4State.pQueue.reduce((s, x) => s + x.price, 0);
+    const cashOn = $('t4PCashCheck').checked;
+    const cashInfo = getCashDiscountInfo(totalCard);
+    const finalPay = cashOn ? cashInfo.finalPrice : totalCard;
+    const finalDate = addDays(baseExp, totalAddDays);
+
+    $('t4PChips').innerHTML = t4State.pQueue.length
+      ? t4State.pQueue.map((item, idx) => `
+          <span class="chip">${item.name} (+${item.days}일 / ${won(item.price)}) <button type="button" data-pdel="${idx}">×</button></span>
+        `).join('')
+      : '<span style="font-size:12px; color:var(--muted);">위에서 연장할 이용권을 클릭해 추가하세요.</span>';
+
+    $('t4PChips').querySelectorAll('button[data-pdel]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        t4State.pQueue.splice(Number(btn.dataset.pdel), 1);
+        calcTab4Period();
+      });
+    });
+
+    $('t4PFinalDate').textContent = fmtDateKor(finalDate);
+    $('t4PFinalSub').textContent = `총 +${totalAddDays}일 연장 · 결제 금액 ${won(finalPay)}`;
+
+    renderKv('t4PKvList', [
+      ['기존 만료일', fmtDateKor(baseExp)],
+      ['연장 추가 일수', `+${totalAddDays}일`],
+      ['연장 후 최종 만료일', fmtDateKor(finalDate), 'color:var(--green); font-size:15px;'],
+      ['연장 정가 합계', won(totalCard)],
+      ['현금할인', cashOn && cashInfo.discount > 0 ? `-${won(cashInfo.discount)} (${cashInfo.label})` : '0원'],
+      ['최종 결제 금액', won(finalPay), 'color:var(--primary-dark); font-size:15px;']
+    ]);
+
+    const qNames = t4State.pQueue.map(x => x.name).join(' + ') || '없음';
+    $('t4PScript').textContent = [
+      `[모아스터디카페 기간권 연장 안내]`,
+      `• 기존 만료일: ${fmtDateKor(baseExp)}`,
+      `• 연장 내역: ${qNames} (+${totalAddDays}일)`,
+      `• 연장 후 만료일: ${fmtDateKor(finalDate)}`,
+      `• 결제 금액: ${won(finalPay)}${cashOn && cashInfo.discount > 0 ? ` (현금할인 -${won(cashInfo.discount)} 적용)` : ''}`
+    ].join('\n');
+  }
+
+  function populateT4Time() {
+    $('t4TBasePass').innerHTML = DATA.time.map(x =>
+      `<option value="${x.id}">${x.name} (유효기간 ${x.validDays}일)</option>`
+    ).join('');
+    $('t4TBasePass').value = 't_55';
+    updateT4TBaseExp();
+
+    $('t4TAddGrid').innerHTML = DATA.time.map(x => `
+      <button type="button" class="preset-card" data-tadd="${x.id}">
+        <div class="preset-name">+ ${x.name}</div>
+        <div class="preset-meta">유효기간 +${x.validDays}일 누적</div>
+        <div class="preset-price">${won(x.price)}</div>
+      </button>
+    `).join('');
+
+    $('t4TAddGrid').querySelectorAll('.preset-card').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const item = DATA.time.find(x => x.id === btn.dataset.tadd);
+        if (item) {
+          t4State.tQueue.push({ name: item.name, hours: item.unit, validDays: item.validDays, price: item.price });
+          calcTab4Time();
+        }
+      });
+    });
+  }
+
+  function updateT4TBaseExp() {
+    const item = DATA.time.find(x => x.id === $('t4TBasePass').value) || DATA.time[3];
+    const start = $('t4TStartDate').value || todayISO();
+    $('t4TBaseExp').value = addDays(start, item.validDays);
+    calcTab4Time();
+  }
+
+  function calcTab4Time() {
+    const baseExp = $('t4TBaseExp').value || todayISO();
+    const curRemainH = parseFloat($('t4TRemainH').value);
+    const totalAddH = t4State.tQueue.reduce((s, x) => s + x.hours, 0);
+    const totalAddDays = t4State.tQueue.reduce((s, x) => s + x.validDays, 0);
+    const totalCard = t4State.tQueue.reduce((s, x) => s + x.price, 0);
+    const cashOn = $('t4TCashCheck').checked;
+    const cashInfo = getCashDiscountInfo(totalCard);
+    const finalPay = cashOn ? cashInfo.finalPrice : totalCard;
+    const finalDate = addDays(baseExp, totalAddDays);
+
+    $('t4TChips').innerHTML = t4State.tQueue.length
+      ? t4State.tQueue.map((item, idx) => `
+          <span class="chip">+${item.hours}시간 (유효 +${item.validDays}일 / ${won(item.price)}) <button type="button" data-tdel="${idx}">×</button></span>
+        `).join('')
+      : '<span style="font-size:12px; color:var(--muted);">위에서 추가 충전할 시간권을 클릭하세요. 기존 만료일에 유효기간이 그대로 더해집니다.</span>';
+
+    $('t4TChips').querySelectorAll('button[data-tdel]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        t4State.tQueue.splice(Number(btn.dataset.tdel), 1);
+        calcTab4Time();
+      });
+    });
+
+    $('t4TFinalDate').textContent = fmtDateKor(finalDate);
+    $('t4TFinalSub').textContent = `+${totalAddH}시간 · 유효기간 +${totalAddDays}일 누적 · 결제 ${won(finalPay)}`;
+
+    const rows = [
+      ['기존 만료일', fmtDateKor(baseExp)],
+      ['추가 충전 시간 / 유효기간', `+${totalAddH}시간 / +${totalAddDays}일`],
+      ['연장 후 최종 만료일', fmtDateKor(finalDate), 'color:var(--green); font-size:15px;']
+    ];
+    if (!isNaN(curRemainH) && curRemainH >= 0) {
+      rows.push(['총 잔여 시간 (기존+추가)', `${curRemainH + totalAddH}시간`]);
+    }
+    rows.push(
+      ['추가 정가 합계', won(totalCard)],
+      ['현금할인', cashOn && cashInfo.discount > 0 ? `-${won(cashInfo.discount)} (${cashInfo.label})` : '0원'],
+      ['최종 결제 금액', won(finalPay), 'color:var(--primary-dark); font-size:15px;']
+    );
+    renderKv('t4TKvList', rows);
+
+    const qNames = t4State.tQueue.map(x => `${x.hours}시간(유효 ${x.validDays}일)`).join(' + ') || '없음';
+    const scriptLines = [
+      `[모아스터디카페 시간권 연장 안내]`,
+      `• 기존 만료일: ${fmtDateKor(baseExp)}`,
+      `• 추가 충전: ${qNames}`,
+      `• 연장 후 최종 만료일: ${fmtDateKor(finalDate)} (+${totalAddDays}일 누적)`
+    ];
+    if (!isNaN(curRemainH) && curRemainH >= 0) {
+      scriptLines.push(`• 총 잔여 시간: ${curRemainH + totalAddH}시간 (기존 ${curRemainH} + 추가 ${totalAddH})`);
+    }
+    scriptLines.push(`• 결제 금액: ${won(finalPay)}${cashOn && cashInfo.discount > 0 ? ` (현금할인 -${won(cashInfo.discount)} 적용)` : ''}`);
+    $('t4TScript').textContent = scriptLines.join('\n');
+  }
+
+  // =========================================================
+  // 7. Modals (Full Price Table & PWA Install Status)
+  // =========================================================
+  function buildPriceModal() {
+    const makeTable = (title, cols, rows) => `
+      <h4 style="margin:12px 0 6px; font-size:13.5px; color:var(--navy);">${title}</h4>
+      <table class="mini-table">
+        <thead><tr>${cols.map(c => `<th>${c}</th>`).join('')}</tr></thead>
+        <tbody>${rows.map(r => `<tr>${r.map(v => `<td>${v}</td>`).join('')}</tr>`).join('')}</tbody>
+      </table>`;
+
+    let html = makeTable(
+      '💵 현금결제 금액 구간별 할인표',
+      ['결제 금액 구간', '할인 금액'],
+      [...CASH_TIERS].reverse().map(t => [t.label, `-${won(t.discount)}`])
+    );
+    html += makeTable(
+      '1회 이용권 (유효기간 7일)',
+      ['이용권명', '시간', '금액', '유효기간'],
+      DATA.single.map(x => [x.name, `${x.unit}시간`, won(x.price), `${x.validDays}일`])
+    );
+    html += makeTable(
+      '시간제 이용권 (자유석)',
+      ['이용권명', '시간', '카드 정가', '현금가', '유효기간'],
+      DATA.time.map(x => [x.name, `${x.unit}시간`, won(x.price), won(getCashDiscountInfo(x.price).finalPrice), `${x.validDays}일`])
+    );
+    html += makeTable(
+      '기간제 이용권 (자유석)',
+      ['이용권명', '기간', '카드 정가', '현금가'],
+      DATA.freePeriod.map(x => [x.name, `${x.unit}일`, won(x.price), won(getCashDiscountInfo(x.price).finalPrice)])
+    );
+    for (const key of ['vip', 'singleRoom', 'multiRoom']) {
+      html += makeTable(
+        `${SEAT_LABELS[key]} 이용권`,
+        ['이용권명', '기간', '카드 정가', '현금가'],
+        DATA[key].map(x => [x.name, `${x.unit}일`, won(x.price), won(getCashDiscountInfo(x.price).finalPrice)])
+      );
+    }
+    $('priceModalBody').innerHTML = html;
+  }
+
+  // =========================================================
+  // 8. Real PWA Service Worker & Native Install Prompt
+  // =========================================================
+  let deferredInstallPrompt = null;
+  let swRegistered = false;
+
+  function isStandaloneMode() {
+    return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+  }
+
+  function updatePwaStatusUI() {
+    const box = $('pwaStatusBox');
+    const modalBtnWrap = $('modalInstallBtnWrap');
+    const hdrBtn = $('btnHeaderInstall');
+    const banner = $('installBanner');
+
+    if (isStandaloneMode()) {
+      box.className = 'alert-box alert-green';
+      box.innerHTML = '✅ <strong>이미 앱 모드로 실행 중입니다!</strong> 홈 화면 아이콘에서 주소창 없이 실행되고 있습니다.';
+      modalBtnWrap.style.display = 'none';
+      banner.classList.remove('show');
+      hdrBtn.textContent = '✅ 앱 실행중';
+      hdrBtn.classList.remove('install-ready');
+      return;
+    }
+
+    const isHttps = location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+    if (deferredInstallPrompt) {
+      box.className = 'alert-box alert-green';
+      box.innerHTML = '✅ <strong>앱 설치 준비 완료!</strong> 아래 버튼을 누르면 폰/PC에 바로 어플처럼 설치됩니다.';
+      modalBtnWrap.style.display = 'block';
+      banner.classList.add('show');
+      hdrBtn.textContent = '📲 앱 설치';
+      hdrBtn.classList.add('install-ready');
+    } else if (!isHttps) {
+      box.className = 'alert-box alert-amber';
+      box.innerHTML = '⚠️ <strong>현재 로컬 파일(file://)로 열려 있습니다.</strong><br>안드로이드/아이폰에서 "앱 설치"를 하려면 이 폴더를 <strong>Vercel.com(HTTPS)</strong>에 올린 뒤 접속해야 합니다.';
+      modalBtnWrap.style.display = 'none';
+    } else {
+      box.className = 'alert-box alert-blue';
+      box.innerHTML = `ℹ️ <strong>HTTPS 정상 접속 중</strong> ${swRegistered ? '(오프라인 앱 엔진 활성 ✓)' : ''}<br>브라우저에서 자동 설치 팝업이 뜨지 않을 경우, 아래 기기별 메뉴에서 <strong>[앱 설치]</strong> 또는 <strong>[홈 화면에 추가]</strong>를 눌러주세요.`;
+      modalBtnWrap.style.display = 'none';
+    }
+  }
+
+  async function triggerNativeInstall() {
+    if (!deferredInstallPrompt) {
+      updatePwaStatusUI();
+      $('installModal').classList.add('open');
+      return;
+    }
+    deferredInstallPrompt.prompt();
+    const choice = await deferredInstallPrompt.userChoice;
+    if (choice.outcome === 'accepted') {
+      showToast('앱 설치가 시작되었습니다!');
+      $('installBanner').classList.remove('show');
+      $('installModal').classList.remove('open');
+    }
+    deferredInstallPrompt = null;
+    updatePwaStatusUI();
+  }
+
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredInstallPrompt = e;
+    updatePwaStatusUI();
+  });
+
+  window.addEventListener('appinstalled', () => {
+    deferredInstallPrompt = null;
+    showToast('홈 화면에 MOA 계산기 앱이 설치되었습니다!');
+    updatePwaStatusUI();
+  });
+
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('/sw.js')
+        .then(() => { swRegistered = true; updatePwaStatusUI(); })
+        .catch(() => {});
+    });
+  }
+
+  // =========================================================
+  // 9. Initialization & Event Wiring
+  // =========================================================
+  function switchTab(tabId) {
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === tabId));
+    document.querySelectorAll('.nav-tab, .m-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === tabId));
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    // Restore rounding preference
+    try {
+      const savedRound = localStorage.getItem('moa_round_unit');
+      if (savedRound) $('roundUnit').value = savedRound;
+    } catch (e) {}
+
+    // Default dates
+    const today = todayISO();
+    ['t1StartDate', 't2ChangeDate', 't3LegalCancel', 't4PStartDate', 't4TStartDate'].forEach(id => {
+      $(id).value = today;
+    });
+    $('t2StartDate').value = addDays(today, -10);
+    $('t3LegalStart').value = addDays(today, -5);
+
+    // Tab navigation (desktop + mobile)
+    document.querySelectorAll('.nav-tab, .m-tab').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+
+    // Header controls
+    $('roundUnit').addEventListener('change', () => {
+      try { localStorage.setItem('moa_round_unit', $('roundUnit').value); } catch (e) {}
+      calcTab1(); calcTab2(); calcTab3(); calcTab4Period(); calcTab4Time();
+    });
+    $('btnOpenPriceModal').addEventListener('click', () => $('priceModal').classList.add('open'));
+    $('btnHeaderInstall').addEventListener('click', () => {
+      if (deferredInstallPrompt) triggerNativeInstall();
+      else { updatePwaStatusUI(); $('installModal').classList.add('open'); }
+    });
+    $('btnBannerInstall').addEventListener('click', triggerNativeInstall);
+    $('btnModalInstall').addEventListener('click', triggerNativeInstall);
+
+    document.querySelectorAll('[data-close-modal]').forEach(btn => {
+      btn.addEventListener('click', () => $(btn.dataset.closeModal).classList.remove('open'));
+    });
+    document.querySelectorAll('.modal-backdrop').forEach(bg => {
+      bg.addEventListener('click', (e) => {
+        if (e.target === bg) bg.classList.remove('open');
+      });
+    });
+
+    // TAB 1 events
+    $('t1CatPills').querySelectorAll('.pill-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        t1State.cat = btn.dataset.cat;
+        $('t1CatPills').querySelectorAll('.pill-btn').forEach(b => b.classList.toggle('active', b === btn));
+        $('t1CustomVal').value = '';
+        renderT1Presets();
+        calcTab1();
+      });
+    });
+    ['t1SubSeat', 't1CustomVal', 't1StartDate', 't1CashCheck'].forEach(id => {
+      $(id).addEventListener('input', calcTab1);
+      $(id).addEventListener('change', calcTab1);
+    });
+    $('t1ClearCustom').addEventListener('click', () => {
+      $('t1CustomVal').value = '';
+      calcTab1();
+    });
+    $('t1CopyBtn').addEventListener('click', () => copyText($('t1Script').textContent));
+
+    // TAB 2 events
+    populateT2OldPresets();
+    $('t2OldPreset').addEventListener('change', () => {
+      const p = getT2OldPresetObj();
+      $('t2TotalDays').value = p.unit;
+      syncT2PricesFromPreset(true);
+    });
+    $('t2TotalDays').addEventListener('input', () => syncT2PricesFromPreset(false));
+    $('t2NewSeat').addEventListener('change', () => syncT2PricesFromPreset(false));
+    $('t2CashSync').addEventListener('change', () => syncT2PricesFromPreset(true));
+    $('t2UnsyncNew').addEventListener('change', () => syncT2PricesFromPreset(false));
+    $('t2BtnAutoSync').addEventListener('click', () => {
+      $('t2CashSync').checked = true;
+      $('t2UnsyncNew').checked = false;
+      syncT2PricesFromPreset(true);
+      showToast('1·2번 모두 현금가로 자동 연동되었습니다!');
+    });
+    ['t2OldPaid', 't2NewFullPrice', 't2UsedDays', 't2StartDate', 't2ChangeDate', 't2DiffCashCheck'].forEach(id => {
+      $(id).addEventListener('input', calcTab2);
+      $(id).addEventListener('change', calcTab2);
+    });
+    document.querySelectorAll('[data-t2mode]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        t2State.usageMode = btn.dataset.t2mode;
+        document.querySelectorAll('[data-t2mode]').forEach(b => b.classList.toggle('active', b === btn));
+        $('t2DaysBox').style.display = t2State.usageMode === 'days' ? 'block' : 'none';
+        $('t2DatesBox').style.display = t2State.usageMode === 'dates' ? 'block' : 'none';
+        calcTab2();
+      });
+    });
+    $('t2Ex1').addEventListener('click', () => {
+      $('t2OldPreset').value = '1r_60';
+      $('t2TotalDays').value = 60;
+      $('t2NewSeat').value = 'vip';
+      $('t2CashSync').checked = false;
+      $('t2UnsyncNew').checked = false;
+      $('t2UsedDays').value = 10;
+      syncT2PricesFromPreset(true);
+    });
+    $('t2Ex2').addEventListener('click', () => {
+      $('t2OldPreset').value = '1r_90';
+      $('t2TotalDays').value = 90;
+      $('t2NewSeat').value = 'vip';
+      $('t2CashSync').checked = true;
+      $('t2UnsyncNew').checked = false;
+      $('t2UsedDays').value = 30;
+      syncT2PricesFromPreset(true);
+    });
+    $('t2Ex3').addEventListener('click', () => {
+      $('t2OldPreset').value = '1r_60';
+      $('t2TotalDays').value = 60;
+      $('t2NewSeat').value = 'freePeriod';
+      $('t2CashSync').checked = false;
+      $('t2UnsyncNew').checked = false;
+      $('t2UsedDays').value = 20;
+      syncT2PricesFromPreset(true);
+    });
+    $('t2CopyBtn').addEventListener('click', () => copyText($('t2Script').textContent));
+
+    // TAB 3 events
+    populateT3Presets();
+    document.querySelectorAll('[data-t3mode]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        t3State.mode = btn.dataset.t3mode;
+        document.querySelectorAll('[data-t3mode]').forEach(b => b.classList.toggle('active', b === btn));
+        $('t3LegalCard').style.display = t3State.mode === 'legal' ? 'block' : 'none';
+        $('t3StoreCard').style.display = t3State.mode === 'store' ? 'block' : 'none';
+        $('t3TimeCard').style.display = t3State.mode === 'time' ? 'block' : 'none';
+        calcTab3();
+      });
+    });
+    $('t3LegalPreset').addEventListener('change', applyT3LegalPreset);
+    $('t3LegalCash').addEventListener('change', applyT3LegalPreset);
+    ['t3LegalStart', 't3LegalCancel'].forEach(id => {
+      $(id).addEventListener('change', () => {
+        $('t3LegalUsedDays').value = Math.max(0, diffDays($('t3LegalStart').value, $('t3LegalCancel').value));
+        calcTab3();
+      });
+    });
+    ['t3LegalPaid', 't3LegalTotalDays', 't3LegalDailyFee', 't3LegalUsedDays'].forEach(id => {
+      $(id).addEventListener('input', calcTab3);
+    });
+    $('t3StorePreset').addEventListener('change', applyT3StorePreset);
+    ['t3StorePaid', 't3StoreDaily', 't3StoreUsed'].forEach(id => {
+      $(id).addEventListener('input', calcTab3);
+    });
+    $('t3TimePreset').addEventListener('change', applyT3TimePreset);
+    $('t3TimeCash').addEventListener('change', applyT3TimePreset);
+    ['t3TimePaid', 't3TimeTotalH', 't3TimeUsedH', 't3TimeMethod'].forEach(id => {
+      $(id).addEventListener('input', calcTab3);
+      $(id).addEventListener('change', calcTab3);
+    });
+    $('t3CopyBtn').addEventListener('click', () => copyText($('t3Script').textContent));
+
+    // TAB 4 events
+    document.querySelectorAll('[data-t4mode]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        t4State.mode = btn.dataset.t4mode;
+        document.querySelectorAll('[data-t4mode]').forEach(b => b.classList.toggle('active', b === btn));
+        $('t4PeriodWrap').style.display = t4State.mode === 'period' ? 'block' : 'none';
+        $('t4TimeWrap').style.display = t4State.mode === 'time' ? 'block' : 'none';
+      });
+    });
+    $('t4PSeat').addEventListener('change', () => { t4State.pQueue = []; populateT4Period(); });
+    $('t4PBasePass').addEventListener('change', updateT4PBaseExp);
+    $('t4PStartDate').addEventListener('change', updateT4PBaseExp);
+    $('t4PBaseExp').addEventListener('change', calcTab4Period);
+    $('t4PCashCheck').addEventListener('change', calcTab4Period);
+    $('t4PClearQ').addEventListener('click', () => { t4State.pQueue = []; calcTab4Period(); });
+    $('t4PAddCustomBtn').addEventListener('click', () => {
+      const d = parseInt($('t4PCustomDays').value, 10);
+      if (!d || d < 1) return;
+      const cat = $('t4PSeat').value;
+      const interp = interpolatePrice(DATA[cat], d);
+      const p = interp.exact ? interp.price : floorUnit(interp.price);
+      t4State.pQueue.push({ name: `${SEAT_LABELS[cat]} ${d}일(직접)`, days: d, price: p });
+      $('t4PCustomDays').value = '';
+      calcTab4Period();
+    });
+    $('t4ExPeriod').addEventListener('click', () => {
+      $('t4PSeat').value = 'freePeriod';
+      populateT4Period();
+      $('t4PBasePass').value = 'fp_14';
+      $('t4PStartDate').value = '2026-11-25';
+      updateT4PBaseExp();
+      t4State.pQueue = [{ name: '자유석 한달권', days: 30, price: 95000 }];
+      calcTab4Period();
+    });
+    $('t4PCopyBtn').addEventListener('click', () => copyText($('t4PScript').textContent));
+
+    $('t4TBasePass').addEventListener('change', updateT4TBaseExp);
+    $('t4TStartDate').addEventListener('change', updateT4TBaseExp);
+    $('t4TBaseExp').addEventListener('change', calcTab4Time);
+    $('t4TRemainH').addEventListener('input', calcTab4Time);
+    $('t4TCashCheck').addEventListener('change', calcTab4Time);
+    $('t4TClearQ').addEventListener('click', () => { t4State.tQueue = []; calcTab4Time(); });
+    $('t4ExTime').addEventListener('click', () => {
+      $('t4TBasePass').value = 't_55';
+      $('t4TStartDate').value = '2026-11-05';
+      $('t4TRemainH').value = 10;
+      updateT4TBaseExp();
+      t4State.tQueue = [{ name: '자유석 50시간', hours: 50, validDays: 30, price: 40000 }];
+      calcTab4Time();
+    });
+    $('t4TCopyBtn').addEventListener('click', () => copyText($('t4TScript').textContent));
+
+    // Initial renders
+    renderT1Presets();
+    calcTab1();
+    syncT2PricesFromPreset(true);
+    applyT3LegalPreset();
+    populateT4Period();
+    populateT4Time();
+    buildPriceModal();
+    updatePwaStatusUI();
+  });
+})();
+</script>
+</body>
+</html>
