@@ -1,9 +1,9 @@
-// Vercel Serverless Function (v4.1): Free NEIS School Exam Auto-Sync + Redis Shared Custom Exams
+// Vercel Serverless Function (v4.2): Free NEIS School Exam Auto-Sync + Middle School Keyword Fix + Debug Mode
 // Zero external npm dependencies (uses Node.js built-in fetch)
 
 const CUSTOM_EXAMS_KEY = 'moa_counter_exams_custom_v4';
-const NEIS_CACHE_KEY = 'moa_counter_neis_cache_v4_1';
-const NEIS_SCHOOLS_KEY = 'moa_counter_neis_schools_v4_1';
+const NEIS_CACHE_KEY = 'moa_counter_neis_cache_v4_2';
+const NEIS_SCHOOLS_KEY = 'moa_counter_neis_schools_v4_2';
 const NEIS_CACHE_TTL_MS = 12 * 60 * 60 * 1000; // 12 hours cache
 
 // 경상남도교육청 NEIS 시도교육청코드: S10
@@ -30,9 +30,9 @@ const TARGET_SCHOOLS = [
   { name: '합포고등학교', short: '합포고', level: 'high', group: 'masan_high', addrHint: '마산' }
 ];
 
-// 학교 자체 내신 시험만 정확히 포함 (전국 공통 모의고사/수능/듣기/진단/수행평가는 제외해 중복 카드 방지)
-const SCHOOL_EXAM_INCLUDE_RE = /중간|기말|지필|정기고사|정기평가|1회\s*고사|2회\s*고사|1차\s*고사|2차\s*고사|1회\s*평가|2회\s*평가|1차\s*평가|2차\s*평가|고사/;
-const SCHOOL_EXAM_EXCLUDE_RE = /방학|개학|졸업|입학|체험|소풍|체육|축제|휴업|재량|예비소집|성적|원서|상담|설명회|학력평가|모의평가|모의고사|수능|수학능력|듣기|진단|기초학력|수행|체력|봉사|동아리|배치고사|선발고사|반편성|독서|한자|인증/;
+// v4.2: 중학교 표기(2학기 2차 시험, 정기시험, 학기말 평가, 총괄평가 등)까지 모두 포착하도록 확장
+const SCHOOL_EXAM_INCLUDE_RE = /중간|기말|지필|정기고사|정기평가|정기시험|1회\s*고사|2회\s*고사|1차\s*고사|2차\s*고사|1회\s*평가|2회\s*평가|1차\s*평가|2차\s*평가|1회\s*시험|2회\s*시험|1차\s*시험|2차\s*시험|학기말|총괄평가|고사|시험/;
+const SCHOOL_EXAM_EXCLUDE_RE = /방학|개학|졸업|입학|체험|소풍|체육|축제|휴업|재량|예비소집|성적|원서|상담|설명회|학력평가|모의평가|모의고사|수능|수학능력|듣기|진단|기초학력|수행|체력|봉사|동아리|배치고사|선발고사|반편성|독서|한자|인증|자체평가|학교평가|교원|만족도|안전|심폐|소방|대피|건강|검진|예방|운전|면허|자격|경시|올림피아드|실기시험|편입|전입|재시험/;
 
 function getRedisCredentials() {
   const directPairs = [
@@ -107,10 +107,8 @@ function daysBetweenIso(isoA, isoB) {
   return Math.round((b - a) / 86400000);
 }
 
-// Normalize NEIS exam title so "2회고사(1일차)", "2회고사(2일차)", "1학년 2회고사" merge into ONE clean exam title!
 function normalizeExamName(rawName, isoDate) {
   let clean = (rawName || '').trim();
-  // Strip day-index suffixes & parenthetical day/grade notes
   clean = clean
     .replace(/\(\s*\d+\s*일차\s*\)/g, '')
     .replace(/\d+\s*일차/g, '')
@@ -121,28 +119,25 @@ function normalizeExamName(rawName, isoDate) {
     .replace(/\s+/g, ' ')
     .trim();
 
-  // Classify exam kind for reliable grouping
   const month = Number((isoDate || '').slice(5, 7)) || 0;
   const sem = month >= 8 || month <= 2 ? '2학기' : '1학기';
   let kind = 'regular';
-  if (/중간|1회\s*고사|1차\s*고사|1회\s*지필|1차\s*지필|1회\s*평가|1차\s*평가/.test(clean)) {
+  if (/중간|1회\s*(고사|지필|평가|시험)|1차\s*(고사|지필|평가|시험)/.test(clean)) {
     kind = 'midterm';
-  } else if (/기말|2회\s*고사|2차\s*고사|2회\s*지필|2차\s*지필|2회\s*평가|2차\s*평가/.test(clean)) {
+  } else if (/기말|학기말|2회\s*(고사|지필|평가|시험)|2차\s*(고사|지필|평가|시험)/.test(clean)) {
     kind = 'final';
   }
 
-  // Ensure semester prefix is readable if omitted
   if (!/[12]학기/.test(clean)) {
     if (kind === 'midterm' && /1회|1차/.test(clean)) clean = `${sem} ${clean}`;
     else if (kind === 'final' && /2회|2차/.test(clean)) clean = `${sem} ${clean}`;
-    else if (/^(중간|기말|지필|정기)/.test(clean)) clean = `${sem} ${clean}`;
+    else if (/^(중간|기말|지필|정기|총괄)/.test(clean)) clean = `${sem} ${clean}`;
   }
 
   if (!clean) clean = kind === 'midterm' ? `${sem} 중간고사` : (kind === 'final' ? `${sem} 기말고사` : `${sem} 지필고사`);
   return { clean, kind };
 }
 
-// Merge all consecutive/overlapping exam days (bridging Sat/Sun gap <= 3 days) into ONE clean range card per school exam!
 function mergeSchoolExamPeriods(rawList, school) {
   const sorted = [...rawList].sort((a, b) => a.date.localeCompare(b.date));
   const merged = [];
@@ -152,7 +147,6 @@ function mergeSchoolExamPeriods(rawList, school) {
     const prev = merged[merged.length - 1];
     const gap = prev ? daysBetweenIso(prev.endDate, ev.date) : 999;
 
-    // Merge if within 3 days (covers consecutive days + weekend Fri->Mon) AND same exam period
     const sameKind = prev && (
       prev.kind === kind ||
       prev.kind === 'regular' ||
@@ -162,15 +156,12 @@ function mergeSchoolExamPeriods(rawList, school) {
 
     if (prev && gap >= 0 && gap <= 3 && sameKind) {
       if (ev.date > prev.endDate) prev.endDate = ev.date;
-      if (!prev._dateSet.has(ev.date)) {
-        prev._dateSet.add(ev.date);
-      }
+      if (!prev._dateSet.has(ev.date)) prev._dateSet.add(ev.date);
       if (ev.grades) {
         for (const g of ev.grades.split('·')) {
           if (g) prev._gradeSet.add(g);
         }
       }
-      // Prefer more specific kind/title over generic 'regular'
       if (prev.kind === 'regular' && kind !== 'regular') {
         prev.kind = kind;
         prev.rawEvent = clean;
@@ -224,8 +215,8 @@ function mergeSchoolExamPeriods(rawList, school) {
   });
 }
 
-async function resolveSchoolCodes(neisKey, creds) {
-  const cached = await redisGetJson(creds, NEIS_SCHOOLS_KEY);
+async function resolveSchoolCodes(neisKey, creds, forceRefresh = false) {
+  const cached = !forceRefresh ? await redisGetJson(creds, NEIS_SCHOOLS_KEY) : null;
   const map = cached && typeof cached === 'object' ? cached : {};
   let updated = false;
 
@@ -239,7 +230,6 @@ async function resolveSchoolCodes(neisKey, creds) {
         if (!res.ok) return;
         const json = await res.json();
         const rows = json?.schoolInfo?.[1]?.row || [];
-        // Strictly match exact school name AND Changwon/Masan address (prevents 김해삼계중학교 mixup!)
         const exactInMasan = rows.find(r =>
           r.SCHUL_NM === s.name &&
           ((r.ORG_RDNMA || '').includes('마산') || (r.ORG_RDNMA || '').includes('창원'))
@@ -250,7 +240,11 @@ async function resolveSchoolCodes(neisKey, creds) {
         );
         const chosen = exactInMasan || exactAny || inMasan || rows[0];
         if (chosen && chosen.SD_SCHUL_CODE) {
-          map[s.name] = chosen.SD_SCHUL_CODE;
+          map[s.name] = {
+            code: chosen.SD_SCHUL_CODE,
+            matchedName: chosen.SCHUL_NM,
+            address: chosen.ORG_RDNMA || ''
+          };
           updated = true;
         }
       } catch (e) {}
@@ -263,8 +257,8 @@ async function resolveSchoolCodes(neisKey, creds) {
   return map;
 }
 
-async function fetchAllNeisSchedules(neisKey, creds) {
-  const schoolCodes = await resolveSchoolCodes(neisKey, creds);
+async function fetchAllNeisSchedules(neisKey, creds, includeDebug = false) {
+  const schoolCodes = await resolveSchoolCodes(neisKey, creds, includeDebug);
   const now = new Date();
   const fromDt = new Date(now.getTime() - 10 * 86400000);
   const toDt = new Date(now.getTime() + 365 * 86400000);
@@ -272,13 +266,18 @@ async function fetchAllNeisSchedules(neisKey, creds) {
   const toYmd = fmtYmd(toDt);
 
   const allEvents = [];
+  const debugInfo = {};
   let syncedSchools = 0;
 
   for (let i = 0; i < TARGET_SCHOOLS.length; i += 4) {
     const batch = TARGET_SCHOOLS.slice(i, i + 4);
     await Promise.all(batch.map(async (school) => {
-      const code = schoolCodes[school.name];
-      if (!code) return;
+      const entry = schoolCodes[school.name];
+      const code = typeof entry === 'string' ? entry : entry?.code;
+      if (!code) {
+        if (includeDebug) debugInfo[school.short] = { error: 'School code not found' };
+        return;
+      }
       try {
         const url = `https://open.neis.go.kr/hub/SchoolSchedule?KEY=${encodeURIComponent(neisKey)}&Type=json&pIndex=1&pSize=300&ATPT_OFCDC_SC_CODE=${ATPT_CODE}&SD_SCHUL_CODE=${encodeURIComponent(code)}&AA_FROM_YMD=${fromYmd}&AA_TO_YMD=${toYmd}`;
         const res = await fetch(url);
@@ -288,12 +287,16 @@ async function fetchAllNeisSchedules(neisKey, creds) {
         syncedSchools++;
 
         const filtered = [];
+        const rawSample = [];
         for (const r of rows) {
           const evName = (r.EVENT_NM || '').trim();
           if (!evName) continue;
-          if (!SCHOOL_EXAM_INCLUDE_RE.test(evName) || SCHOOL_EXAM_EXCLUDE_RE.test(evName)) continue;
           const iso = ymdToIso(r.AA_YMD);
           if (!iso) continue;
+          if (includeDebug && school.level === 'middle') {
+            rawSample.push(`${iso}: ${evName}`);
+          }
+          if (!SCHOOL_EXAM_INCLUDE_RE.test(evName) || SCHOOL_EXAM_EXCLUDE_RE.test(evName)) continue;
 
           const gradeTags = [];
           if (r.ONE_GRADE_EVENT_YN === 'Y') gradeTags.push('1학년');
@@ -303,8 +306,25 @@ async function fetchAllNeisSchedules(neisKey, creds) {
 
           filtered.push({ date: iso, title: evName, grades });
         }
-        allEvents.push(...mergeSchoolExamPeriods(filtered, school));
-      } catch (e) {}
+
+        const merged = mergeSchoolExamPeriods(filtered, school);
+        allEvents.push(...merged);
+
+        if (includeDebug && school.level === 'middle') {
+          debugInfo[school.short] = {
+            code,
+            matchedName: entry?.matchedName || school.name,
+            address: entry?.address || '',
+            totalNeisRows: rows.length,
+            matchedExamCount: merged.length,
+            rawEventsSample: rawSample.slice(0, 40)
+          };
+        }
+      } catch (e) {
+        if (includeDebug && school.level === 'middle') {
+          debugInfo[school.short] = { error: e.message };
+        }
+      }
     }));
   }
 
@@ -313,7 +333,8 @@ async function fetchAllNeisSchedules(neisKey, creds) {
     events: allEvents,
     syncedSchools,
     totalSchools: TARGET_SCHOOLS.length,
-    syncedAt: Date.now()
+    syncedAt: Date.now(),
+    ...(includeDebug ? { middleSchoolDebug: debugInfo } : {})
   };
 }
 
@@ -329,16 +350,17 @@ module.exports = async function handler(req, res) {
   try {
     if (req.method === 'GET') {
       const forceRefresh = req.query && (req.query.refresh === '1' || req.query.refresh === 'true');
+      const isDebug = req.query && (req.query.debug === '1' || req.query.debug === 'true');
       const customData = creds ? await redisGetJson(creds, CUSTOM_EXAMS_KEY) : null;
 
       let neisResult = null;
       if (neisKey) {
-        const cachedNeis = !forceRefresh && creds ? await redisGetJson(creds, NEIS_CACHE_KEY) : null;
+        const cachedNeis = !forceRefresh && !isDebug && creds ? await redisGetJson(creds, NEIS_CACHE_KEY) : null;
         if (cachedNeis && cachedNeis.syncedAt && (Date.now() - cachedNeis.syncedAt < NEIS_CACHE_TTL_MS)) {
           neisResult = cachedNeis;
         } else {
-          neisResult = await fetchAllNeisSchedules(neisKey, creds);
-          if (creds && neisResult) {
+          neisResult = await fetchAllNeisSchedules(neisKey, creds, isDebug);
+          if (creds && neisResult && !isDebug) {
             await redisSetJson(creds, NEIS_CACHE_KEY, neisResult);
           }
         }
@@ -351,7 +373,8 @@ module.exports = async function handler(req, res) {
         neisEvents: neisResult ? neisResult.events : [],
         syncedSchools: neisResult ? neisResult.syncedSchools : 0,
         totalSchools: TARGET_SCHOOLS.length,
-        lastNeisSync: neisResult ? neisResult.syncedAt : 0
+        lastNeisSync: neisResult ? neisResult.syncedAt : 0,
+        ...(isDebug && neisResult?.middleSchoolDebug ? { middleSchoolDebug: neisResult.middleSchoolDebug } : {})
       });
     }
 
