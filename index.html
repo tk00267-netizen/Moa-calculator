@@ -963,6 +963,236 @@
       .bl-edit-memo { font-size: 14px; }
     }
 
+  
+    /* ============================================================
+       v3: Cloud Sync Pill & PC Counter Dashboard Interface (>= 861px)
+       (Mobile <= 860px layout remains untouched!)
+       ============================================================ */
+    .sync-status-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .bl-save-pill.sync-cloud {
+      background: #dcfce7;
+      color: #166534;
+      border: 1px solid #86efac;
+    }
+    .bl-save-pill.sync-busy {
+      background: #dbeafe;
+      color: #1d4ed8;
+      border: 1px solid #93c5fd;
+    }
+    .bl-save-pill.sync-local {
+      background: #fef3c7;
+      color: #92400e;
+      border: 1px solid #fcd34d;
+      cursor: pointer;
+    }
+    .bl-save-pill.sync-err {
+      background: #fee2e2;
+      color: #991b1b;
+      border: 1px solid #fca5a5;
+      cursor: pointer;
+    }
+
+    /* Tab 5 Desktop Split Wrapper */
+    .bl-desktop-layout {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    @media (min-width: 861px) {
+      /* Classic Spacious PC Counter Dashboard Frame */
+      .app-header {
+        padding: 13px 24px;
+      }
+      .header-inner {
+        max-width: 1360px;
+      }
+      .brand-badge {
+        width: 40px;
+        height: 40px;
+        font-size: 14px;
+      }
+      .brand-title {
+        font-size: 18px;
+      }
+      .brand-sub {
+        font-size: 12px;
+      }
+      .hdr-select, .hdr-btn {
+        font-size: 12.5px;
+        padding: 7px 12px;
+      }
+
+      /* Integrated White Sub-header Bar for Desktop Tabs */
+      .desktop-nav {
+        max-width: 100%;
+        margin: 0;
+        padding: 10px 24px;
+        background: #ffffff;
+        border-bottom: 1px solid #dbe2ea;
+        box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+        display: flex;
+        justify-content: center;
+        gap: 8px;
+        position: sticky;
+        top: 66px;
+        z-index: 35;
+      }
+      .nav-tab {
+        flex: 0 1 256px;
+        padding: 10px 14px;
+        font-size: 13.5px;
+        border-radius: 10px;
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+      }
+      .nav-tab:hover {
+        background: #eff6ff;
+        border-color: #93c5fd;
+        color: var(--primary-dark);
+      }
+      .nav-tab.active {
+        background: var(--navy);
+        color: #fff;
+        border-color: var(--navy);
+        box-shadow: 0 3px 10px rgba(15, 23, 42, 0.16);
+      }
+
+      /* Roomy PC Workspace */
+      .main-wrap {
+        max-width: 1360px;
+        margin: 18px auto 36px;
+        padding: 0 24px;
+      }
+
+      /* 2-Column PC Dashboard with Sticky Right Result Panel */
+      .grid-2 {
+        grid-template-columns: minmax(0, 1.32fr) minmax(380px, 0.88fr);
+        gap: 20px;
+        align-items: start;
+      }
+      .grid-2 > div:last-child {
+        position: sticky;
+        top: 132px;
+      }
+
+      /* Crisp PC Card & Control Density (less scrolling, more at a glance) */
+      .card {
+        padding: 18px 20px;
+        border-radius: 12px;
+        box-shadow: 0 1px 4px rgba(15, 23, 42, 0.05);
+      }
+      .card + .card {
+        margin-top: 14px;
+      }
+      .card-title {
+        font-size: 15px;
+        padding-bottom: 10px;
+        margin-bottom: 14px;
+        border-bottom: 1px solid #f1f5f9;
+      }
+
+      .input, .select {
+        min-height: 38px;
+        padding: 7px 11px;
+        font-size: 14px;
+        border-radius: 8px;
+      }
+      .field {
+        margin-bottom: 8px;
+      }
+      .field label {
+        font-size: 12px;
+        margin-bottom: 4px;
+      }
+      .check-box {
+        padding: 9px 12px;
+        margin: 8px 0;
+        border-radius: 9px;
+      }
+      .check-box-title {
+        font-size: 13px;
+      }
+      .check-box-sub {
+        font-size: 11.5px;
+      }
+
+      /* Compact POS-style Preset Buttons on PC (4~5 per row!) */
+      .preset-grid {
+        grid-template-columns: repeat(auto-fill, minmax(126px, 1fr));
+        gap: 7px;
+      }
+      .preset-card {
+        padding: 9px 10px;
+        min-height: 56px;
+        border-radius: 9px;
+      }
+      .preset-name { font-size: 12.5px; }
+      .preset-meta { font-size: 11px; }
+      .preset-price { font-size: 13.5px; margin-top: 3px; }
+
+      .result-hero {
+        padding: 16px 18px;
+        border-radius: 11px;
+      }
+      .result-big {
+        font-size: 30px;
+      }
+      .kv-row {
+        padding: 7px 0;
+        font-size: 13px;
+      }
+      .script-box {
+        font-size: 12.5px;
+        padding: 10px 12px;
+        margin-top: 10px;
+      }
+
+      /* Tab 5 PC Dashboard: Main List (Left) + Sticky Notes & Sync Panel (Right) */
+      .bl-desktop-layout {
+        grid-template-columns: minmax(0, 1.55fr) minmax(310px, 0.65fr);
+        gap: 18px;
+        align-items: start;
+      }
+      .bl-side-panel {
+        position: sticky;
+        top: 132px;
+      }
+      .bl-side-panel .bl-notes-card {
+        margin-top: 0;
+      }
+      .bl-textarea {
+        min-height: 240px;
+      }
+      .bl-kpi-grid {
+        gap: 10px;
+        margin-bottom: 14px;
+      }
+      .bl-kpi {
+        padding: 11px 12px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        text-align: left;
+      }
+      .bl-kpi-lbl { font-size: 12.5px; }
+      .bl-kpi-num { font-size: 22px; margin-top: 0; }
+
+      .bl-row {
+        padding: 10px 14px;
+        margin-bottom: 7px;
+        border-radius: 10px;
+      }
+      .bl-edit-name { width: 96px; font-size: 14px; }
+      .bl-edit-phone { width: 68px; font-size: 13.5px; }
+      .bl-edit-memo { font-size: 12.5px; }
+    }
+
   </style>
 </head>
 <body>
@@ -974,7 +1204,7 @@
         <div class="brand-badge">MOA</div>
         <div>
           <div class="brand-title">모아스터디카페 계산기</div>
-          <div class="brand-sub">요금 조회 · 좌석 변경 · 환불 · 연장 · 블랙리스트 경고 (v2)</div>
+          <div class="brand-sub">카운터 PC 대시보드 · 모바일 앱 · 실시간 자동 동기화 (v3)</div>
         </div>
       </div>
       <div class="header-actions">
@@ -1563,41 +1793,52 @@
         </button>
       </div>
 
-      <div class="card">
-        <div class="card-title">
-          <span>🚫 블랙리스트 경고 명단 <span class="badge badge-slate" style="margin-left:4px;">클릭 시 즉시 수정 · 자동 저장</span></span>
-          <span class="bl-save-pill" id="blSaveStatus">✓ 자동 저장됨</span>
-        </div>
-
-        <div class="bl-toolbar">
-          <div class="bl-toolbar-left">
-            <input type="search" id="blSearch" class="bl-search" placeholder="🔍 이름 / 뒷번호 4자리 검색">
-            <button type="button" class="btn btn-primary btn-sm" id="blBtnAdd">+ 인원 추가</button>
+      <div class="bl-desktop-layout">
+        <div class="card">
+          <div class="card-title">
+            <span>🚫 블랙리스트 경고 명단 <span class="badge badge-slate" style="margin-left:4px;">클릭 시 즉시 수정</span></span>
+            <div class="sync-status-wrap">
+              <button type="button" class="bl-save-pill sync-busy" id="blSaveStatus" style="border:none;" title="클라우드 동기화 상태 확인">⏳ 동기화 확인 중...</button>
+              <button type="button" class="btn btn-outline btn-sm" id="blBtnSyncNow" title="지금 최신 명단 불러오기">🔄 동기화</button>
+            </div>
           </div>
-          <div class="bl-toolbar-right">
-            <button type="button" class="btn btn-danger-outline btn-sm" id="blBtnDelSelected">선택 삭제</button>
-            <button type="button" class="btn btn-danger-outline btn-sm" id="blBtnDelAll">전체 삭제</button>
-            <button type="button" class="btn btn-outline btn-sm" id="blBtnShareModal">📤 공유·백업</button>
+
+          <div class="bl-toolbar">
+            <div class="bl-toolbar-left">
+              <input type="search" id="blSearch" class="bl-search" placeholder="🔍 이름 / 뒷번호 4자리 검색">
+              <button type="button" class="btn btn-primary btn-sm" id="blBtnAdd">+ 인원 추가</button>
+            </div>
+            <div class="bl-toolbar-right">
+              <button type="button" class="btn btn-danger-outline btn-sm" id="blBtnDelSelected">선택 삭제</button>
+              <button type="button" class="btn btn-danger-outline btn-sm" id="blBtnDelAll">전체 삭제</button>
+              <button type="button" class="btn btn-outline btn-sm" id="blBtnShareModal">☁️ 동기화·백업</button>
+            </div>
+          </div>
+
+          <div class="bl-list-header">
+            <label class="bl-master-check">
+              <input type="checkbox" id="blCheckAll">
+              <span>전체 선택 (<span id="blSelectedCount">0</span>명 선택됨)</span>
+            </label>
+            <span style="font-size:11.5px; color:var(--muted);">동그라미(①②③) 클릭 → 좌측부터 경고 채움·사유 작성 / 3회 시 블랙 등록 활성</span>
+          </div>
+
+          <div id="blListContainer"></div>
+        </div>
+
+        <div class="bl-side-panel">
+          <div class="card bl-notes-card">
+            <div class="card-title">
+              <span>📌 매장 특이사항 일지</span>
+              <span class="badge badge-green">자동 동기화</span>
+            </div>
+            <textarea id="blIncidentNotes" class="bl-textarea" placeholder="미특정 민원이나 기물파손 특이사항을 기록하세요..."></textarea>
+            <div id="blCloudGuideMini" class="alert-box alert-blue" style="margin-top:10px; margin-bottom:0; font-size:12px;">
+              <strong>☁️ 실시간 자동 동기화 안내</strong><br>
+              Vercel Storage(Upstash Redis) 연결 시 모든 총무님 폰과 카운터 PC가 5초마다 자동 동기화됩니다.
+            </div>
           </div>
         </div>
-
-        <div class="bl-list-header">
-          <label class="bl-master-check">
-            <input type="checkbox" id="blCheckAll">
-            <span>전체 선택 (<span id="blSelectedCount">0</span>명 선택됨)</span>
-          </label>
-          <span style="font-size:11.5px; color:var(--muted);">동그라미(①②③) 클릭 → 좌측부터 경고 채움·사유 작성 / 3회 시 블랙 등록 활성</span>
-        </div>
-
-        <div id="blListContainer"></div>
-      </div>
-
-      <div class="card bl-notes-card">
-        <div class="card-title">
-          <span>📌 매장 특이사항 일지 (미특정 민원·기물파손 메모)</span>
-          <span class="badge badge-green">입력 즉시 자동 저장</span>
-        </div>
-        <textarea id="blIncidentNotes" class="bl-textarea" placeholder="미특정 민원이나 기물파손 특이사항을 기록하세요..."></textarea>
       </div>
     </section>
 
@@ -1681,9 +1922,15 @@
         <button type="button" class="modal-close" data-close-modal="blShareModal">×</button>
       </div>
       <div class="modal-body">
-        <div class="alert-box alert-blue" style="margin-top:0;">
-          <strong>💡 여러 총무님과 명단 공유 방법</strong><br>
-          경고 명단은 현재 기기에 자동 저장됩니다. 다른 총무님 폰/PC로 최신 명단을 넘길 때는 아래 <strong>[동기화 데이터 코드 복사]</strong> 후 카톡으로 보내고, 받는 분이 <strong>[붙여넣은 명단으로 불러오기]</strong>를 누르면 1초 만에 동기화됩니다.
+        <div id="blModalSyncStatus" class="alert-box alert-blue" style="margin-top:0;">
+          <strong>☁️ 클라우드 자동 동기화 상태 확인 중...</strong>
+        </div>
+        <div class="alert-box alert-amber" id="blVercelSetupGuide" style="display:none; font-size:12px;">
+          <strong>⚙️ Vercel 실시간 자동 동기화 켜는 법 (무료 · 1분)</strong><br>
+          1. GitHub에 <code>api/sync.js</code> 폴더까지 모두 업로드<br>
+          2. <strong>vercel.com</strong> → 프로젝트 → 상단 <strong>[Storage]</strong> 탭<br>
+          3. <strong>Create Database → Upstash Redis</strong> (Free) 생성 후 프로젝트에 <strong>Connect</strong><br>
+          4. 상단 <strong>[Deployments]</strong> → 최신 배포 <code>⋯</code> → <strong>Redeploy</strong> 클릭!
         </div>
         <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px;">
           <button type="button" class="btn btn-primary btn-sm" id="blCopyTextSummary">📋 카톡 보고용 텍스트 복사</button>
@@ -2820,6 +3067,8 @@
   // =========================================================
   const BL_STORAGE_KEY = 'moa_blacklist_members_v2';
   const BL_NOTES_KEY = 'moa_blacklist_incident_notes_v2';
+  const BL_UPDATED_KEY = 'moa_blacklist_updated_at_v3';
+  const BL_SYNC_ENDPOINT = '/api/sync';
   const BL_ADMIN_URL = 'https://admin.ssamcafe.com/member/blockList.do';
 
   const QUICK_WARN_REASONS = [
@@ -3015,7 +3264,13 @@
     filter: 'all',
     search: '',
     activeModalMemberId: null,
-    activeModalSlotIndex: null
+    activeModalSlotIndex: null,
+    updatedAt: 0,
+    cloudConfigured: null, // null = checking, true = active, false = local only
+    syncTimer: null,
+    pushTimer: null,
+    isPushing: false,
+    pendingRemoteData: null
   };
 
   function escapeHtml(str) {
@@ -3026,46 +3281,213 @@
       .replace(/"/g, '&quot;');
   }
 
+  function nowTimeHMS() {
+    const now = new Date();
+    return `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')}`;
+  }
+
+  function setSyncPill(mode, text) {
+    const pill = $('blSaveStatus');
+    if (!pill) return;
+    pill.className = `bl-save-pill sync-${mode}`;
+    pill.textContent = text;
+
+    const modalStatus = $('blModalSyncStatus');
+    const setupGuide = $('blVercelSetupGuide');
+    const miniGuide = $('blCloudGuideMini');
+    if (mode === 'cloud') {
+      if (modalStatus) {
+        modalStatus.className = 'alert-box alert-green';
+        modalStatus.innerHTML = '✅ <strong>클라우드 실시간 자동 동기화 활성화됨!</strong><br>수정 내용은 즉시 서버에 저장되며, 모든 총무님 폰과 카운터 PC에 5초 이내로 자동 반영됩니다.';
+      }
+      if (setupGuide) setupGuide.style.display = 'none';
+      if (miniGuide) {
+        miniGuide.className = 'alert-box alert-green';
+        miniGuide.innerHTML = '<strong>☁️ 실시간 클라우드 동기화 활성 ✓</strong><br>모든 기기(폰·카운터 PC)와 경고 명단 및 특이사항이 자동 공유되고 있습니다.';
+      }
+    } else if (mode === 'local') {
+      if (modalStatus) {
+        modalStatus.className = 'alert-box alert-amber';
+        modalStatus.innerHTML = '⚠️ <strong>현재 기기 내부 저장 모드로 동작 중</strong><br>Vercel Storage(Upstash Redis)를 연결하면 모든 기기가 실시간으로 자동 동기화됩니다.';
+      }
+      if (setupGuide) setupGuide.style.display = 'block';
+      if (miniGuide) {
+        miniGuide.className = 'alert-box alert-amber';
+        miniGuide.innerHTML = '<strong>📱 현재 기기 저장 모드 (클라우드 미연결)</strong><br>Vercel Storage(Upstash Redis)만 연결하면 모든 폰·PC가 자동 동기화됩니다. (우측 <strong>[☁️ 동기화·백업]</strong> 참고)';
+      }
+    }
+  }
+
+  function isUserEditingBl() {
+    const el = document.activeElement;
+    if (!el) return false;
+    return !!(
+      el.matches('[data-edit-field], [data-wm-reason], [data-wm-date], #blIncidentNotes') ||
+      ($('warnModal') && $('warnModal').classList.contains('open'))
+    );
+  }
+
   function loadBlData() {
     try {
       const raw = localStorage.getItem(BL_STORAGE_KEY);
       if (raw) {
         const parsed = JSON.parse(raw);
-        if (Array.isArray(parsed)) {
-          blState.members = parsed;
-        } else {
-          blState.members = JSON.parse(JSON.stringify(INITIAL_BL_MEMBERS));
-        }
+        blState.members = Array.isArray(parsed) ? parsed : JSON.parse(JSON.stringify(INITIAL_BL_MEMBERS));
       } else {
         blState.members = JSON.parse(JSON.stringify(INITIAL_BL_MEMBERS));
-        saveBlData(false);
+        localStorage.setItem(BL_STORAGE_KEY, JSON.stringify(blState.members));
       }
       const savedNotes = localStorage.getItem(BL_NOTES_KEY);
       $('blIncidentNotes').value = savedNotes !== null ? savedNotes : DEFAULT_INCIDENT_NOTES;
+      blState.updatedAt = Number(localStorage.getItem(BL_UPDATED_KEY)) || 0;
     } catch (e) {
       blState.members = JSON.parse(JSON.stringify(INITIAL_BL_MEMBERS));
       $('blIncidentNotes').value = DEFAULT_INCIDENT_NOTES;
+      blState.updatedAt = 0;
     }
   }
 
-  function saveBlData(flash = true) {
+  function saveBlLocalOnly(ts) {
+    blState.updatedAt = ts || Date.now();
     try {
       localStorage.setItem(BL_STORAGE_KEY, JSON.stringify(blState.members));
+      localStorage.setItem(BL_NOTES_KEY, $('blIncidentNotes').value);
+      localStorage.setItem(BL_UPDATED_KEY, String(blState.updatedAt));
     } catch (e) {}
+  }
+
+  async function pushBlToCloud(immediate = false) {
+    if (location.protocol === 'file:') {
+      blState.cloudConfigured = false;
+      setSyncPill('local', `📱 기기 저장 (${nowTimeHMS()})`);
+      return;
+    }
+    if (blState.cloudConfigured === false) {
+      setSyncPill('local', `📱 기기 저장 (${nowTimeHMS()})`);
+      return;
+    }
+    const doPush = async () => {
+      blState.isPushing = true;
+      setSyncPill('busy', '☁️ 저장 중...');
+      try {
+        const res = await fetch(BL_SYNC_ENDPOINT, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            members: blState.members,
+            notes: $('blIncidentNotes').value,
+            updatedAt: blState.updatedAt
+          })
+        });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const json = await res.json();
+        if (json.configured === false) {
+          blState.cloudConfigured = false;
+          setSyncPill('local', '📱 기기 저장 (동기화 미연결)');
+        } else if (json.ok) {
+          blState.cloudConfigured = true;
+          setSyncPill('cloud', `☁️ 자동 동기화됨 (${nowTimeHMS()})`);
+        }
+      } catch (err) {
+        if (blState.cloudConfigured === null) {
+          blState.cloudConfigured = false;
+          setSyncPill('local', '📱 기기 저장 (동기화 미연결)');
+        } else {
+          setSyncPill('err', '⚠️ 오프라인 (기기 저장됨)');
+        }
+      } finally {
+        blState.isPushing = false;
+      }
+    };
+
+    clearTimeout(blState.pushTimer);
+    if (immediate) {
+      await doPush();
+    } else {
+      blState.pushTimer = setTimeout(doPush, 450);
+    }
+  }
+
+  function applyRemoteBlData(remote, showNotice = false) {
+    if (!remote || !Array.isArray(remote.members)) return;
+    blState.members = remote.members;
+    if (typeof remote.notes === 'string') {
+      $('blIncidentNotes').value = remote.notes;
+    }
+    saveBlLocalOnly(remote.updatedAt || Date.now());
+    blState.pendingRemoteData = null;
+    renderBlList();
+    if (showNotice) showToast('다른 기기에서 수정된 최신 명단을 자동 반영했습니다!');
+  }
+
+  async function pullBlFromCloud(manual = false) {
+    if (location.protocol === 'file:') {
+      blState.cloudConfigured = false;
+      setSyncPill('local', '📱 기기 저장 (Vercel 배포 필요)');
+      return;
+    }
+    if (blState.isPushing) return;
+    try {
+      const res = await fetch(BL_SYNC_ENDPOINT + '?t=' + Date.now(), { cache: 'no-store' });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const json = await res.json();
+      if (json.configured === false) {
+        blState.cloudConfigured = false;
+        setSyncPill('local', '📱 기기 저장 (동기화 미연결)');
+        if (manual) {
+          $('blShareModal').classList.add('open');
+          showToast('Vercel Storage 연결 방법을 안내해 드립니다.');
+        }
+        return;
+      }
+      blState.cloudConfigured = true;
+      if (json.empty || !json.data) {
+        // First-time cloud initialization with current 17-member list
+        if (!blState.updatedAt) saveBlLocalOnly(Date.now());
+        await pushBlToCloud(true);
+        return;
+      }
+      const remote = json.data;
+      const remoteTs = Number(remote.updatedAt) || 0;
+      if (remoteTs > blState.updatedAt) {
+        if (isUserEditingBl() && !manual) {
+          blState.pendingRemoteData = remote;
+        } else {
+          applyRemoteBlData(remote, !manual && blState.updatedAt > 0);
+        }
+      } else if (blState.updatedAt > remoteTs) {
+        // Local has newer edits (e.g., edited while offline) -> push up
+        await pushBlToCloud(true);
+        return;
+      }
+      setSyncPill('cloud', `☁️ 실시간 동기화 (${nowTimeHMS()})`);
+      if (manual) showToast('최신 클라우드 명단과 동기화되었습니다!');
+    } catch (err) {
+      if (blState.cloudConfigured === null) {
+        blState.cloudConfigured = false;
+        setSyncPill('local', '📱 기기 저장 (동기화 미연결)');
+      } else if (manual) {
+        setSyncPill('err', '⚠️ 네트워크 오류 (기기 저장)');
+        showToast('동기화 서버 연결에 실패했습니다. 인터넷을 확인해 주세요.');
+      }
+    }
+  }
+
+  function saveBlData(flash = true, immediateCloud = false) {
+    saveBlLocalOnly(Date.now());
     if (flash) {
-      const pill = $('blSaveStatus');
-      const now = new Date();
-      const hh = String(now.getHours()).padStart(2, '0');
-      const mm = String(now.getMinutes()).padStart(2, '0');
-      const ss = String(now.getSeconds()).padStart(2, '0');
-      pill.textContent = `✓ 자동 저장 (${hh}:${mm}:${ss})`;
+      if (blState.cloudConfigured === true) {
+        pushBlToCloud(immediateCloud);
+      } else if (blState.cloudConfigured === null) {
+        pushBlToCloud(false);
+      } else {
+        setSyncPill('local', `📱 기기 저장 (${nowTimeHMS()})`);
+      }
     }
   }
 
   function saveBlNotes() {
-    try {
-      localStorage.setItem(BL_NOTES_KEY, $('blIncidentNotes').value);
-    } catch (e) {}
+    saveBlLocalOnly(Date.now());
   }
 
   function getFilteredBlMembers() {
@@ -3494,10 +3916,42 @@
       $('blIncidentNotes').value = DEFAULT_INCIDENT_NOTES;
       blState.selectedIds.clear();
       saveBlNotes();
-      saveBlData(true);
+      saveBlData(true, true);
       renderBlList();
       $('blShareModal').classList.remove('open');
       showToast('초기 명단 17명으로 복원되었습니다.');
+    });
+
+    // Manual Sync Now & Status Pill click
+    $('blBtnSyncNow').addEventListener('click', () => pullBlFromCloud(true));
+    $('blSaveStatus').addEventListener('click', () => {
+      if (blState.cloudConfigured === false) {
+        $('blShareModal').classList.add('open');
+      } else {
+        pullBlFromCloud(true);
+      }
+    });
+
+    // Apply deferred remote update as soon as user finishes editing
+    document.addEventListener('focusout', () => {
+      setTimeout(() => {
+        if (blState.pendingRemoteData && !isUserEditingBl()) {
+          applyRemoteBlData(blState.pendingRemoteData, true);
+        }
+      }, 150);
+    });
+
+    // Initial cloud pull + 5-second auto-polling + refresh on tab focus
+    pullBlFromCloud(false);
+    blState.syncTimer = setInterval(() => {
+      if (document.visibilityState === 'visible' && blState.cloudConfigured !== false) {
+        pullBlFromCloud(false);
+      }
+    }, 5000);
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible' && blState.cloudConfigured !== false) {
+        pullBlFromCloud(false);
+      }
     });
   }
 

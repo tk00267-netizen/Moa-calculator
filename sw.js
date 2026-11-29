@@ -1,4 +1,4 @@
-const CACHE_NAME = 'moa-counter-pwa-v2';
+const CACHE_NAME = 'moa-counter-pwa-v3';
 const ASSETS = [
   '/',
   '/index.html',
@@ -26,6 +26,10 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
+  const url = new URL(event.request.url);
+  // Never cache serverless sync API requests
+  if (url.pathname.startsWith('/api/')) return;
+
   event.respondWith(
     fetch(event.request)
       .then((res) => {
