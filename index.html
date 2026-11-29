@@ -1393,7 +1393,7 @@
         <div class="brand-badge">MOA</div>
         <div>
           <div class="brand-title">모아스터디카페 계산기</div>
-          <div class="brand-sub">요금 · 좌석변경 · 환불 · 연장 · 경고 · 시험 D-Day (v4.0)</div>
+          <div class="brand-sub">요금 · 좌석변경 · 환불 · 연장 · 경고 · 시험 D-Day (v4.1)</div>
         </div>
       </div>
       <div class="header-actions">
@@ -1403,7 +1403,7 @@
           <option value="1000">1,000원 절사</option>
           <option value="1">절사 없음</option>
         </select>
-        <button type="button" class="hdr-btn" id="btnOpenReleaseModal" title="업데이트 내역 보기">🆕 v4.0</button>
+        <button type="button" class="hdr-btn" id="btnOpenReleaseModal" title="업데이트 내역 보기">🆕 v4.1</button>
         <button type="button" class="hdr-btn" id="btnOpenPriceModal">📋 요금표</button>
         <button type="button" class="hdr-btn" id="btnHeaderInstall">📲 앱 설치</button>
       </div>
@@ -2074,7 +2074,7 @@
           <div class="pill-row" id="exCatPills">
             <button type="button" class="pill-btn active" data-excat="all">⭐ 전체 임박순</button>
             <button type="button" class="pill-btn" data-excat="samgye">🏫 삼계·내서 (5개교)</button>
-            <button type="button" class="pill-btn" data-excat="masan_high">🏫 마산 인문계고 (13개교)</button>
+            <button type="button" class="pill-btn" data-excat="masan_high">🏫 마산 인문계고 (14개교)</button>
             <button type="button" class="pill-btn" data-excat="csat">📝 수능 · 모의고사</button>
             <button type="button" class="pill-btn" data-excat="civil">🏛️ 공무원 (9·7급)</button>
             <button type="button" class="pill-btn" data-excat="teacher">🎓 임용고시 (유·초·중등)</button>
@@ -2086,9 +2086,13 @@
               <button type="button" class="btn btn-primary btn-sm" id="exBtnAdd">+ 시험 직접 추가</button>
             </div>
             <div class="bl-toolbar-right">
+              <label style="display:inline-flex; align-items:center; gap:5px; font-size:12px; font-weight:700; color:var(--navy); cursor:pointer;" title="학교별로 가장 가까운 시험 1개만 깔끔하게 표시합니다">
+                <input type="checkbox" id="exOnePerSchool" checked style="width:16px; height:16px; accent-color:var(--primary);">
+                학교당 다음 시험만 보기
+              </label>
               <label style="display:inline-flex; align-items:center; gap:5px; font-size:12px; font-weight:700; color:var(--slate); cursor:pointer;">
                 <input type="checkbox" id="exShowPast" style="width:16px; height:16px; accent-color:var(--primary);">
-                지난 시험도 보기
+                지난 시험 포함
               </label>
               <button type="button" class="btn btn-outline btn-sm" id="exBtnCopyBoard">📋 카운터 안내 복사</button>
             </div>
@@ -2120,11 +2124,11 @@
             </div>
 
             <div class="alert-box alert-blue" id="exNeisSetupBox" style="margin-top:12px; margin-bottom:0; font-size:12px;">
-              <strong>🏫 마산 16개 학교 시험일정 무료 자동 연동법</strong><br>
+              <strong>🏫 마산 17개 학교 시험일정 무료 자동 연동법</strong><br>
               1. <a href="https://open.neis.go.kr" target="_blank" rel="noopener noreferrer" style="color:var(--primary-dark); font-weight:800;">open.neis.go.kr</a> 로그인 → 인증키 신청(즉시 무료 발급)<br>
               2. Vercel → 프로젝트 → <strong>Settings → Environment Variables</strong><br>
               3. Key에 <code>NEIS_API_KEY</code>, Value에 발급받은 키 붙여넣기 → <strong>Save</strong><br>
-              4. <strong>Deployments → Redeploy</strong> 한 번 하면 16개 학교 중간·기말고사가 12시간마다 자동 갱신됩니다!
+              4. <strong>Deployments → Redeploy</strong> 한 번 하면 17개 학교 중간·기말고사가 12시간마다 자동 갱신됩니다!
             </div>
           </div>
         </div>
@@ -2251,7 +2255,7 @@
             <label for="emCategory">시험 분류</label>
             <select id="emCategory" class="select">
               <option value="samgye">🏫 삼계·내서 학교 (5개교)</option>
-              <option value="masan_high">🏫 마산 인문계고 (13개교)</option>
+              <option value="masan_high">🏫 마산 인문계고 (14개교)</option>
               <option value="csat">📝 수능 · 모의고사</option>
               <option value="civil">🏛️ 공무원 (9·7급)</option>
               <option value="teacher">🎓 임용고시 (유·초·중등)</option>
@@ -2299,20 +2303,20 @@
   <div id="releaseModal" class="modal-backdrop">
     <div class="modal-card" style="max-width:560px;">
       <div class="modal-head">
-        <h3>🆕 모아스터디카페 앱 업데이트 안내 (v4.0)</h3>
+        <h3>🆕 모아스터디카페 앱 업데이트 안내 (v4.1)</h3>
         <button type="button" class="modal-close" data-close-modal="releaseModal">×</button>
       </div>
       <div class="modal-body">
         <div class="rn-version-block latest">
           <div class="rn-ver-head">
-            <span class="rn-ver-title">✨ v4.0 신규 업데이트</span>
+            <span class="rn-ver-title">✨ v4.1 시험 D-Day 깔끔하게 개선</span>
             <span class="badge badge-blue">최신 버전</span>
           </div>
           <ul class="rn-list">
-            <li><strong>📆 6번 탭 [시험 D-Day] 추가:</strong> 삼계중·내서중·광려중·마산내서여고·마산제일고 + 마산 일반 인문계고 전체(13개교), 수능·모의고사, 국가직/지방직 9·7급, 유치원·중등 임용 D-Day를 한눈에 확인합니다.</li>
-            <li><strong>🏫 나이스(NEIS) 무료 자동 갱신 & 클라우드 동기화:</strong> 시험이 지나면 자동으로 다음 시험으로 넘어가며, 카운터에서 수정한 일정은 모든 총무님 폰·PC에 자동 동기화됩니다.</li>
-            <li><strong>📱 모바일 자동회전 오류 해결:</strong> 폰을 세로 고정해 두었을 때 화면이 멋대로 돌아가던 문제를 수정했습니다. (자동회전 ON일 때만 회전)</li>
-            <li><strong>🆕 업데이트 안내 팝업 추가:</strong> 앱이 개선되면 최초 접속 시 변경된 내용을 한눈에 확인할 수 있습니다.</li>
+            <li><strong>📅 시험 기간 1장 통합 표시:</strong> 여러 날 치르는 시험이 날짜별로 쪼개지던 오류를 수정해 <strong>「12.1(화) ~ 12.4(금) · 4일간 진행」</strong>처럼 한 카드로 깔끔하게 묶어 보여줍니다.</li>
+            <li><strong>🏫 학교당 다음 시험만 보기(기본 ON):</strong> 같은 학교 카드가 여러 개 뜨지 않도록 가장 임박한 시험 1건만 표시하고, 시험이 끝나면 다음 학기 시험으로 자동 전환됩니다. (특정 학교 칩 클릭 시 연간 일정 전체 확인 가능)</li>
+            <li><strong>✅ 학교 일정 충돌·중복 제거:</strong> 임시 예상 학교 일정을 제거하고 교육청 NEIS 공식 내신 일정만 정확히 불러오며, 창원·마산 주소 검증으로 타 지역 동명 학교 혼동을 방지했습니다.</li>
+            <li><strong>📱 모바일 자동회전 오류 수정 완료:</strong> 세로 고정 시 화면이 돌아가지 않도록 반영했습니다.</li>
           </ul>
         </div>
 
@@ -4357,7 +4361,7 @@
   const MASAN_HIGH_SCHOOLS = [
     '마산내서여고', '마산제일고', '마산고', '마산여고', '마산중앙고',
     '마산용마고', '마산무학여고', '마산제일여고', '마산삼진고', '마산구암고',
-    '성지여고', '창신고', '합포고'
+    '마산가포고', '성지여고', '창신고', '합포고'
   ];
 
   // Official / Estimated baseline national & school-season exams (anchored around 2026-11-30 ~ 2027)
@@ -4381,14 +4385,7 @@
     { id: 'tch_kinder_2_27', category: 'teacher', school: '경남교육청', title: '2027학년도 유치원·초등 임용 2차', date: '2027-01-13', endDate: '2027-01-15', memo: '수업실연·면접 (확정 공고 확인)', confirmed: false, link: 'https://www.gne.go.kr' },
     { id: 'tch_mid_2_27', category: 'teacher', school: '경남교육청', title: '2027학년도 중등 임용 2차', date: '2027-01-20', endDate: '2027-01-27', memo: '실기·수업실연·면접 (확정 공고 확인)', confirmed: false, link: 'https://www.gne.go.kr' },
     { id: 'tch_kinder_1_28', category: 'teacher', school: '경남교육청', title: '2028학년도 유치원·초등 임용 1차', date: '2027-11-06', endDate: '2027-11-06', memo: '통상 11월 첫째/둘째 토요일 (공고 확정 시 수정)', confirmed: false, link: 'https://www.gne.go.kr' },
-    { id: 'tch_mid_1_28', category: 'teacher', school: '경남교육청', title: '2028학년도 중등 임용 1차', date: '2027-11-20', endDate: '2027-11-20', memo: '통상 11월 셋째/넷째 토요일 (공고 확정 시 수정)', confirmed: false, link: 'https://www.gne.go.kr' },
-
-    // 삼계·내서 5개교 2026년 2학기 기말고사 기본 슬롯 (NEIS 키 연동 시 학교별 실제 학사일정으로 자동 대체/보완)
-    { id: 'sch_samgye_m_f2', category: 'samgye', school: '삼계중', title: '삼계중 2학기 기말고사', date: '2026-12-08', endDate: '2026-12-10', memo: 'NEIS 자동연동 전 예상 일정 · 클릭해 수정 가능', confirmed: false },
-    { id: 'sch_naeseo_m_f2', category: 'samgye', school: '내서중', title: '내서중 2학기 기말고사', date: '2026-12-08', endDate: '2026-12-10', memo: 'NEIS 자동연동 전 예상 일정 · 클릭해 수정 가능', confirmed: false },
-    { id: 'sch_gwang_m_f2', category: 'samgye', school: '광려중', title: '광려중 2학기 기말고사', date: '2026-12-09', endDate: '2026-12-11', memo: 'NEIS 자동연동 전 예상 일정 · 클릭해 수정 가능', confirmed: false },
-    { id: 'sch_naeseo_hg_f2', category: 'samgye', school: '마산내서여고', title: '마산내서여고 2학기 기말고사', date: '2026-12-07', endDate: '2026-12-11', memo: 'NEIS 자동연동 전 예상 일정 · 클릭해 수정 가능', confirmed: false },
-    { id: 'sch_jeil_h_f2', category: 'samgye', school: '마산제일고', title: '마산제일고 2학기 기말고사', date: '2026-12-07', endDate: '2026-12-11', memo: 'NEIS 자동연동 전 예상 일정 · 클릭해 수정 가능', confirmed: false }
+    { id: 'tch_mid_1_28', category: 'teacher', school: '경남교육청', title: '2028학년도 중등 임용 1차', date: '2027-11-20', endDate: '2027-11-20', memo: '통상 11월 셋째/넷째 토요일 (공고 확정 시 수정)', confirmed: false, link: 'https://www.gne.go.kr' }
   ];
 
   const exState = {
@@ -4398,6 +4395,7 @@
     selectedSchool: 'all',
     search: '',
     showPast: false,
+    onePerSchool: true,
     updatedAt: 0,
     neisConfigured: null,
     redisConfigured: null,
@@ -4524,12 +4522,41 @@
     } catch (e) {}
   }
 
-  // Combine NEIS fetched events + Custom/National exams (if NEIS has real events for a school, hide default unconfirmed placeholder for that school)
+  function fmtShortMD(isoStr) {
+    const d = parseISO(isoStr);
+    if (!d) return '-';
+    const w = ['일', '월', '화', '수', '목', '금', '토'][d.getDay()];
+    return `${d.getMonth() + 1}.${d.getDate()}(${w})`;
+  }
+
+  function getDurationDays(exam) {
+    if (exam.examDays && exam.examDays > 0) return exam.examDays;
+    const endDate = exam.endDate || exam.date;
+    return Math.max(1, diffDays(exam.date, endDate) + 1);
+  }
+
+  function fmtExamPeriodText(exam) {
+    const endDate = exam.endDate || exam.date;
+    const dur = getDurationDays(exam);
+    const calSpan = Math.max(1, diffDays(exam.date, endDate) + 1);
+    const startYear = (exam.date || '').slice(0, 4);
+    const curYear = todayISO().slice(0, 4);
+    const yearPrefix = startYear && startYear !== curYear ? `${startYear.slice(2)}년 ` : '';
+    if (endDate !== exam.date) {
+      const daysLabel = exam.examDays && exam.examDays !== calSpan
+        ? `${exam.examDays}일간 진행 (주말제외)`
+        : `${dur}일간 진행`;
+      return `${yearPrefix}${fmtShortMD(exam.date)} ~ ${fmtShortMD(endDate)} · ${daysLabel}`;
+    }
+    return `${yearPrefix}${fmtShortMD(exam.date)} (당일)`;
+  }
+
+  // Combine NEIS fetched events + Custom/National exams (automatically drop legacy unconfirmed sch_* placeholders)
   function getMergedExams() {
-    const neisSchoolsWithData = new Set(exState.neisEvents.map(e => e.school));
     const filteredCustom = exState.customExams.filter(e => {
-      if (e.id.startsWith('sch_') && !e.confirmed && neisSchoolsWithData.has(e.school)) {
-        return false; // replaced automatically by real NEIS data!
+      // Remove legacy v4 guessed school placeholders so NEIS official schedules never conflict!
+      if (e.id && e.id.startsWith('sch_') && !e.confirmed) {
+        return false;
       }
       return true;
     });
@@ -4540,20 +4567,29 @@
     const startDiff = diffDays(todayStr, exam.date);
     const endDate = exam.endDate || exam.date;
     const endDiff = diffDays(todayStr, endDate);
+    const dur = getDurationDays(exam);
 
     if (endDiff < 0) {
       return { state: 'past', startDiff, endDiff, label: `D+${Math.abs(endDiff)}`, sub: '시험 종료', pillCls: 'd-gray' };
     }
     if (startDiff <= 0 && endDiff >= 0) {
-      return { state: 'ongoing', startDiff, endDiff, label: startDiff === 0 ? 'D-Day' : '진행중', sub: endDiff === 0 ? '오늘 종료' : `종료까지 ${endDiff}일`, pillCls: 'd-red' };
+      const dayNum = Math.abs(startDiff) + 1;
+      return {
+        state: 'ongoing',
+        startDiff,
+        endDiff,
+        label: dur > 1 ? '진행중' : 'D-Day',
+        sub: dur > 1 ? (endDiff === 0 ? `마지막 날` : `${dayNum}일차 · ${endDiff}일 남음`) : '오늘 시험',
+        pillCls: 'd-red'
+      };
     }
     if (startDiff <= 7) {
-      return { state: 'soon', startDiff, endDiff, label: `D-${startDiff}`, sub: '초임박!', pillCls: 'd-red' };
+      return { state: 'soon', startDiff, endDiff, label: `D-${startDiff}`, sub: dur > 1 ? `${dur}일간 진행` : '초임박!', pillCls: 'd-red' };
     }
     if (startDiff <= 21) {
-      return { state: 'upcoming', startDiff, endDiff, label: `D-${startDiff}`, sub: '시험 대비', pillCls: 'd-amber' };
+      return { state: 'upcoming', startDiff, endDiff, label: `D-${startDiff}`, sub: dur > 1 ? `${dur}일간 진행` : '시험 대비', pillCls: 'd-amber' };
     }
-    return { state: 'upcoming', startDiff, endDiff, label: `D-${startDiff}`, sub: `${Math.floor(startDiff / 7)}주 남음`, pillCls: 'd-green' };
+    return { state: 'upcoming', startDiff, endDiff, label: `D-${startDiff}`, sub: dur > 1 ? `${dur}일간` : `${Math.floor(startDiff / 7)}주 남음`, pillCls: 'd-green' };
   }
 
   function renderExTopSummary(allExams, todayStr) {
@@ -4630,7 +4666,7 @@
     }
 
     const q = exState.search.trim().toLowerCase();
-    const filtered = allExams
+    let filtered = allExams
       .map(e => ({ e, st: getExamStatus(e, todayStr) }))
       .filter(({ e, st }) => {
         if (!exState.showPast && st.state === 'past') return false;
@@ -4649,16 +4685,27 @@
         return true;
       })
       .sort((a, b) => {
-        // Upcoming / ongoing first (soonest first), past last (most recent past first)
         const aPast = a.st.state === 'past' ? 1 : 0;
         const bPast = b.st.state === 'past' ? 1 : 0;
         if (aPast !== bPast) return aPast - bPast;
         return aPast === 0 ? a.e.date.localeCompare(b.e.date) : b.e.date.localeCompare(a.e.date);
       });
 
+    // "학교당 다음 시험만 보기": When ON (and no specific single school selected/searched), show only the soonest upcoming exam per school!
+    if (exState.onePerSchool && exState.selectedSchool === 'all' && !q) {
+      const seenSchools = new Set();
+      filtered = filtered.filter(({ e, st }) => {
+        const isSchoolExam = (e.category === 'samgye' || e.category === 'masan_high') && e.school;
+        if (!isSchoolExam || st.state === 'past') return true;
+        if (seenSchools.has(e.school)) return false;
+        seenSchools.add(e.school);
+        return true;
+      });
+    }
+
     const container = $('exListContainer');
     if (!filtered.length) {
-      container.innerHTML = `<div class="alert-box alert-blue" style="grid-column:1/-1; text-align:center;">표시할 예정 시험이 없습니다. <strong>[+ 시험 직접 추가]</strong>를 눌러 등록하거나, NEIS 무료 키를 연결해 학교 일정을 불러오세요.</div>`;
+      container.innerHTML = `<div class="alert-box alert-blue" style="grid-column:1/-1; text-align:center;">표시할 예정 시험이 없습니다. <strong>[+ 시험 직접 추가]</strong>를 눌러 등록하거나, 상단 <strong>[🔄 NEIS 갱신]</strong>을 눌러 학교 일정을 불러오세요.</div>`;
       return;
     }
 
@@ -4667,11 +4714,9 @@
       const isNeis = e.source === 'neis';
       const catTag = EX_CAT_LABELS[e.category] || '📆 시험';
       const statusBadge = isNeis
-        ? `<span class="badge badge-green">NEIS 자동</span>`
+        ? `<span class="badge badge-green">NEIS 공식</span>`
         : (e.confirmed ? `<span class="badge badge-blue">확정</span>` : `<span class="badge badge-amber">예정·공고확인</span>`);
-      const dateTxt = (e.endDate && e.endDate !== e.date)
-        ? `${fmtDateKor(e.date)} ~ ${fmtDateKor(e.endDate)}`
-        : fmtDateKor(e.date);
+      const dateTxt = fmtExamPeriodText(e);
       const subMemo = [e.grades, e.memo].filter(Boolean).join(' · ');
 
       return `
@@ -4756,6 +4801,11 @@
       renderExTab();
     });
 
+    $('exOnePerSchool').addEventListener('change', () => {
+      exState.onePerSchool = $('exOnePerSchool').checked;
+      renderExTab();
+    });
+
     $('exShowPast').addEventListener('change', () => {
       exState.showPast = $('exShowPast').checked;
       renderExTab();
@@ -4819,7 +4869,7 @@
         .slice(0, 12);
       const lines = [`[모아스터디카페 주요 시험 D-Day (${fmtDateKor(todayStr)} 기준)]`];
       upcoming.forEach(({ e, st }) => {
-        lines.push(`• [${st.label}] ${e.title} (${e.date}${e.endDate && e.endDate !== e.date ? '~' + e.endDate : ''})`);
+        lines.push(`• [${st.label}] ${e.title} (${fmtExamPeriodText(e)})`);
       });
       copyText(lines.join('\n'));
     });
@@ -4830,7 +4880,7 @@
   // =========================================================
   // 8.7. Release Notes ("What's New") First-Visit Update Popup
   // =========================================================
-  const APP_VERSION = 'v4.0';
+  const APP_VERSION = 'v4.1';
   const RN_DISMISSED_KEY = 'moa_whatsnew_dismissed_ver';
   const RN_HIDE_DATE_KEY = 'moa_whatsnew_hide_date';
 

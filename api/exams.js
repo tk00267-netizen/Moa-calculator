@@ -1,36 +1,38 @@
-// Vercel Serverless Function: Free NEIS School Exam Auto-Sync + Redis Shared Custom Exams
+// Vercel Serverless Function (v4.1): Free NEIS School Exam Auto-Sync + Redis Shared Custom Exams
 // Zero external npm dependencies (uses Node.js built-in fetch)
 
 const CUSTOM_EXAMS_KEY = 'moa_counter_exams_custom_v4';
-const NEIS_CACHE_KEY = 'moa_counter_neis_cache_v4';
-const NEIS_SCHOOLS_KEY = 'moa_counter_neis_schools_v4';
-const NEIS_CACHE_TTL_MS = 12 * 60 * 60 * 1000; // 12 hours cache (keeps NEIS & Redis 100% free)
+const NEIS_CACHE_KEY = 'moa_counter_neis_cache_v4_1';
+const NEIS_SCHOOLS_KEY = 'moa_counter_neis_schools_v4_1';
+const NEIS_CACHE_TTL_MS = 12 * 60 * 60 * 1000; // 12 hours cache
 
 // 경상남도교육청 NEIS 시도교육청코드: S10
 const ATPT_CODE = 'S10';
 
-// 마산 삼계·내서 핵심 5개교 + 마산 지역 일반 인문계 고등학교 전체 (총 16개교)
+// 마산 삼계·내서 핵심 5개교 + 마산 지역 일반 인문계 고등학교 전체 (총 17개교)
 const TARGET_SCHOOLS = [
-  { name: '삼계중학교', short: '삼계중', level: 'middle', group: 'samgye' },
-  { name: '내서중학교', short: '내서중', level: 'middle', group: 'samgye' },
-  { name: '광려중학교', short: '광려중', level: 'middle', group: 'samgye' },
-  { name: '마산내서여자고등학교', short: '마산내서여고', level: 'high', group: 'samgye' },
-  { name: '마산제일고등학교', short: '마산제일고', level: 'high', group: 'samgye' },
-  { name: '마산고등학교', short: '마산고', level: 'high', group: 'masan_high' },
-  { name: '마산여자고등학교', short: '마산여고', level: 'high', group: 'masan_high' },
-  { name: '마산중앙고등학교', short: '마산중앙고', level: 'high', group: 'masan_high' },
-  { name: '마산용마고등학교', short: '마산용마고', level: 'high', group: 'masan_high' },
-  { name: '마산무학여자고등학교', short: '마산무학여고', level: 'high', group: 'masan_high' },
-  { name: '마산제일여자고등학교', short: '마산제일여고', level: 'high', group: 'masan_high' },
-  { name: '마산삼진고등학교', short: '마산삼진고', level: 'high', group: 'masan_high' },
-  { name: '마산구암고등학교', short: '마산구암고', level: 'high', group: 'masan_high' },
-  { name: '성지여자고등학교', short: '성지여고', level: 'high', group: 'masan_high' },
-  { name: '창신고등학교', short: '창신고', level: 'high', group: 'masan_high' },
-  { name: '합포고등학교', short: '합포고', level: 'high', group: 'masan_high' }
+  { name: '삼계중학교', short: '삼계중', level: 'middle', group: 'samgye', addrHint: '마산' },
+  { name: '내서중학교', short: '내서중', level: 'middle', group: 'samgye', addrHint: '마산' },
+  { name: '광려중학교', short: '광려중', level: 'middle', group: 'samgye', addrHint: '마산' },
+  { name: '마산내서여자고등학교', short: '마산내서여고', level: 'high', group: 'samgye', addrHint: '마산' },
+  { name: '마산제일고등학교', short: '마산제일고', level: 'high', group: 'samgye', addrHint: '마산' },
+  { name: '마산고등학교', short: '마산고', level: 'high', group: 'masan_high', addrHint: '마산' },
+  { name: '마산여자고등학교', short: '마산여고', level: 'high', group: 'masan_high', addrHint: '마산' },
+  { name: '마산중앙고등학교', short: '마산중앙고', level: 'high', group: 'masan_high', addrHint: '마산' },
+  { name: '마산용마고등학교', short: '마산용마고', level: 'high', group: 'masan_high', addrHint: '마산' },
+  { name: '마산무학여자고등학교', short: '마산무학여고', level: 'high', group: 'masan_high', addrHint: '마산' },
+  { name: '마산제일여자고등학교', short: '마산제일여고', level: 'high', group: 'masan_high', addrHint: '마산' },
+  { name: '마산삼진고등학교', short: '마산삼진고', level: 'high', group: 'masan_high', addrHint: '마산' },
+  { name: '마산구암고등학교', short: '마산구암고', level: 'high', group: 'masan_high', addrHint: '마산' },
+  { name: '마산가포고등학교', short: '마산가포고', level: 'high', group: 'masan_high', addrHint: '마산' },
+  { name: '성지여자고등학교', short: '성지여고', level: 'high', group: 'masan_high', addrHint: '마산' },
+  { name: '창신고등학교', short: '창신고', level: 'high', group: 'masan_high', addrHint: '마산' },
+  { name: '합포고등학교', short: '합포고', level: 'high', group: 'masan_high', addrHint: '마산' }
 ];
 
-const EXAM_INCLUDE_RE = /중간|기말|지필|정기고사|1차\s*고사|2차\s*고사|1회\s*고사|2회\s*고사|고사|학력평가|모의평가|모의고사|수능|수학능력/;
-const EXAM_EXCLUDE_RE = /방학|개학|졸업|입학|체험|소풍|체육|축제|휴업|재량|예비소집|성적|원서|상담|설명회/;
+// 학교 자체 내신 시험만 정확히 포함 (전국 공통 모의고사/수능/듣기/진단/수행평가는 제외해 중복 카드 방지)
+const SCHOOL_EXAM_INCLUDE_RE = /중간|기말|지필|정기고사|정기평가|1회\s*고사|2회\s*고사|1차\s*고사|2차\s*고사|1회\s*평가|2회\s*평가|1차\s*평가|2차\s*평가|고사/;
+const SCHOOL_EXAM_EXCLUDE_RE = /방학|개학|졸업|입학|체험|소풍|체육|축제|휴업|재량|예비소집|성적|원서|상담|설명회|학력평가|모의평가|모의고사|수능|수학능력|듣기|진단|기초학력|수행|체력|봉사|동아리|배치고사|선발고사|반편성|독서|한자|인증/;
 
 function getRedisCredentials() {
   const directPairs = [
@@ -105,41 +107,121 @@ function daysBetweenIso(isoA, isoB) {
   return Math.round((b - a) / 86400000);
 }
 
-// Merge consecutive days with the same exam title into a single range (e.g. Dec 7 ~ Dec 10)
-function mergeConsecutiveEvents(rawList, school) {
+// Normalize NEIS exam title so "2회고사(1일차)", "2회고사(2일차)", "1학년 2회고사" merge into ONE clean exam title!
+function normalizeExamName(rawName, isoDate) {
+  let clean = (rawName || '').trim();
+  // Strip day-index suffixes & parenthetical day/grade notes
+  clean = clean
+    .replace(/\(\s*\d+\s*일차\s*\)/g, '')
+    .replace(/\d+\s*일차/g, '')
+    .replace(/\d+\s*일째/g, '')
+    .replace(/\(\s*\d+\s*\)/g, '')
+    .replace(/\(\s*[123,·~\-\s]+학년\s*\)/g, '')
+    .replace(/[123,·~\-]+\s*학년/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+
+  // Classify exam kind for reliable grouping
+  const month = Number((isoDate || '').slice(5, 7)) || 0;
+  const sem = month >= 8 || month <= 2 ? '2학기' : '1학기';
+  let kind = 'regular';
+  if (/중간|1회\s*고사|1차\s*고사|1회\s*지필|1차\s*지필|1회\s*평가|1차\s*평가/.test(clean)) {
+    kind = 'midterm';
+  } else if (/기말|2회\s*고사|2차\s*고사|2회\s*지필|2차\s*지필|2회\s*평가|2차\s*평가/.test(clean)) {
+    kind = 'final';
+  }
+
+  // Ensure semester prefix is readable if omitted
+  if (!/[12]학기/.test(clean)) {
+    if (kind === 'midterm' && /1회|1차/.test(clean)) clean = `${sem} ${clean}`;
+    else if (kind === 'final' && /2회|2차/.test(clean)) clean = `${sem} ${clean}`;
+    else if (/^(중간|기말|지필|정기)/.test(clean)) clean = `${sem} ${clean}`;
+  }
+
+  if (!clean) clean = kind === 'midterm' ? `${sem} 중간고사` : (kind === 'final' ? `${sem} 기말고사` : `${sem} 지필고사`);
+  return { clean, kind };
+}
+
+// Merge all consecutive/overlapping exam days (bridging Sat/Sun gap <= 3 days) into ONE clean range card per school exam!
+function mergeSchoolExamPeriods(rawList, school) {
   const sorted = [...rawList].sort((a, b) => a.date.localeCompare(b.date));
   const merged = [];
+
   for (const ev of sorted) {
-    const normTitle = ev.title.replace(/\s+/g, ' ').trim();
+    const { clean, kind } = normalizeExamName(ev.title, ev.date);
     const prev = merged[merged.length - 1];
-    if (
-      prev &&
-      prev.title === normTitle &&
-      daysBetweenIso(prev.endDate, ev.date) >= 0 &&
-      daysBetweenIso(prev.endDate, ev.date) <= 3 // bridge weekend (Fri -> Mon)
-    ) {
-      prev.endDate = ev.date;
-      if (ev.grades && !prev.grades.includes(ev.grades)) {
-        prev.grades = prev.grades ? `${prev.grades}, ${ev.grades}` : ev.grades;
+    const gap = prev ? daysBetweenIso(prev.endDate, ev.date) : 999;
+
+    // Merge if within 3 days (covers consecutive days + weekend Fri->Mon) AND same exam period
+    const sameKind = prev && (
+      prev.kind === kind ||
+      prev.kind === 'regular' ||
+      kind === 'regular' ||
+      prev.rawEvent === clean
+    );
+
+    if (prev && gap >= 0 && gap <= 3 && sameKind) {
+      if (ev.date > prev.endDate) prev.endDate = ev.date;
+      if (!prev._dateSet.has(ev.date)) {
+        prev._dateSet.add(ev.date);
+      }
+      if (ev.grades) {
+        for (const g of ev.grades.split('·')) {
+          if (g) prev._gradeSet.add(g);
+        }
+      }
+      // Prefer more specific kind/title over generic 'regular'
+      if (prev.kind === 'regular' && kind !== 'regular') {
+        prev.kind = kind;
+        prev.rawEvent = clean;
+        prev.title = `${school.short} ${clean}`;
       }
     } else {
+      const gradeSet = new Set();
+      if (ev.grades) {
+        for (const g of ev.grades.split('·')) {
+          if (g) gradeSet.add(g);
+        }
+      }
       merged.push({
         id: `neis_${school.short}_${ev.date}_${merged.length}`,
         category: school.group === 'samgye' ? 'samgye' : 'masan_high',
         school: school.short,
         schoolFull: school.name,
         level: school.level,
-        title: `${school.short} ${normTitle}`,
-        rawEvent: normTitle,
+        kind,
+        title: `${school.short} ${clean}`,
+        rawEvent: clean,
         date: ev.date,
         endDate: ev.date,
-        grades: ev.grades || '',
+        _dateSet: new Set([ev.date]),
+        _gradeSet: gradeSet,
         source: 'neis',
         confirmed: true
       });
     }
   }
-  return merged;
+
+  return merged.map(item => {
+    const gradesArr = ['1학년', '2학년', '3학년'].filter(g => item._gradeSet.has(g));
+    const grades = gradesArr.length === 3 ? '전학년' : gradesArr.join('·');
+    const examDays = item._dateSet.size;
+    return {
+      id: item.id,
+      category: item.category,
+      school: item.school,
+      schoolFull: item.schoolFull,
+      level: item.level,
+      title: item.title,
+      rawEvent: item.rawEvent,
+      date: item.date,
+      endDate: item.endDate,
+      examDays,
+      grades,
+      source: 'neis',
+      confirmed: true
+    };
+  });
 }
 
 async function resolveSchoolCodes(neisKey, creds) {
@@ -148,19 +230,27 @@ async function resolveSchoolCodes(neisKey, creds) {
   let updated = false;
 
   const missing = TARGET_SCHOOLS.filter(s => !map[s.name]);
-  // Fetch missing codes in batches of 4
   for (let i = 0; i < missing.length; i += 4) {
     const batch = missing.slice(i, i + 4);
     await Promise.all(batch.map(async (s) => {
       try {
-        const url = `https://open.neis.go.kr/hub/schoolInfo?KEY=${encodeURIComponent(neisKey)}&Type=json&pIndex=1&pSize=5&ATPT_OFCDC_SC_CODE=${ATPT_CODE}&SCHUL_NM=${encodeURIComponent(s.name)}`;
+        const url = `https://open.neis.go.kr/hub/schoolInfo?KEY=${encodeURIComponent(neisKey)}&Type=json&pIndex=1&pSize=20&ATPT_OFCDC_SC_CODE=${ATPT_CODE}&SCHUL_NM=${encodeURIComponent(s.name)}`;
         const res = await fetch(url);
         if (!res.ok) return;
         const json = await res.json();
         const rows = json?.schoolInfo?.[1]?.row || [];
-        const exact = rows.find(r => r.SCHUL_NM === s.name) || rows[0];
-        if (exact && exact.SD_SCHUL_CODE) {
-          map[s.name] = exact.SD_SCHUL_CODE;
+        // Strictly match exact school name AND Changwon/Masan address (prevents 김해삼계중학교 mixup!)
+        const exactInMasan = rows.find(r =>
+          r.SCHUL_NM === s.name &&
+          ((r.ORG_RDNMA || '').includes('마산') || (r.ORG_RDNMA || '').includes('창원'))
+        );
+        const exactAny = rows.find(r => r.SCHUL_NM === s.name);
+        const inMasan = rows.find(r =>
+          (r.ORG_RDNMA || '').includes('마산') || (r.ORG_RDNMA || '').includes('창원')
+        );
+        const chosen = exactInMasan || exactAny || inMasan || rows[0];
+        if (chosen && chosen.SD_SCHUL_CODE) {
+          map[s.name] = chosen.SD_SCHUL_CODE;
           updated = true;
         }
       } catch (e) {}
@@ -176,7 +266,7 @@ async function resolveSchoolCodes(neisKey, creds) {
 async function fetchAllNeisSchedules(neisKey, creds) {
   const schoolCodes = await resolveSchoolCodes(neisKey, creds);
   const now = new Date();
-  const fromDt = new Date(now.getTime() - 7 * 86400000);
+  const fromDt = new Date(now.getTime() - 10 * 86400000);
   const toDt = new Date(now.getTime() + 365 * 86400000);
   const fromYmd = fmtYmd(fromDt);
   const toYmd = fmtYmd(toDt);
@@ -201,7 +291,7 @@ async function fetchAllNeisSchedules(neisKey, creds) {
         for (const r of rows) {
           const evName = (r.EVENT_NM || '').trim();
           if (!evName) continue;
-          if (!EXAM_INCLUDE_RE.test(evName) || EXAM_EXCLUDE_RE.test(evName)) continue;
+          if (!SCHOOL_EXAM_INCLUDE_RE.test(evName) || SCHOOL_EXAM_EXCLUDE_RE.test(evName)) continue;
           const iso = ymdToIso(r.AA_YMD);
           if (!iso) continue;
 
@@ -209,11 +299,11 @@ async function fetchAllNeisSchedules(neisKey, creds) {
           if (r.ONE_GRADE_EVENT_YN === 'Y') gradeTags.push('1학년');
           if (r.TW_GRADE_EVENT_YN === 'Y') gradeTags.push('2학년');
           if (r.THREE_GRADE_EVENT_YN === 'Y') gradeTags.push('3학년');
-          const grades = gradeTags.length === 3 ? '전학년' : gradeTags.join('·');
+          const grades = gradeTags.join('·');
 
           filtered.push({ date: iso, title: evName, grades });
         }
-        allEvents.push(...mergeConsecutiveEvents(filtered, school));
+        allEvents.push(...mergeSchoolExamPeriods(filtered, school));
       } catch (e) {}
     }));
   }
