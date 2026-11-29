@@ -1193,6 +1193,195 @@
       .bl-edit-memo { font-size: 12.5px; }
     }
 
+  
+    /* ============================================================
+       v4: 6-Tab Navigation, Exam D-Day Tab & Release Notes Popup
+       ============================================================ */
+    .mobile-nav-grid { grid-template-columns: repeat(6, 1fr); gap: 2px; }
+    .m-tab { font-size: 10px; padding: 6px 1px; }
+    .m-tab .ico { font-size: 16px; }
+
+    /* Tab 6 Exam D-Day */
+    .ex-top-summary {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .ex-stat-card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .ex-stat-card.urgent { border-color: #fca5a5; background: #fff5f5; }
+    .ex-stat-lbl { font-size: 11px; font-weight: 700; color: var(--muted); }
+    .ex-stat-val { font-size: 16px; font-weight: 900; color: var(--navy); }
+    .ex-stat-card.urgent .ex-stat-val { color: var(--red); }
+    .ex-stat-sub { font-size: 11px; color: var(--slate); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .ex-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(295px, 1fr));
+      gap: 10px;
+    }
+    .ex-card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 13px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      transition: all 0.12s ease;
+    }
+    .ex-card:hover { border-color: #93c5fd; }
+    .ex-card.is-ongoing { border-color: #ef4444; background: #fff5f5; }
+    .ex-card.is-soon { border-color: #fbbf24; background: #fffdf5; }
+    .ex-card.is-past { opacity: 0.62; background: #f8fafc; }
+
+    .ex-card-left { min-width: 0; flex: 1; }
+    .ex-card-badges {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-wrap: wrap;
+      margin-bottom: 5px;
+    }
+    .ex-card-title {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--navy);
+      line-height: 1.3;
+    }
+    .ex-card-date {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 600;
+      margin-top: 3px;
+    }
+    .ex-card-memo {
+      font-size: 11.5px;
+      color: var(--slate);
+      margin-top: 3px;
+    }
+    .ex-card-actions {
+      display: flex;
+      gap: 5px;
+      margin-top: 7px;
+      flex-wrap: wrap;
+    }
+    .ex-mini-btn {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: var(--slate);
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+    }
+    .ex-mini-btn:hover { border-color: var(--primary); color: var(--primary-dark); background: var(--primary-soft); }
+
+    .ex-dday-pill {
+      min-width: 74px;
+      padding: 8px 10px;
+      border-radius: 11px;
+      text-align: center;
+      font-weight: 900;
+      flex-shrink: 0;
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+      border: 1px solid #bfdbfe;
+    }
+    .ex-dday-pill.d-red { background: #fee2e2; color: #b91c1c; border-color: #fca5a5; }
+    .ex-dday-pill.d-amber { background: #fef3c7; color: #b45309; border-color: #fcd34d; }
+    .ex-dday-pill.d-green { background: #dcfce7; color: #15803d; border-color: #86efac; }
+    .ex-dday-pill.d-gray { background: #e2e8f0; color: #475569; border-color: #cbd5e1; }
+    .ex-dday-main { font-size: 16px; letter-spacing: -0.4px; }
+    .ex-dday-sub { font-size: 10px; font-weight: 700; opacity: 0.85; margin-top: 1px; }
+
+    .ex-school-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 8px;
+    }
+    .ex-sch-chip {
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 999px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      color: var(--slate);
+      cursor: pointer;
+    }
+    .ex-sch-chip.active { background: var(--navy); color: #fff; border-color: var(--navy); }
+
+    /* Release Notes ("What's New") Popup */
+    .rn-version-block {
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+      background: #f8fafc;
+    }
+    .rn-version-block.latest {
+      border-color: #93c5fd;
+      background: #eff6ff;
+    }
+    .rn-ver-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .rn-ver-title { font-size: 14.5px; font-weight: 900; color: var(--navy); }
+    .rn-list {
+      margin: 0;
+      padding-left: 18px;
+      font-size: 13px;
+      color: var(--slate);
+      line-height: 1.65;
+    }
+    .rn-list li { margin-bottom: 4px; }
+    .rn-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      margin-top: 6px;
+    }
+
+    @media (min-width: 861px) {
+      .nav-tab { flex: 0 1 215px; padding: 10px 10px; font-size: 13px; }
+      .ex-desktop-layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1.58fr) minmax(300px, 0.62fr);
+        gap: 18px;
+        align-items: start;
+      }
+      .ex-side-panel { position: sticky; top: 132px; }
+    }
+    @media (max-width: 860px) {
+      .ex-top-summary { grid-template-columns: repeat(2, 1fr); }
+      .ex-grid { grid-template-columns: 1fr; }
+      .ex-desktop-layout { display: grid; grid-template-columns: 1fr; gap: 14px; }
+    }
+
   </style>
 </head>
 <body>
@@ -1204,7 +1393,7 @@
         <div class="brand-badge">MOA</div>
         <div>
           <div class="brand-title">모아스터디카페 계산기</div>
-          <div class="brand-sub">카운터 PC 대시보드 · 모바일 앱 · 실시간 자동 동기화 (v3)</div>
+          <div class="brand-sub">요금 · 좌석변경 · 환불 · 연장 · 경고 · 시험 D-Day (v4.0)</div>
         </div>
       </div>
       <div class="header-actions">
@@ -1214,6 +1403,7 @@
           <option value="1000">1,000원 절사</option>
           <option value="1">절사 없음</option>
         </select>
+        <button type="button" class="hdr-btn" id="btnOpenReleaseModal" title="업데이트 내역 보기">🆕 v4.0</button>
         <button type="button" class="hdr-btn" id="btnOpenPriceModal">📋 요금표</button>
         <button type="button" class="hdr-btn" id="btnHeaderInstall">📲 앱 설치</button>
       </div>
@@ -1235,6 +1425,7 @@
     <button type="button" class="nav-tab" data-tab="tab3">🧾 3. 환불 계산</button>
     <button type="button" class="nav-tab" data-tab="tab4">📅 4. 연장 · 만료</button>
     <button type="button" class="nav-tab" data-tab="tab5">🚫 5. 경고 · 블랙</button>
+    <button type="button" class="nav-tab" data-tab="tab6">📆 6. 시험 D-Day</button>
   </nav>
 
   <!-- Main Content -->
@@ -1842,16 +2033,115 @@
       </div>
     </section>
 
+  
+    <!-- ==================== TAB 6: 시험 D-Day (마산 학교·수능·공무원·임용) ==================== -->
+    <section id="tab6" class="tab-panel">
+      <!-- Top Imminent D-Day Summary Cards -->
+      <div class="ex-top-summary" id="exTopSummary">
+        <div class="ex-stat-card urgent">
+          <div class="ex-stat-lbl">🔥 가장 임박한 시험</div>
+          <div class="ex-stat-val" id="exSumNextDday">-</div>
+          <div class="ex-stat-sub" id="exSumNextName">불러오는 중...</div>
+        </div>
+        <div class="ex-stat-card">
+          <div class="ex-stat-lbl">🏫 삼계·내서 학교 다음 시험</div>
+          <div class="ex-stat-val" id="exSumSchoolDday">-</div>
+          <div class="ex-stat-sub" id="exSumSchoolName">NEIS 연동 또는 직접 입력</div>
+        </div>
+        <div class="ex-stat-card">
+          <div class="ex-stat-lbl">📝 2028 수능 (27.11.18)</div>
+          <div class="ex-stat-val" id="exSumCsatDday">-</div>
+          <div class="ex-stat-sub" id="exSumCsatSub">매년 11월 셋째 주 목요일</div>
+        </div>
+        <div class="ex-stat-card">
+          <div class="ex-stat-lbl">🏛️ 다음 공무원 · 임용</div>
+          <div class="ex-stat-val" id="exSumPubDday">-</div>
+          <div class="ex-stat-sub" id="exSumPubName">-</div>
+        </div>
+      </div>
+
+      <div class="ex-desktop-layout">
+        <div class="card">
+          <div class="card-title">
+            <span>📆 시험 일정 D-Day <span class="badge badge-slate" style="margin-left:4px;">지난 시험 자동 전환</span></span>
+            <div class="sync-status-wrap">
+              <button type="button" class="bl-save-pill sync-busy" id="exSyncStatus" style="border:none;">⏳ 일정 확인 중...</button>
+              <button type="button" class="btn btn-outline btn-sm" id="exBtnRefreshNeis" title="나이스(NEIS) 학사일정 및 클라우드 새로고침">🔄 NEIS 갱신</button>
+            </div>
+          </div>
+
+          <!-- Category Filter Pills -->
+          <div class="pill-row" id="exCatPills">
+            <button type="button" class="pill-btn active" data-excat="all">⭐ 전체 임박순</button>
+            <button type="button" class="pill-btn" data-excat="samgye">🏫 삼계·내서 (5개교)</button>
+            <button type="button" class="pill-btn" data-excat="masan_high">🏫 마산 인문계고 (13개교)</button>
+            <button type="button" class="pill-btn" data-excat="csat">📝 수능 · 모의고사</button>
+            <button type="button" class="pill-btn" data-excat="civil">🏛️ 공무원 (9·7급)</button>
+            <button type="button" class="pill-btn" data-excat="teacher">🎓 임용고시 (유·초·중등)</button>
+          </div>
+
+          <div class="bl-toolbar">
+            <div class="bl-toolbar-left">
+              <input type="search" id="exSearch" class="bl-search" placeholder="🔍 학교명 / 시험명 검색">
+              <button type="button" class="btn btn-primary btn-sm" id="exBtnAdd">+ 시험 직접 추가</button>
+            </div>
+            <div class="bl-toolbar-right">
+              <label style="display:inline-flex; align-items:center; gap:5px; font-size:12px; font-weight:700; color:var(--slate); cursor:pointer;">
+                <input type="checkbox" id="exShowPast" style="width:16px; height:16px; accent-color:var(--primary);">
+                지난 시험도 보기
+              </label>
+              <button type="button" class="btn btn-outline btn-sm" id="exBtnCopyBoard">📋 카운터 안내 복사</button>
+            </div>
+          </div>
+
+          <!-- School quick-filter chips (shown in samgye or masan_high tabs) -->
+          <div id="exSchoolChipWrap" style="display:none; margin-bottom:12px; padding:10px 12px; background:#f8fafc; border:1px solid var(--border); border-radius:10px;">
+            <div style="font-size:12px; font-weight:800; color:var(--navy);" id="exSchoolChipTitle">학교별 빠른 필터</div>
+            <div class="ex-school-chips" id="exSchoolChips"></div>
+          </div>
+
+          <div id="exNeisNoticeBox"></div>
+          <div class="ex-grid" id="exListContainer"></div>
+        </div>
+
+        <!-- Right Side Panel (PC Sticky): Official Sites + NEIS Free Auto-Sync Guide -->
+        <div class="ex-side-panel">
+          <div class="card">
+            <div class="card-title">
+              <span>🔗 공식 시험 공고 바로가기</span>
+              <span class="badge badge-blue">확정일 확인</span>
+            </div>
+            <div style="display:flex; flex-direction:column; gap:7px;">
+              <a class="btn btn-outline btn-sm btn-full" style="justify-content:flex-start; text-decoration:none;" href="https://www.gosi.kr" target="_blank" rel="noopener noreferrer">🏛️ 사이버국가고시센터 (국가직 9·7급) ↗</a>
+              <a class="btn btn-outline btn-sm btn-full" style="justify-content:flex-start; text-decoration:none;" href="https://local.gosi.go.kr" target="_blank" rel="noopener noreferrer">🏛️ 지방자치단체 원서접수센터 (지방직) ↗</a>
+              <a class="btn btn-outline btn-sm btn-full" style="justify-content:flex-start; text-decoration:none;" href="https://www.gne.go.kr" target="_blank" rel="noopener noreferrer">🎓 경상남도교육청 (유·초·중등 임용) ↗</a>
+              <a class="btn btn-outline btn-sm btn-full" style="justify-content:flex-start; text-decoration:none;" href="https://www.suneung.re.kr" target="_blank" rel="noopener noreferrer">📝 한국교육과정평가원 (수능·6/9모평) ↗</a>
+              <a class="btn btn-outline btn-sm btn-full" style="justify-content:flex-start; text-decoration:none;" href="https://open.neis.go.kr" target="_blank" rel="noopener noreferrer">🏫 나이스 교육정보 개방 포털 (무료 API) ↗</a>
+            </div>
+
+            <div class="alert-box alert-blue" id="exNeisSetupBox" style="margin-top:12px; margin-bottom:0; font-size:12px;">
+              <strong>🏫 마산 16개 학교 시험일정 무료 자동 연동법</strong><br>
+              1. <a href="https://open.neis.go.kr" target="_blank" rel="noopener noreferrer" style="color:var(--primary-dark); font-weight:800;">open.neis.go.kr</a> 로그인 → 인증키 신청(즉시 무료 발급)<br>
+              2. Vercel → 프로젝트 → <strong>Settings → Environment Variables</strong><br>
+              3. Key에 <code>NEIS_API_KEY</code>, Value에 발급받은 키 붙여넣기 → <strong>Save</strong><br>
+              4. <strong>Deployments → Redeploy</strong> 한 번 하면 16개 학교 중간·기말고사가 12시간마다 자동 갱신됩니다!
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
   </main>
 
   <!-- Mobile Bottom Navigation -->
   <nav class="mobile-nav" aria-label="모바일 하단 메뉴">
     <div class="mobile-nav-grid">
-      <button type="button" class="m-tab active" data-tab="tab1"><span class="ico">💳</span><span>요금조회</span></button>
-      <button type="button" class="m-tab" data-tab="tab2"><span class="ico">🔄</span><span>좌석변경</span></button>
-      <button type="button" class="m-tab" data-tab="tab3"><span class="ico">🧾</span><span>환불계산</span></button>
-      <button type="button" class="m-tab" data-tab="tab4"><span class="ico">📅</span><span>연장·만료</span></button>
-      <button type="button" class="m-tab" data-tab="tab5"><span class="ico">🚫</span><span>경고·블랙</span></button>
+      <button type="button" class="m-tab active" data-tab="tab1"><span class="ico">💳</span><span>요금</span></button>
+      <button type="button" class="m-tab" data-tab="tab2"><span class="ico">🔄</span><span>변경</span></button>
+      <button type="button" class="m-tab" data-tab="tab3"><span class="ico">🧾</span><span>환불</span></button>
+      <button type="button" class="m-tab" data-tab="tab4"><span class="ico">📅</span><span>연장</span></button>
+      <button type="button" class="m-tab" data-tab="tab5"><span class="ico">🚫</span><span>경고</span></button>
+      <button type="button" class="m-tab" data-tab="tab6"><span class="ico">📆</span><span>D-Day</span></button>
     </div>
   </nav>
 
@@ -1942,6 +2232,106 @@
           <textarea id="blImportArea" class="bl-textarea" style="min-height:86px;" placeholder='{"members":[...]} 형식의 코드를 붙여넣고 아래 불러오기를 누르세요.'></textarea>
         </div>
         <button type="button" class="btn btn-primary btn-full" id="blBtnImport">📥 붙여넣은 명단으로 불러오기</button>
+      </div>
+    </div>
+  </div>
+
+  
+  <!-- Modal 5: Add / Edit Exam D-Day Modal -->
+  <div id="examEditModal" class="modal-backdrop">
+    <div class="modal-card" style="max-width:520px;">
+      <div class="modal-head">
+        <h3 id="emModalTitle">📆 시험 일정 추가 / 수정</h3>
+        <button type="button" class="modal-close" data-close-modal="examEditModal">×</button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="emId">
+        <div class="form-row">
+          <div class="field">
+            <label for="emCategory">시험 분류</label>
+            <select id="emCategory" class="select">
+              <option value="samgye">🏫 삼계·내서 학교 (5개교)</option>
+              <option value="masan_high">🏫 마산 인문계고 (13개교)</option>
+              <option value="csat">📝 수능 · 모의고사</option>
+              <option value="civil">🏛️ 공무원 (9·7급)</option>
+              <option value="teacher">🎓 임용고시 (유·초·중등)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="emSchool">학교명 / 기관 (선택)</label>
+            <input type="text" id="emSchool" class="input" placeholder="예: 삼계중, 마산제일고, 인사혁신처">
+          </div>
+        </div>
+        <div class="field">
+          <label for="emTitle">시험명</label>
+          <input type="text" id="emTitle" class="input" placeholder="예: 삼계중 2학기 기말고사, 국가직 9급 필기">
+        </div>
+        <div class="form-row">
+          <div class="field">
+            <label for="emDate">시험 시작일</label>
+            <input type="date" id="emDate" class="input">
+          </div>
+          <div class="field">
+            <label for="emEndDate">시험 종료일 (하루면 비워둠)</label>
+            <input type="date" id="emEndDate" class="input">
+          </div>
+        </div>
+        <div class="field">
+          <label for="emMemo">메모 / 대상 학년</label>
+          <input type="text" id="emMemo" class="input" placeholder="예: 전학년, 1·2학년, 1차 필기 등">
+        </div>
+        <label class="check-box">
+          <input type="checkbox" id="emConfirmed" checked>
+          <div>
+            <div class="check-box-title">✓ 공식 확정 일정</div>
+            <div class="check-box-sub">체크 해제 시 [예정(공고 확인)] 배지로 표시됩니다.</div>
+          </div>
+        </label>
+        <div style="display:flex; gap:8px; margin-top:12px;">
+          <button type="button" class="btn btn-primary" style="flex:1;" id="emBtnSave">💾 저장 및 전체 기기 동기화</button>
+          <button type="button" class="btn btn-danger-outline" id="emBtnDelete" style="display:none;">삭제</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 6: What's New / Update Notice Popup -->
+  <div id="releaseModal" class="modal-backdrop">
+    <div class="modal-card" style="max-width:560px;">
+      <div class="modal-head">
+        <h3>🆕 모아스터디카페 앱 업데이트 안내 (v4.0)</h3>
+        <button type="button" class="modal-close" data-close-modal="releaseModal">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="rn-version-block latest">
+          <div class="rn-ver-head">
+            <span class="rn-ver-title">✨ v4.0 신규 업데이트</span>
+            <span class="badge badge-blue">최신 버전</span>
+          </div>
+          <ul class="rn-list">
+            <li><strong>📆 6번 탭 [시험 D-Day] 추가:</strong> 삼계중·내서중·광려중·마산내서여고·마산제일고 + 마산 일반 인문계고 전체(13개교), 수능·모의고사, 국가직/지방직 9·7급, 유치원·중등 임용 D-Day를 한눈에 확인합니다.</li>
+            <li><strong>🏫 나이스(NEIS) 무료 자동 갱신 & 클라우드 동기화:</strong> 시험이 지나면 자동으로 다음 시험으로 넘어가며, 카운터에서 수정한 일정은 모든 총무님 폰·PC에 자동 동기화됩니다.</li>
+            <li><strong>📱 모바일 자동회전 오류 해결:</strong> 폰을 세로 고정해 두었을 때 화면이 멋대로 돌아가던 문제를 수정했습니다. (자동회전 ON일 때만 회전)</li>
+            <li><strong>🆕 업데이트 안내 팝업 추가:</strong> 앱이 개선되면 최초 접속 시 변경된 내용을 한눈에 확인할 수 있습니다.</li>
+          </ul>
+        </div>
+
+        <div class="rn-version-block">
+          <div class="rn-ver-head">
+            <span class="rn-ver-title">📌 이전 주요 업데이트 (v2.0 ~ v3.0)</span>
+            <span class="badge badge-slate">적용 완료</span>
+          </div>
+          <ul class="rn-list">
+            <li><strong>🚫 5번 탭 [경고·블랙] 추가:</strong> 이름·뒷4자리 입력 시 자동 저장, 동그라미(①②③) 클릭 경고 부여·사유 기록, 3회 시 쌤카페 블랙리스트 등록 페이지 바로가기 연동.</li>
+            <li><strong>☁️ 실시간 클라우드 자동 동기화:</strong> 여러 총무님 폰과 카운터 PC가 5초 간격으로 경고 명단·특이사항을 자동 공유합니다.</li>
+            <li><strong>🖥️ PC 와이드 카운터 대시보드:</strong> PC에서는 넓은 2단 고정 화면, 모바일에서는 한 손 하단 탭 앱 UI로 분리 최적화했습니다.</li>
+          </ul>
+        </div>
+
+        <div class="rn-footer">
+          <button type="button" class="btn btn-outline btn-sm" id="rnHideTodayBtn">오늘 하루 보지 않기</button>
+          <button type="button" class="btn btn-primary btn-sm" id="rnDismissForeverBtn">✓ 확인 (이 버전 다시 보지 않기)</button>
+        </div>
       </div>
     </div>
   </div>
@@ -3955,6 +4345,522 @@
     });
   }
 
+
+  // =========================================================
+  // 8.6. TAB 6: 시험 일정 D-Day (마산 학교 16개교 + 수능 + 공무원 + 임용)
+  // =========================================================
+  const EX_STORAGE_KEY = 'moa_exams_custom_v4';
+  const EX_UPDATED_KEY = 'moa_exams_updated_at_v4';
+  const EX_ENDPOINT = '/api/exams';
+
+  const SAMGYE_SCHOOLS = ['삼계중', '내서중', '광려중', '마산내서여고', '마산제일고'];
+  const MASAN_HIGH_SCHOOLS = [
+    '마산내서여고', '마산제일고', '마산고', '마산여고', '마산중앙고',
+    '마산용마고', '마산무학여고', '마산제일여고', '마산삼진고', '마산구암고',
+    '성지여고', '창신고', '합포고'
+  ];
+
+  // Official / Estimated baseline national & school-season exams (anchored around 2026-11-30 ~ 2027)
+  // Any date not yet officially finalized is clearly marked confirmed: false ("예정·공고확인") and 1-click editable + synced via Redis!
+  const DEFAULT_CUSTOM_EXAMS = [
+    // 수능 & 모의고사 (2028학년도 대비 / 2027년 시행)
+    { id: 'csat_2028', category: 'csat', school: '평가원', title: '2028학년도 대학수학능력시험 (수능)', date: '2027-11-18', endDate: '2027-11-18', memo: '매년 11월 셋째 주 목요일', confirmed: true, link: 'https://www.suneung.re.kr' },
+    { id: 'mock_2703', category: 'csat', school: '서울교육청', title: '2027년 3월 전국연합학력평가', date: '2027-03-25', endDate: '2027-03-25', memo: '고1·2·3 대상 (확정 공고 시 수정)', confirmed: false, link: 'https://www.suneung.re.kr' },
+    { id: 'mock_2706', category: 'csat', school: '평가원', title: '2027년 6월 수능 모의평가', date: '2027-06-03', endDate: '2027-06-03', memo: '고3·N수생 (확정 공고 시 수정)', confirmed: false, link: 'https://www.suneung.re.kr' },
+    { id: 'mock_2709', category: 'csat', school: '평가원', title: '2027년 9월 수능 모의평가', date: '2027-09-01', endDate: '2027-09-01', memo: '고3·N수생 (확정 공고 시 수정)', confirmed: false, link: 'https://www.suneung.re.kr' },
+    { id: 'mock_2710', category: 'csat', school: '서울교육청', title: '2027년 10월 전국연합학력평가', date: '2027-10-14', endDate: '2027-10-14', memo: '고1·2·3 대상 (확정 공고 시 수정)', confirmed: false, link: 'https://www.suneung.re.kr' },
+
+    // 공무원 (국가직·지방직 9급·7급, 2027년 시행 기준)
+    { id: 'civ_nat9_27', category: 'civil', school: '인사혁신처', title: '2027 국가직 9급 공채 필기', date: '2027-04-03', endDate: '2027-04-03', memo: '통상 4월 첫째 토요일 (공고 확정 시 수정)', confirmed: false, link: 'https://www.gosi.kr' },
+    { id: 'civ_loc9_27', category: 'civil', school: '경상남도', title: '2027 지방직 9급 공채 필기', date: '2027-06-19', endDate: '2027-06-19', memo: '통상 6월 중순 토요일 (공고 확정 시 수정)', confirmed: false, link: 'https://local.gosi.go.kr' },
+    { id: 'civ_nat7_1_27', category: 'civil', school: '인사혁신처', title: '2027 국가직 7급 1차 필기 (PSAT)', date: '2027-07-17', endDate: '2027-07-17', memo: '통상 7월 중·하순 토요일 (공고 확정 시 수정)', confirmed: false, link: 'https://www.gosi.kr' },
+    { id: 'civ_nat7_2_27', category: 'civil', school: '인사혁신처', title: '2027 국가직 7급 2차 필기 (전문과목)', date: '2027-10-16', endDate: '2027-10-16', memo: '통상 10월 중순 토요일 (공고 확정 시 수정)', confirmed: false, link: 'https://www.gosi.kr' },
+    { id: 'civ_loc7_27', category: 'civil', school: '경상남도', title: '2027 지방직 7급 공채 필기', date: '2027-10-30', endDate: '2027-10-30', memo: '통상 10월 말~11월 초 토요일 (공고 확정 시 수정)', confirmed: false, link: 'https://local.gosi.go.kr' },
+
+    // 임용고시 (유치원·초등 / 중등 — 2027학년도 2차 & 2028학년도 1차)
+    { id: 'tch_kinder_2_27', category: 'teacher', school: '경남교육청', title: '2027학년도 유치원·초등 임용 2차', date: '2027-01-13', endDate: '2027-01-15', memo: '수업실연·면접 (확정 공고 확인)', confirmed: false, link: 'https://www.gne.go.kr' },
+    { id: 'tch_mid_2_27', category: 'teacher', school: '경남교육청', title: '2027학년도 중등 임용 2차', date: '2027-01-20', endDate: '2027-01-27', memo: '실기·수업실연·면접 (확정 공고 확인)', confirmed: false, link: 'https://www.gne.go.kr' },
+    { id: 'tch_kinder_1_28', category: 'teacher', school: '경남교육청', title: '2028학년도 유치원·초등 임용 1차', date: '2027-11-06', endDate: '2027-11-06', memo: '통상 11월 첫째/둘째 토요일 (공고 확정 시 수정)', confirmed: false, link: 'https://www.gne.go.kr' },
+    { id: 'tch_mid_1_28', category: 'teacher', school: '경남교육청', title: '2028학년도 중등 임용 1차', date: '2027-11-20', endDate: '2027-11-20', memo: '통상 11월 셋째/넷째 토요일 (공고 확정 시 수정)', confirmed: false, link: 'https://www.gne.go.kr' },
+
+    // 삼계·내서 5개교 2026년 2학기 기말고사 기본 슬롯 (NEIS 키 연동 시 학교별 실제 학사일정으로 자동 대체/보완)
+    { id: 'sch_samgye_m_f2', category: 'samgye', school: '삼계중', title: '삼계중 2학기 기말고사', date: '2026-12-08', endDate: '2026-12-10', memo: 'NEIS 자동연동 전 예상 일정 · 클릭해 수정 가능', confirmed: false },
+    { id: 'sch_naeseo_m_f2', category: 'samgye', school: '내서중', title: '내서중 2학기 기말고사', date: '2026-12-08', endDate: '2026-12-10', memo: 'NEIS 자동연동 전 예상 일정 · 클릭해 수정 가능', confirmed: false },
+    { id: 'sch_gwang_m_f2', category: 'samgye', school: '광려중', title: '광려중 2학기 기말고사', date: '2026-12-09', endDate: '2026-12-11', memo: 'NEIS 자동연동 전 예상 일정 · 클릭해 수정 가능', confirmed: false },
+    { id: 'sch_naeseo_hg_f2', category: 'samgye', school: '마산내서여고', title: '마산내서여고 2학기 기말고사', date: '2026-12-07', endDate: '2026-12-11', memo: 'NEIS 자동연동 전 예상 일정 · 클릭해 수정 가능', confirmed: false },
+    { id: 'sch_jeil_h_f2', category: 'samgye', school: '마산제일고', title: '마산제일고 2학기 기말고사', date: '2026-12-07', endDate: '2026-12-11', memo: 'NEIS 자동연동 전 예상 일정 · 클릭해 수정 가능', confirmed: false }
+  ];
+
+  const exState = {
+    customExams: [],
+    neisEvents: [],
+    cat: 'all',
+    selectedSchool: 'all',
+    search: '',
+    showPast: false,
+    updatedAt: 0,
+    neisConfigured: null,
+    redisConfigured: null,
+    lastNeisSync: 0,
+    syncedSchools: 0,
+    totalSchools: 16
+  };
+
+  const EX_CAT_LABELS = {
+    samgye: '🏫 삼계·내서',
+    masan_high: '🏫 마산 인문계고',
+    csat: '📝 수능·모고',
+    civil: '🏛️ 공무원',
+    teacher: '🎓 임용고시'
+  };
+
+  function loadExLocal() {
+    try {
+      const raw = localStorage.getItem(EX_STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        exState.customExams = Array.isArray(parsed) ? parsed : JSON.parse(JSON.stringify(DEFAULT_CUSTOM_EXAMS));
+      } else {
+        exState.customExams = JSON.parse(JSON.stringify(DEFAULT_CUSTOM_EXAMS));
+        localStorage.setItem(EX_STORAGE_KEY, JSON.stringify(exState.customExams));
+      }
+      exState.updatedAt = Number(localStorage.getItem(EX_UPDATED_KEY)) || 0;
+    } catch (e) {
+      exState.customExams = JSON.parse(JSON.stringify(DEFAULT_CUSTOM_EXAMS));
+    }
+  }
+
+  function saveExLocal(ts) {
+    exState.updatedAt = ts || Date.now();
+    try {
+      localStorage.setItem(EX_STORAGE_KEY, JSON.stringify(exState.customExams));
+      localStorage.setItem(EX_UPDATED_KEY, String(exState.updatedAt));
+    } catch (e) {}
+  }
+
+  function setExSyncBadge(mode, text) {
+    const el = $('exSyncStatus');
+    if (!el) return;
+    el.className = `bl-save-pill sync-${mode}`;
+    el.textContent = text;
+  }
+
+  async function pullExamsFromServer(forceNeis = false) {
+    if (location.protocol === 'file:') {
+      exState.neisConfigured = false;
+      exState.redisConfigured = false;
+      setExSyncBadge('local', '📱 기기 저장 모드');
+      renderExTab();
+      return;
+    }
+    if (forceNeis) setExSyncBadge('busy', '🔄 NEIS 갱신 중...');
+    try {
+      const url = `${EX_ENDPOINT}?t=${Date.now()}${forceNeis ? '&refresh=1' : ''}`;
+      const res = await fetch(url, { cache: 'no-store' });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const json = await res.json();
+
+      exState.redisConfigured = !!json.redisConfigured;
+      exState.neisConfigured = !!json.neisConfigured;
+      exState.neisEvents = Array.isArray(json.neisEvents) ? json.neisEvents : [];
+      exState.lastNeisSync = json.lastNeisSync || 0;
+      exState.syncedSchools = json.syncedSchools || 0;
+      exState.totalSchools = json.totalSchools || 16;
+
+      if (json.redisConfigured) {
+        if (json.customData && Array.isArray(json.customData.exams)) {
+          const rTs = Number(json.customData.updatedAt) || 0;
+          if (rTs > exState.updatedAt) {
+            exState.customExams = json.customData.exams;
+            saveExLocal(rTs);
+          } else if (exState.updatedAt > rTs) {
+            await pushExamsToServer();
+          }
+        } else {
+          // Initialize cloud custom exams once
+          await pushExamsToServer();
+        }
+      }
+
+      if (exState.neisConfigured) {
+        setExSyncBadge('cloud', `☁️ NEIS+클라우드 연동 (${exState.syncedSchools}개교)`);
+      } else if (exState.redisConfigured) {
+        setExSyncBadge('cloud', `☁️ 일정 클라우드 동기화 (NEIS 미연결)`);
+      } else {
+        setExSyncBadge('local', '📱 기기 저장 모드');
+      }
+
+      renderExTab();
+      if (forceNeis) {
+        showToast(exState.neisConfigured
+          ? `NEIS 학사일정 갱신 완료! (${exState.neisEvents.length}건)`
+          : '클라우드 일정을 동기화했습니다. (학교 자동연동은 NEIS 키 등록 필요)');
+      }
+    } catch (e) {
+      setExSyncBadge('local', '📱 기기 저장 모드');
+      renderExTab();
+    }
+  }
+
+  async function pushExamsToServer() {
+    if (location.protocol === 'file:') return;
+    try {
+      const res = await fetch(EX_ENDPOINT, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          exams: exState.customExams,
+          updatedAt: exState.updatedAt || Date.now()
+        })
+      });
+      if (res.ok) {
+        const json = await res.json();
+        if (json.ok) {
+          setExSyncBadge('cloud', exState.neisConfigured
+            ? `☁️ NEIS+클라우드 동기화됨 (${nowTimeHMS()})`
+            : `☁️ 일정 자동 동기화됨 (${nowTimeHMS()})`);
+        }
+      }
+    } catch (e) {}
+  }
+
+  // Combine NEIS fetched events + Custom/National exams (if NEIS has real events for a school, hide default unconfirmed placeholder for that school)
+  function getMergedExams() {
+    const neisSchoolsWithData = new Set(exState.neisEvents.map(e => e.school));
+    const filteredCustom = exState.customExams.filter(e => {
+      if (e.id.startsWith('sch_') && !e.confirmed && neisSchoolsWithData.has(e.school)) {
+        return false; // replaced automatically by real NEIS data!
+      }
+      return true;
+    });
+    return [...exState.neisEvents, ...filteredCustom];
+  }
+
+  function getExamStatus(exam, todayStr) {
+    const startDiff = diffDays(todayStr, exam.date);
+    const endDate = exam.endDate || exam.date;
+    const endDiff = diffDays(todayStr, endDate);
+
+    if (endDiff < 0) {
+      return { state: 'past', startDiff, endDiff, label: `D+${Math.abs(endDiff)}`, sub: '시험 종료', pillCls: 'd-gray' };
+    }
+    if (startDiff <= 0 && endDiff >= 0) {
+      return { state: 'ongoing', startDiff, endDiff, label: startDiff === 0 ? 'D-Day' : '진행중', sub: endDiff === 0 ? '오늘 종료' : `종료까지 ${endDiff}일`, pillCls: 'd-red' };
+    }
+    if (startDiff <= 7) {
+      return { state: 'soon', startDiff, endDiff, label: `D-${startDiff}`, sub: '초임박!', pillCls: 'd-red' };
+    }
+    if (startDiff <= 21) {
+      return { state: 'upcoming', startDiff, endDiff, label: `D-${startDiff}`, sub: '시험 대비', pillCls: 'd-amber' };
+    }
+    return { state: 'upcoming', startDiff, endDiff, label: `D-${startDiff}`, sub: `${Math.floor(startDiff / 7)}주 남음`, pillCls: 'd-green' };
+  }
+
+  function renderExTopSummary(allExams, todayStr) {
+    const active = allExams
+      .map(e => ({ e, st: getExamStatus(e, todayStr) }))
+      .filter(x => x.st.state !== 'past')
+      .sort((a, b) => a.e.date.localeCompare(b.e.date));
+
+    const nextAny = active[0];
+    $('exSumNextDday').textContent = nextAny ? nextAny.st.label : '-';
+    $('exSumNextName').textContent = nextAny ? nextAny.e.title : '등록된 예정 시험 없음';
+
+    const nextSamgye = active.find(x => x.e.category === 'samgye' || SAMGYE_SCHOOLS.includes(x.e.school));
+    $('exSumSchoolDday').textContent = nextSamgye ? nextSamgye.st.label : '-';
+    $('exSumSchoolName').textContent = nextSamgye ? nextSamgye.e.title : 'NEIS 연동 또는 직접 추가';
+
+    const csat = active.find(x => x.e.id === 'csat_2028' || (x.e.category === 'csat' && x.e.title.includes('수능')));
+    $('exSumCsatDday').textContent = csat ? csat.st.label : '-';
+    $('exSumCsatSub').textContent = csat ? `${fmtDateKor(csat.e.date)}` : '수능 일정 확인';
+
+    const nextPub = active.find(x => x.e.category === 'civil' || x.e.category === 'teacher');
+    $('exSumPubDday').textContent = nextPub ? nextPub.st.label : '-';
+    $('exSumPubName').textContent = nextPub ? nextPub.e.title : '공무원·임용 일정 없음';
+  }
+
+  function renderSchoolChips() {
+    const wrap = $('exSchoolChipWrap');
+    if (exState.cat !== 'samgye' && exState.cat !== 'masan_high') {
+      wrap.style.display = 'none';
+      exState.selectedSchool = 'all';
+      return;
+    }
+    wrap.style.display = 'block';
+    const list = exState.cat === 'samgye' ? SAMGYE_SCHOOLS : MASAN_HIGH_SCHOOLS;
+    $('exSchoolChipTitle').textContent = exState.cat === 'samgye'
+      ? '🏫 삼계·내서 핵심 5개교 빠른 선택'
+      : '🏫 마산 일반 인문계고 13개교 빠른 선택';
+
+    const chips = ['all', ...list];
+    $('exSchoolChips').innerHTML = chips.map(sc => `
+      <button type="button" class="ex-sch-chip ${exState.selectedSchool === sc ? 'active' : ''}" data-exsch="${sc}">
+        ${sc === 'all' ? '전체' : sc}
+      </button>
+    `).join('');
+
+    $('exSchoolChips').querySelectorAll('[data-exsch]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        exState.selectedSchool = btn.dataset.exsch;
+        renderExTab();
+      });
+    });
+  }
+
+  function renderExTab() {
+    const todayStr = todayISO();
+    const allExams = getMergedExams();
+    renderExTopSummary(allExams, todayStr);
+    renderSchoolChips();
+
+    // NEIS status banner inside Tab 6
+    const noticeBox = $('exNeisNoticeBox');
+    const sideSetup = $('exNeisSetupBox');
+    if (exState.neisConfigured === true) {
+      const syncTimeStr = exState.lastNeisSync ? new Date(exState.lastNeisSync).toLocaleString('ko-KR') : '';
+      noticeBox.innerHTML = `<div class="alert-box alert-green" style="margin-top:0;">✅ <strong>나이스(NEIS) 학사일정 무료 자동 연동 활성</strong> (${exState.syncedSchools}/${exState.totalSchools}개 학교 · 시험 ${exState.neisEvents.length}건 자동 수집${syncTimeStr ? ` · 최근 갱신 ${syncTimeStr}` : ''})</div>`;
+      if (sideSetup) {
+        sideSetup.className = 'alert-box alert-green';
+        sideSetup.innerHTML = `<strong>✅ NEIS 무료 API 연결 완료!</strong><br>마산 16개 중·고교의 중간·기말고사 학사일정이 12시간마다 자동 업데이트됩니다. 학교가 나이스에 미등록한 경우 <strong>[+ 시험 직접 추가]</strong>로 보완할 수 있습니다.`;
+      }
+    } else if (exState.cat === 'samgye' || exState.cat === 'masan_high') {
+      noticeBox.innerHTML = `<div class="alert-box alert-amber" style="margin-top:0;">💡 <strong>학교별 시험 자동 수집(NEIS) 대기 중:</strong> 우측(모바일은 하단) 안내대로 무료 <code>NEIS_API_KEY</code>만 Vercel에 넣으면 <strong>삼계·내서 5개교 + 마산 인문계고 13개교</strong> 학사일정이 자동 업데이트됩니다. 지금 바로 <strong>[수정]</strong> 또는 <strong>[+ 시험 직접 추가]</strong>로 입력해도 모든 기기에 즉시 동기화됩니다!</div>`;
+    } else {
+      noticeBox.innerHTML = '';
+    }
+
+    const q = exState.search.trim().toLowerCase();
+    const filtered = allExams
+      .map(e => ({ e, st: getExamStatus(e, todayStr) }))
+      .filter(({ e, st }) => {
+        if (!exState.showPast && st.state === 'past') return false;
+        if (exState.cat === 'samgye') {
+          if (e.category !== 'samgye' && !SAMGYE_SCHOOLS.includes(e.school)) return false;
+        } else if (exState.cat === 'masan_high') {
+          if (e.category !== 'masan_high' && !MASAN_HIGH_SCHOOLS.includes(e.school)) return false;
+        } else if (exState.cat !== 'all') {
+          if (e.category !== exState.cat) return false;
+        }
+        if (exState.selectedSchool !== 'all' && e.school !== exState.selectedSchool) return false;
+        if (q) {
+          const hay = `${e.title || ''} ${e.school || ''} ${e.schoolFull || ''} ${e.memo || ''} ${e.grades || ''}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      })
+      .sort((a, b) => {
+        // Upcoming / ongoing first (soonest first), past last (most recent past first)
+        const aPast = a.st.state === 'past' ? 1 : 0;
+        const bPast = b.st.state === 'past' ? 1 : 0;
+        if (aPast !== bPast) return aPast - bPast;
+        return aPast === 0 ? a.e.date.localeCompare(b.e.date) : b.e.date.localeCompare(a.e.date);
+      });
+
+    const container = $('exListContainer');
+    if (!filtered.length) {
+      container.innerHTML = `<div class="alert-box alert-blue" style="grid-column:1/-1; text-align:center;">표시할 예정 시험이 없습니다. <strong>[+ 시험 직접 추가]</strong>를 눌러 등록하거나, NEIS 무료 키를 연결해 학교 일정을 불러오세요.</div>`;
+      return;
+    }
+
+    container.innerHTML = filtered.map(({ e, st }) => {
+      const cardCls = `ex-card ${st.state === 'ongoing' ? 'is-ongoing' : (st.state === 'soon' ? 'is-soon' : (st.state === 'past' ? 'is-past' : ''))}`;
+      const isNeis = e.source === 'neis';
+      const catTag = EX_CAT_LABELS[e.category] || '📆 시험';
+      const statusBadge = isNeis
+        ? `<span class="badge badge-green">NEIS 자동</span>`
+        : (e.confirmed ? `<span class="badge badge-blue">확정</span>` : `<span class="badge badge-amber">예정·공고확인</span>`);
+      const dateTxt = (e.endDate && e.endDate !== e.date)
+        ? `${fmtDateKor(e.date)} ~ ${fmtDateKor(e.endDate)}`
+        : fmtDateKor(e.date);
+      const subMemo = [e.grades, e.memo].filter(Boolean).join(' · ');
+
+      return `
+        <div class="${cardCls}">
+          <div class="ex-card-left">
+            <div class="ex-card-badges">
+              <span class="badge badge-slate">${catTag}</span>
+              ${statusBadge}
+            </div>
+            <div class="ex-card-title">${escapeHtml(e.title)}</div>
+            <div class="ex-card-date">📅 ${dateTxt}</div>
+            ${subMemo ? `<div class="ex-card-memo">${escapeHtml(subMemo)}</div>` : ''}
+            <div class="ex-card-actions">
+              ${!isNeis ? `<button type="button" class="ex-mini-btn" data-ex-edit="${e.id}">✏️ 날짜·내용 수정</button>` : `<button type="button" class="ex-mini-btn" data-ex-clone="${e.id}">✏️ 직접 수정본 만들기</button>`}
+              ${e.link ? `<a class="ex-mini-btn" href="${e.link}" target="_blank" rel="noopener noreferrer">공고 확인 ↗</a>` : ''}
+            </div>
+          </div>
+          <div class="ex-dday-pill ${st.pillCls}">
+            <div class="ex-dday-main">${st.label}</div>
+            <div class="ex-dday-sub">${st.sub}</div>
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    container.querySelectorAll('[data-ex-edit]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const target = exState.customExams.find(x => x.id === btn.dataset.exEdit);
+        if (target) openExamEditModal(target);
+      });
+    });
+
+    container.querySelectorAll('[data-ex-clone]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const src = exState.neisEvents.find(x => x.id === btn.dataset.exClone);
+        if (src) {
+          openExamEditModal({
+            id: '',
+            category: src.category,
+            school: src.school,
+            title: src.title,
+            date: src.date,
+            endDate: src.endDate,
+            memo: src.grades || '',
+            confirmed: true
+          });
+        }
+      });
+    });
+  }
+
+  function openExamEditModal(exam = null) {
+    const isEdit = !!(exam && exam.id);
+    $('emModalTitle').textContent = isEdit ? '✏️ 시험 일정 수정' : '➕ 새 시험 일정 추가';
+    $('emId').value = isEdit ? exam.id : '';
+    $('emCategory').value = (exam && exam.category) || (exState.cat !== 'all' ? exState.cat : 'samgye');
+    $('emSchool').value = (exam && exam.school) || (exState.selectedSchool !== 'all' ? exState.selectedSchool : '');
+    $('emTitle').value = (exam && exam.title) || '';
+    $('emDate').value = (exam && exam.date) || todayISO();
+    $('emEndDate').value = (exam && exam.endDate && exam.endDate !== exam.date) ? exam.endDate : '';
+    $('emMemo').value = (exam && exam.memo) || '';
+    $('emConfirmed').checked = exam ? !!exam.confirmed : true;
+    $('emBtnDelete').style.display = isEdit ? 'inline-flex' : 'none';
+    $('examEditModal').classList.add('open');
+  }
+
+  function initTab6() {
+    loadExLocal();
+    renderExTab();
+
+    $('exCatPills').querySelectorAll('.pill-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        exState.cat = btn.dataset.excat;
+        exState.selectedSchool = 'all';
+        $('exCatPills').querySelectorAll('.pill-btn').forEach(b => b.classList.toggle('active', b === btn));
+        renderExTab();
+      });
+    });
+
+    $('exSearch').addEventListener('input', () => {
+      exState.search = $('exSearch').value;
+      renderExTab();
+    });
+
+    $('exShowPast').addEventListener('change', () => {
+      exState.showPast = $('exShowPast').checked;
+      renderExTab();
+    });
+
+    $('exBtnAdd').addEventListener('click', () => openExamEditModal(null));
+    $('exBtnRefreshNeis').addEventListener('click', () => pullExamsFromServer(true));
+    $('exSyncStatus').addEventListener('click', () => pullExamsFromServer(true));
+
+    $('emBtnSave').addEventListener('click', async () => {
+      const title = $('emTitle').value.trim();
+      const date = $('emDate').value;
+      if (!title || !date) {
+        showToast('시험명과 시작일을 입력해 주세요.');
+        return;
+      }
+      const id = $('emId').value || ('ex_' + Date.now());
+      const endDate = $('emEndDate').value || date;
+      const obj = {
+        id,
+        category: $('emCategory').value,
+        school: $('emSchool').value.trim(),
+        title,
+        date,
+        endDate: endDate < date ? date : endDate,
+        memo: $('emMemo').value.trim(),
+        confirmed: $('emConfirmed').checked
+      };
+      const idx = exState.customExams.findIndex(x => x.id === id);
+      if (idx >= 0) {
+        obj.link = exState.customExams[idx].link || '';
+        exState.customExams[idx] = obj;
+      } else {
+        exState.customExams.push(obj);
+      }
+      saveExLocal(Date.now());
+      renderExTab();
+      $('examEditModal').classList.remove('open');
+      showToast('시험 일정이 저장되었습니다!');
+      await pushExamsToServer();
+    });
+
+    $('emBtnDelete').addEventListener('click', async () => {
+      const id = $('emId').value;
+      if (!id) return;
+      if (!confirm('이 시험 일정을 삭제할까요?')) return;
+      exState.customExams = exState.customExams.filter(x => x.id !== id);
+      saveExLocal(Date.now());
+      renderExTab();
+      $('examEditModal').classList.remove('open');
+      showToast('시험 일정이 삭제되었습니다.');
+      await pushExamsToServer();
+    });
+
+    $('exBtnCopyBoard').addEventListener('click', () => {
+      const todayStr = todayISO();
+      const upcoming = getMergedExams()
+        .map(e => ({ e, st: getExamStatus(e, todayStr) }))
+        .filter(x => x.st.state !== 'past')
+        .sort((a, b) => a.e.date.localeCompare(b.e.date))
+        .slice(0, 12);
+      const lines = [`[모아스터디카페 주요 시험 D-Day (${fmtDateKor(todayStr)} 기준)]`];
+      upcoming.forEach(({ e, st }) => {
+        lines.push(`• [${st.label}] ${e.title} (${e.date}${e.endDate && e.endDate !== e.date ? '~' + e.endDate : ''})`);
+      });
+      copyText(lines.join('\n'));
+    });
+
+    pullExamsFromServer(false);
+  }
+
+  // =========================================================
+  // 8.7. Release Notes ("What's New") First-Visit Update Popup
+  // =========================================================
+  const APP_VERSION = 'v4.0';
+  const RN_DISMISSED_KEY = 'moa_whatsnew_dismissed_ver';
+  const RN_HIDE_DATE_KEY = 'moa_whatsnew_hide_date';
+
+  function initReleaseNotesPopup() {
+    $('btnOpenReleaseModal').addEventListener('click', () => {
+      $('releaseModal').classList.add('open');
+    });
+
+    $('rnHideTodayBtn').addEventListener('click', () => {
+      try { localStorage.setItem(RN_HIDE_DATE_KEY, todayISO()); } catch (e) {}
+      $('releaseModal').classList.remove('open');
+      showToast('오늘 하루 업데이트 창을 표시하지 않습니다.');
+    });
+
+    $('rnDismissForeverBtn').addEventListener('click', () => {
+      try { localStorage.setItem(RN_DISMISSED_KEY, APP_VERSION); } catch (e) {}
+      $('releaseModal').classList.remove('open');
+      showToast('확인 완료! 다음 새 업데이트 때 다시 안내해 드립니다.');
+    });
+
+    // Auto-show on first visit after update
+    try {
+      const dismissedVer = localStorage.getItem(RN_DISMISSED_KEY);
+      const hideDate = localStorage.getItem(RN_HIDE_DATE_KEY);
+      if (dismissedVer !== APP_VERSION && hideDate !== todayISO()) {
+        setTimeout(() => $('releaseModal').classList.add('open'), 350);
+      }
+    } catch (e) {}
+  }
+
   // =========================================================
   // 9. Initialization & Event Wiring
   // =========================================================
@@ -4181,6 +5087,8 @@
     populateT4Time();
     buildPriceModal();
     initTab5();
+    initTab6();
+    initReleaseNotesPopup();
     updatePwaStatusUI();
   });
 })();
