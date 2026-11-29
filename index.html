@@ -611,6 +611,358 @@
       .toast { bottom: calc(var(--bottom-nav-h) + 16px + env(safe-area-inset-bottom)); }
       .brand-sub { display: none; }
     }
+  
+    /* v2: 5-Tab Navigation & Blacklist Warning Tab Styles */
+    .desktop-nav { grid-template-columns: repeat(5, 1fr); }
+    .mobile-nav-grid { grid-template-columns: repeat(5, 1fr); }
+    .m-tab { font-size: 10.5px; padding: 6px 2px; }
+    .m-tab .ico { font-size: 17px; }
+
+    .bl-kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .bl-kpi {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 8px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.12s ease;
+    }
+    .bl-kpi:hover { border-color: #93c5fd; }
+    .bl-kpi.active { border-color: var(--navy); background: #f8fafc; box-shadow: 0 0 0 2px rgba(15,23,42,0.1); }
+    .bl-kpi-lbl { font-size: 11px; font-weight: 700; color: var(--muted); }
+    .bl-kpi-num { font-size: 20px; font-weight: 900; margin-top: 2px; color: var(--navy); }
+    .bl-kpi.k-red .bl-kpi-num { color: var(--red); }
+    .bl-kpi.k-amber .bl-kpi-num { color: var(--amber); }
+    .bl-kpi.k-blue .bl-kpi-num { color: var(--primary-dark); }
+
+    .bl-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .bl-toolbar-left, .bl-toolbar-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .bl-search {
+      min-height: 38px;
+      padding: 7px 11px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      width: 210px;
+      background: #fff;
+    }
+    .bl-search:focus { outline: none; border-color: var(--primary); }
+
+    .bl-save-pill {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--green);
+      background: var(--green-soft);
+      padding: 4px 9px;
+      border-radius: 999px;
+    }
+
+    .bl-list-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 8px 12px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin-bottom: 8px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--slate);
+    }
+    .bl-master-check {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+    }
+    .bl-master-check input, .bl-row-check {
+      width: 19px;
+      height: 19px;
+      accent-color: var(--primary);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .bl-row {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 13px;
+      padding: 12px;
+      margin-bottom: 8px;
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      gap: 12px;
+      align-items: center;
+      transition: all 0.14s ease;
+    }
+    .bl-row.is-black {
+      border-color: #fca5a5;
+      background: #fff5f5;
+    }
+    .bl-row.is-warn2 {
+      border-color: #fcd34d;
+      background: #fffdf5;
+    }
+    .bl-row.is-selected {
+      box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.25);
+      border-color: var(--primary);
+    }
+
+    .bl-info-col { min-width: 0; }
+    .bl-inline-top {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .bl-edit-name {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--navy);
+      border: 1.5px solid transparent;
+      background: transparent;
+      border-radius: 7px;
+      padding: 4px 7px;
+      width: 104px;
+      transition: all 0.12s ease;
+    }
+    .bl-edit-phone {
+      font-size: 14px;
+      font-weight: 800;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      color: var(--primary-dark);
+      background: var(--primary-soft);
+      border: 1.5px solid #dbeafe;
+      border-radius: 7px;
+      padding: 4px 8px;
+      width: 72px;
+      text-align: center;
+    }
+    .bl-edit-memo {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--slate);
+      border: 1.5px solid transparent;
+      background: transparent;
+      border-radius: 7px;
+      padding: 3px 7px;
+      width: 100%;
+      margin-top: 3px;
+    }
+    .bl-edit-name:hover, .bl-edit-memo:hover {
+      background: rgba(241, 245, 249, 0.9);
+      border-color: #cbd5e1;
+    }
+    .bl-edit-name:focus, .bl-edit-phone:focus, .bl-edit-memo:focus {
+      outline: none;
+      background: #fff;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.14);
+    }
+
+    .bl-reasons-preview {
+      margin-top: 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .bl-reason-chip {
+      font-size: 11.5px;
+      color: var(--slate);
+      background: rgba(241, 245, 249, 0.85);
+      border: 1px solid #e2e8f0;
+      border-radius: 7px;
+      padding: 4px 8px;
+      cursor: pointer;
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      text-align: left;
+    }
+    .bl-row.is-black .bl-reason-chip { background: rgba(254, 226, 226, 0.55); border-color: #fecaca; }
+    .bl-reason-chip:hover { border-color: var(--primary); }
+    .bl-reason-num {
+      font-weight: 800;
+      color: var(--red);
+      white-space: nowrap;
+      font-size: 11px;
+    }
+
+    .bl-right-col {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+    .bl-circles {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .warn-dot {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 2px solid #cbd5e1;
+      background: #fff;
+      color: #94a3b8;
+      font-size: 12px;
+      font-weight: 900;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.1s ease, background 0.15s ease;
+    }
+    .warn-dot:active { transform: scale(0.92); }
+    .warn-dot.filled-1 {
+      background: #f59e0b;
+      border-color: #d97706;
+      color: #fff;
+      box-shadow: 0 2px 6px rgba(245, 158, 11, 0.35);
+    }
+    .warn-dot.filled-2 {
+      background: #ea580c;
+      border-color: #c2410c;
+      color: #fff;
+      box-shadow: 0 2px 6px rgba(234, 88, 12, 0.35);
+    }
+    .warn-dot.filled-3 {
+      background: #dc2626;
+      border-color: #991b1b;
+      color: #fff;
+      box-shadow: 0 2px 8px rgba(220, 38, 38, 0.42);
+    }
+    .warn-extra-badge {
+      font-size: 11px;
+      font-weight: 900;
+      color: #fff;
+      background: #7f1d1d;
+      border-radius: 999px;
+      padding: 2px 7px;
+      cursor: pointer;
+      border: none;
+    }
+
+    .btn-blacklist {
+      min-height: 36px;
+      padding: 6px 11px;
+      border-radius: 9px;
+      font-size: 12px;
+      font-weight: 800;
+      border: 1.5px solid #cbd5e1;
+      background: #f1f5f9;
+      color: #94a3b8;
+      cursor: not-allowed;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .btn-blacklist.active {
+      background: linear-gradient(135deg, #dc2626 0%, #991b1b 100%);
+      border-color: #991b1b;
+      color: #fff;
+      cursor: pointer;
+      box-shadow: 0 3px 10px rgba(220, 38, 38, 0.32);
+    }
+    .btn-blacklist.active:hover { filter: brightness(1.06); }
+
+    .btn-danger-outline {
+      background: #fff;
+      color: var(--red);
+      border: 1px solid #fca5a5;
+    }
+    .btn-danger-outline:hover { background: var(--red-soft); }
+
+    .bl-notes-card {
+      margin-top: 14px;
+    }
+    .bl-textarea {
+      width: 100%;
+      min-height: 110px;
+      padding: 10px 12px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 13px;
+      line-height: 1.55;
+      color: var(--navy);
+      resize: vertical;
+    }
+    .bl-textarea:focus { outline: none; border-color: var(--primary); }
+
+    .wm-log-item {
+      border: 1.5px solid var(--border);
+      border-radius: 11px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+      background: #f8fafc;
+    }
+    .wm-log-item.active-slot {
+      border-color: var(--primary);
+      background: #eff6ff;
+    }
+    .wm-chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin: 8px 0;
+    }
+    .wm-chip {
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      color: var(--slate);
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .wm-chip:hover { border-color: var(--primary); color: var(--primary-dark); background: var(--primary-soft); }
+
+    @media (max-width: 860px) {
+      .bl-kpi-grid { grid-template-columns: repeat(3, 1fr); }
+      .bl-search { width: 100%; }
+      .bl-toolbar-left, .bl-toolbar-right { width: 100%; }
+      .bl-row {
+        grid-template-columns: auto 1fr;
+        gap: 10px;
+      }
+      .bl-right-col {
+        grid-column: 1 / -1;
+        justify-content: space-between;
+        padding-top: 8px;
+        border-top: 1px dashed #e2e8f0;
+      }
+      .bl-edit-name { width: 96px; font-size: 16px; }
+      .bl-edit-phone { width: 76px; font-size: 16px; }
+      .bl-edit-memo { font-size: 14px; }
+    }
+
   </style>
 </head>
 <body>
@@ -622,7 +974,7 @@
         <div class="brand-badge">MOA</div>
         <div>
           <div class="brand-title">모아스터디카페 계산기</div>
-          <div class="brand-sub">요금 조회 · 좌석 변경 · 법정 환불 · 연장 만료일</div>
+          <div class="brand-sub">요금 조회 · 좌석 변경 · 환불 · 연장 · 블랙리스트 경고 (v2)</div>
         </div>
       </div>
       <div class="header-actions">
@@ -652,6 +1004,7 @@
     <button type="button" class="nav-tab" data-tab="tab2">🔄 2. 좌석 변경</button>
     <button type="button" class="nav-tab" data-tab="tab3">🧾 3. 환불 계산</button>
     <button type="button" class="nav-tab" data-tab="tab4">📅 4. 연장 · 만료</button>
+    <button type="button" class="nav-tab" data-tab="tab5">🚫 5. 경고 · 블랙</button>
   </nav>
 
   <!-- Main Content -->
@@ -1184,6 +1537,70 @@
       </div>
     </section>
 
+  
+    <!-- ==================== TAB 5: 블랙리스트 경고 관리 ==================== -->
+    <section id="tab5" class="tab-panel">
+      <div class="bl-kpi-grid" id="blKpiGrid">
+        <button type="button" class="bl-kpi active" data-blfilter="all">
+          <div class="bl-kpi-lbl">전체 명단</div>
+          <div class="bl-kpi-num" id="blCntAll">0</div>
+        </button>
+        <button type="button" class="bl-kpi k-red" data-blfilter="black">
+          <div class="bl-kpi-lbl">🚨 블랙 대상 (3회+)</div>
+          <div class="bl-kpi-num" id="blCntBlack">0</div>
+        </button>
+        <button type="button" class="bl-kpi k-amber" data-blfilter="warn2">
+          <div class="bl-kpi-lbl">🟠 경고 2회</div>
+          <div class="bl-kpi-num" id="blCntW2">0</div>
+        </button>
+        <button type="button" class="bl-kpi k-blue" data-blfilter="warn1">
+          <div class="bl-kpi-lbl">🟡 경고 1회</div>
+          <div class="bl-kpi-num" id="blCntW1">0</div>
+        </button>
+        <button type="button" class="bl-kpi" data-blfilter="warn0">
+          <div class="bl-kpi-lbl">⚪ 관찰 (0회)</div>
+          <div class="bl-kpi-num" id="blCntW0">0</div>
+        </button>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>🚫 블랙리스트 경고 명단 <span class="badge badge-slate" style="margin-left:4px;">클릭 시 즉시 수정 · 자동 저장</span></span>
+          <span class="bl-save-pill" id="blSaveStatus">✓ 자동 저장됨</span>
+        </div>
+
+        <div class="bl-toolbar">
+          <div class="bl-toolbar-left">
+            <input type="search" id="blSearch" class="bl-search" placeholder="🔍 이름 / 뒷번호 4자리 검색">
+            <button type="button" class="btn btn-primary btn-sm" id="blBtnAdd">+ 인원 추가</button>
+          </div>
+          <div class="bl-toolbar-right">
+            <button type="button" class="btn btn-danger-outline btn-sm" id="blBtnDelSelected">선택 삭제</button>
+            <button type="button" class="btn btn-danger-outline btn-sm" id="blBtnDelAll">전체 삭제</button>
+            <button type="button" class="btn btn-outline btn-sm" id="blBtnShareModal">📤 공유·백업</button>
+          </div>
+        </div>
+
+        <div class="bl-list-header">
+          <label class="bl-master-check">
+            <input type="checkbox" id="blCheckAll">
+            <span>전체 선택 (<span id="blSelectedCount">0</span>명 선택됨)</span>
+          </label>
+          <span style="font-size:11.5px; color:var(--muted);">동그라미(①②③) 클릭 → 좌측부터 경고 채움·사유 작성 / 3회 시 블랙 등록 활성</span>
+        </div>
+
+        <div id="blListContainer"></div>
+      </div>
+
+      <div class="card bl-notes-card">
+        <div class="card-title">
+          <span>📌 매장 특이사항 일지 (미특정 민원·기물파손 메모)</span>
+          <span class="badge badge-green">입력 즉시 자동 저장</span>
+        </div>
+        <textarea id="blIncidentNotes" class="bl-textarea" placeholder="미특정 민원이나 기물파손 특이사항을 기록하세요..."></textarea>
+      </div>
+    </section>
+
   </main>
 
   <!-- Mobile Bottom Navigation -->
@@ -1193,6 +1610,7 @@
       <button type="button" class="m-tab" data-tab="tab2"><span class="ico">🔄</span><span>좌석변경</span></button>
       <button type="button" class="m-tab" data-tab="tab3"><span class="ico">🧾</span><span>환불계산</span></button>
       <button type="button" class="m-tab" data-tab="tab4"><span class="ico">📅</span><span>연장·만료</span></button>
+      <button type="button" class="m-tab" data-tab="tab5"><span class="ico">🚫</span><span>경고·블랙</span></button>
     </div>
   </nav>
 
@@ -1232,6 +1650,51 @@
         <ul style="margin:0; padding-left:18px; font-size:13px; color:var(--slate); line-height:1.65;">
           <li>주소창 오른쪽 끝 <strong>컴퓨터+화살표(앱 설치) 아이콘</strong> 클릭 → 바탕화면 바로가기 앱으로 실행</li>
         </ul>
+      </div>
+    </div>
+  </div>
+
+  
+  <!-- Modal 3: Warning Reason Editor Modal -->
+  <div id="warnModal" class="modal-backdrop">
+    <div class="modal-card" style="max-width:560px;">
+      <div class="modal-head">
+        <h3 id="wmTitle">경고 내역 및 사유 작성</h3>
+        <button type="button" class="modal-close" data-close-modal="warnModal">×</button>
+      </div>
+      <div class="modal-body">
+        <div id="wmMemberSummary" class="alert-box alert-blue" style="margin-top:0;"></div>
+        <div id="wmLogsContainer"></div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:12px;">
+          <button type="button" class="btn btn-primary btn-sm" id="wmBtnAddExtra">+ 추가 경고 기록하기</button>
+          <button type="button" class="btn btn-dark btn-sm" style="margin-left:auto;" data-close-modal="warnModal">닫기 (자동 저장됨)</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 4: Blacklist Share / Backup / Restore Modal -->
+  <div id="blShareModal" class="modal-backdrop">
+    <div class="modal-card" style="max-width:560px;">
+      <div class="modal-head">
+        <h3>📤 경고 명단 공유 · 백업 · 복원</h3>
+        <button type="button" class="modal-close" data-close-modal="blShareModal">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="alert-box alert-blue" style="margin-top:0;">
+          <strong>💡 여러 총무님과 명단 공유 방법</strong><br>
+          경고 명단은 현재 기기에 자동 저장됩니다. 다른 총무님 폰/PC로 최신 명단을 넘길 때는 아래 <strong>[동기화 데이터 코드 복사]</strong> 후 카톡으로 보내고, 받는 분이 <strong>[붙여넣은 명단으로 불러오기]</strong>를 누르면 1초 만에 동기화됩니다.
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px;">
+          <button type="button" class="btn btn-primary btn-sm" id="blCopyTextSummary">📋 카톡 보고용 텍스트 복사</button>
+          <button type="button" class="btn btn-dark btn-sm" id="blCopyJson">💾 동기화 데이터 코드 복사</button>
+          <button type="button" class="btn btn-outline btn-sm" id="blResetSeed">🔄 초기 명단(17명) 복원</button>
+        </div>
+        <div class="field">
+          <label for="blImportArea">다른 기기에서 받은 동기화 데이터 코드 붙여넣기</label>
+          <textarea id="blImportArea" class="bl-textarea" style="min-height:86px;" placeholder='{"members":[...]} 형식의 코드를 붙여넣고 아래 불러오기를 누르세요.'></textarea>
+        </div>
+        <button type="button" class="btn btn-primary btn-full" id="blBtnImport">📥 붙여넣은 명단으로 불러오기</button>
       </div>
     </div>
   </div>
@@ -2342,8 +2805,699 @@
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     window.addEventListener('load', () => {
       navigator.serviceWorker.register('/sw.js')
-        .then(() => { swRegistered = true; updatePwaStatusUI(); })
+        .then((reg) => {
+          swRegistered = true;
+          updatePwaStatusUI();
+          reg.update().catch(() => {});
+        })
         .catch(() => {});
+    });
+  }
+
+
+  // =========================================================
+  // 8.5. TAB 5: 블랙리스트 경고 관리 (Auto-save + 3 Circles + ssamcafe Link)
+  // =========================================================
+  const BL_STORAGE_KEY = 'moa_blacklist_members_v2';
+  const BL_NOTES_KEY = 'moa_blacklist_incident_notes_v2';
+  const BL_ADMIN_URL = 'https://admin.ssamcafe.com/member/blockList.do';
+
+  const QUICK_WARN_REASONS = [
+    '휴게공간 잡담·소란',
+    '1인실 2인 이상 입실·잡담',
+    '이용권·계정 공유',
+    '스터디룸·좌석 정리/쓰레기 미처리',
+    '다인실·제빙기 앞 소란',
+    '소리내서 동영상 시청',
+    '실내 슬리퍼 신고 외출',
+    '기물 파손'
+  ];
+
+  const DEFAULT_INCIDENT_NOTES = [
+    '[26/11/26 특이사항]',
+    '- 하수구에 건빵 버려서 막혔다는 민원 (누군지 불확실, 20:17:38 여중생으로 추정)',
+    '- 1인실 중학생 시끄럽다는 민원',
+    '- 설탕시럽 펌프 기물파손',
+    '',
+    '[26/11/27 특이사항]',
+    '- 하수구에 자몽 버림',
+    '',
+    '[26/11/28 특이사항]',
+    '- 쓰레기통 + 초코볼 + 아이스티가루 난장판 (정확히 누군지 미상, 회원분께서 중학생으로 추정된다고 제보)'
+  ].join('\n');
+
+  const INITIAL_BL_MEMBERS = [
+    {
+      id: 'm_01',
+      name: '은지수',
+      phone: '1644',
+      memo: '29일부터 바로 블랙 적용 대상',
+      warnings: [
+        { date: '2026-11-26', reason: '휴게공간 과자 펼치고 수다 (1차 경고)' },
+        { date: '2026-11-27', reason: '22:18 제빙기 앞 수다 + 수긍X 비아냥거림 / 다인실 안 수다 (2차 경고)' },
+        { date: '2026-11-28', reason: '21:39 휴게공간 큰 목소리로 수다 (3차 경고 -> 29일부터 바로 블랙)' }
+      ]
+    },
+    {
+      id: 'm_02',
+      name: '신의준',
+      phone: '7567',
+      memo: '검은색 후리스',
+      warnings: [
+        { date: '2026-11-24', reason: '26/11/23 스터디룸 이용 후 정리X, 쓰레기 정리X' },
+        { date: '2026-11-26', reason: '정민서와 1인실 같이 이용 (한서 근무 시 경고O, 26일 경고X)' },
+        { date: '2026-11-26', reason: '정민서와 휴게공간에서 수다' },
+        { date: '2026-11-29', reason: '19:13 노유주 방 출입 적발' }
+      ]
+    },
+    {
+      id: 'm_03',
+      name: '정민서',
+      phone: '9396',
+      memo: '',
+      warnings: [
+        { date: '2026-11-26', reason: '휴게공간 과자 펼치고 수다' },
+        { date: '2026-11-26', reason: '20:18 신의준과 1인실 같이 이용 (한서 근무 시 경고O, 26일 경고X)' },
+        { date: '2026-11-26', reason: '신의준과 휴게공간에서 수다 (2차 경고)' },
+        { date: '2026-11-29', reason: '19:31 신의준 방 출입 적발' }
+      ]
+    },
+    {
+      id: 'm_04',
+      name: '김형진',
+      phone: '9606',
+      memo: '현재 블랙 상태 + 동생 계정으로 방문',
+      warnings: [
+        { date: '2026-11-24', reason: '26/11/23 스터디룸 이용 후 정리X, 쓰레기 정리X' },
+        { date: '2026-11-24', reason: '기존 블랙리스트 등록자' },
+        { date: '2026-11-24', reason: '동생 계정으로 무단 방문 (계정 공유)' }
+      ]
+    },
+    {
+      id: 'm_05',
+      name: '안소현',
+      phone: '5017',
+      memo: '실내 슬리퍼 신고 밖에 계속 나감 / 수다·노래 개선X -> 1회 추가 경고 후 바로 블랙',
+      warnings: [
+        { date: '2026-11-18', reason: '11월 3째주 허원준과 휴게공간에서 수다' },
+        { date: '2026-11-28', reason: '소리내서 동영상 시청 (실내 슬리퍼 외출 반복)' }
+      ]
+    },
+    {
+      id: 'm_06',
+      name: '허원준',
+      phone: '9218',
+      memo: '휴게공간 수다·노래 개선X (안소현과 동일) -> 1회 추가 경고 후 바로 블랙',
+      warnings: [
+        { date: '2026-11-18', reason: '11월 3째주 안소현과 휴게공간에서 수다, 노래' }
+      ]
+    },
+    {
+      id: 'm_07',
+      name: '지창인',
+      phone: '7904',
+      memo: '',
+      warnings: [
+        { date: '2026-11-24', reason: '26/11/23 스터디룸 이용 후 정리X, 쓰레기 정리X' }
+      ]
+    },
+    {
+      id: 'm_08',
+      name: '장서준',
+      phone: '8490',
+      memo: '',
+      warnings: [
+        { date: '2026-11-24', reason: '26/11/23 스터디룸 이용 후 정리X, 쓰레기 정리X' }
+      ]
+    },
+    {
+      id: 'm_09',
+      name: '김성용',
+      phone: '1486',
+      memo: '',
+      warnings: [
+        { date: '2026-11-24', reason: '26/11/23 스터디룸 이용 후 정리X, 쓰레기 정리X' }
+      ]
+    },
+    {
+      id: 'm_10',
+      name: '정예진',
+      phone: '7997',
+      memo: '',
+      warnings: [
+        { date: '2026-11-26', reason: '휴게공간 과자 펼치고 수다' }
+      ]
+    },
+    {
+      id: 'm_11',
+      name: '박자윤',
+      phone: '4152',
+      memo: '',
+      warnings: [
+        { date: '2026-11-26', reason: '휴게공간 과자 펼치고 수다' }
+      ]
+    },
+    {
+      id: 'm_12',
+      name: '배현정',
+      phone: '2135',
+      memo: '',
+      warnings: [
+        { date: '2026-11-26', reason: '휴게공간 과자 펼치고 수다' }
+      ]
+    },
+    {
+      id: 'm_13',
+      name: '정예빈',
+      phone: '7585',
+      memo: '쓰레기 분리수거X, 다인실 안에서 수다',
+      warnings: [
+        { date: '2026-11-27', reason: '22:18 제빙기 앞에서 수다 (쓰레기 분리수거X, 다인실 수다)' }
+      ]
+    },
+    {
+      id: 'm_14',
+      name: '이윤지',
+      phone: '9869',
+      memo: '',
+      warnings: [
+        { date: '2026-11-28', reason: '21:39 휴게공간 큰 목소리로 수다' }
+      ]
+    },
+    {
+      id: 'm_15',
+      name: '노유주',
+      phone: '7656',
+      memo: '안경 입',
+      warnings: [
+        { date: '2026-11-28', reason: '21:39 휴게공간 큰 목소리로 수다' }
+      ]
+    },
+    {
+      id: 'm_16',
+      name: '송은수',
+      phone: '7342',
+      memo: '26/11/28 18:41 이후 쓰레기 제대로 안 버려서 바닥에 음료 흐름 원인 인물 추정 (관찰)',
+      warnings: []
+    },
+    {
+      id: 'm_17',
+      name: '방경태',
+      phone: '0827',
+      memo: '26/11/28 18:41 이후 쓰레기 제대로 안 버려서 바닥에 음료 흐름 원인 인물 추정 (관찰)',
+      warnings: []
+    }
+  ];
+
+  const blState = {
+    members: [],
+    selectedIds: new Set(),
+    filter: 'all',
+    search: '',
+    activeModalMemberId: null,
+    activeModalSlotIndex: null
+  };
+
+  function escapeHtml(str) {
+    return String(str || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function loadBlData() {
+    try {
+      const raw = localStorage.getItem(BL_STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) {
+          blState.members = parsed;
+        } else {
+          blState.members = JSON.parse(JSON.stringify(INITIAL_BL_MEMBERS));
+        }
+      } else {
+        blState.members = JSON.parse(JSON.stringify(INITIAL_BL_MEMBERS));
+        saveBlData(false);
+      }
+      const savedNotes = localStorage.getItem(BL_NOTES_KEY);
+      $('blIncidentNotes').value = savedNotes !== null ? savedNotes : DEFAULT_INCIDENT_NOTES;
+    } catch (e) {
+      blState.members = JSON.parse(JSON.stringify(INITIAL_BL_MEMBERS));
+      $('blIncidentNotes').value = DEFAULT_INCIDENT_NOTES;
+    }
+  }
+
+  function saveBlData(flash = true) {
+    try {
+      localStorage.setItem(BL_STORAGE_KEY, JSON.stringify(blState.members));
+    } catch (e) {}
+    if (flash) {
+      const pill = $('blSaveStatus');
+      const now = new Date();
+      const hh = String(now.getHours()).padStart(2, '0');
+      const mm = String(now.getMinutes()).padStart(2, '0');
+      const ss = String(now.getSeconds()).padStart(2, '0');
+      pill.textContent = `✓ 자동 저장 (${hh}:${mm}:${ss})`;
+    }
+  }
+
+  function saveBlNotes() {
+    try {
+      localStorage.setItem(BL_NOTES_KEY, $('blIncidentNotes').value);
+    } catch (e) {}
+  }
+
+  function getFilteredBlMembers() {
+    const q = blState.search.trim().toLowerCase();
+    return blState.members.filter(m => {
+      const wc = (m.warnings || []).length;
+      if (blState.filter === 'black' && wc < 3) return false;
+      if (blState.filter === 'warn2' && wc !== 2) return false;
+      if (blState.filter === 'warn1' && wc !== 1) return false;
+      if (blState.filter === 'warn0' && wc !== 0) return false;
+      if (q) {
+        const hay = `${m.name || ''} ${m.phone || ''} ${m.memo || ''} ${(m.warnings || []).map(w => w.reason).join(' ')}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+  }
+
+  function updateBlKpis() {
+    const all = blState.members;
+    $('blCntAll').textContent = all.length;
+    $('blCntBlack').textContent = all.filter(m => (m.warnings || []).length >= 3).length;
+    $('blCntW2').textContent = all.filter(m => (m.warnings || []).length === 2).length;
+    $('blCntW1').textContent = all.filter(m => (m.warnings || []).length === 1).length;
+    $('blCntW0').textContent = all.filter(m => (m.warnings || []).length === 0).length;
+
+    const visible = getFilteredBlMembers();
+    const visibleSelected = visible.filter(m => blState.selectedIds.has(m.id)).length;
+    $('blSelectedCount').textContent = blState.selectedIds.size;
+    $('blCheckAll').checked = visible.length > 0 && visibleSelected === visible.length;
+  }
+
+  function renderBlList(focusNewId = null) {
+    updateBlKpis();
+    const visible = getFilteredBlMembers();
+    const container = $('blListContainer');
+
+    if (!visible.length) {
+      container.innerHTML = `<div class="alert-box alert-blue" style="text-align:center;">표시할 명단이 없습니다. 상단 <strong>[+ 인원 추가]</strong> 버튼으로 새 회원을 등록하세요.</div>`;
+      return;
+    }
+
+    container.innerHTML = visible.map(m => {
+      const warns = m.warnings || [];
+      const wc = warns.length;
+      const isBlack = wc >= 3;
+      const isSelected = blState.selectedIds.has(m.id);
+      const rowCls = `bl-row ${isBlack ? 'is-black' : (wc === 2 ? 'is-warn2' : '')} ${isSelected ? 'is-selected' : ''}`;
+
+      const statusBadge = isBlack
+        ? `<span class="badge badge-red">🚨 블랙 대상 (${wc}회)</span>`
+        : wc === 2
+          ? `<span class="badge badge-amber">경고 2회</span>`
+          : wc === 1
+            ? `<span class="badge badge-blue">경고 1회</span>`
+            : `<span class="badge badge-slate">관찰 (0회)</span>`;
+
+      const dotsHtml = [0, 1, 2].map(idx => {
+        const filled = idx < wc;
+        const cls = filled ? `warn-dot filled-${idx + 1}` : 'warn-dot';
+        const title = filled ? `${idx + 1}차 경고 보기/수정` : `${wc + 1}차 경고 부여`;
+        return `<button type="button" class="${cls}" data-dot-member="${m.id}" data-dot-idx="${idx}" title="${title}">${idx + 1}</button>`;
+      }).join('');
+
+      const extraDotHtml = wc > 3
+        ? `<button type="button" class="warn-extra-badge" data-dot-member="${m.id}" data-dot-idx="${wc - 1}" title="전체 경고 보기">+${wc - 3}</button>`
+        : '';
+
+      const reasonsHtml = warns.length
+        ? `<div class="bl-reasons-preview">${warns.map((w, i) => `
+            <button type="button" class="bl-reason-chip" data-dot-member="${m.id}" data-dot-idx="${i}">
+              <span class="bl-reason-num">${i + 1}차 (${escapeHtml((w.date || '').slice(2).replace(/-/g, '/'))})</span>
+              <span>${escapeHtml(w.reason || '사유 미입력 — 클릭하여 작성')}</span>
+            </button>
+          `).join('')}</div>`
+        : '';
+
+      const blackBtnHtml = isBlack
+        ? `<button type="button" class="btn-blacklist active" data-black-member="${m.id}">🚫 블랙리스트 등록 ↗</button>`
+        : `<button type="button" class="btn-blacklist" disabled title="경고 3회 시 활성화됩니다">블랙 등록 (${wc}/3)</button>`;
+
+      return `
+        <div class="${rowCls}" data-row-id="${m.id}">
+          <input type="checkbox" class="bl-row-check" data-chk-id="${m.id}" ${isSelected ? 'checked' : ''} aria-label="선택">
+          <div class="bl-info-col">
+            <div class="bl-inline-top">
+              <input type="text" class="bl-edit-name" data-edit-field="name" data-member-id="${m.id}" value="${escapeHtml(m.name)}" placeholder="이름 입력">
+              <input type="text" inputmode="numeric" maxlength="4" class="bl-edit-phone" data-edit-field="phone" data-member-id="${m.id}" value="${escapeHtml(m.phone)}" placeholder="뒷4자리">
+              ${statusBadge}
+            </div>
+            <input type="text" class="bl-edit-memo" data-edit-field="memo" data-member-id="${m.id}" value="${escapeHtml(m.memo)}" placeholder="특이사항 / 인상착의 메모 (클릭하여 입력)">
+            ${reasonsHtml}
+          </div>
+          <div class="bl-right-col">
+            <div class="bl-circles">
+              ${dotsHtml}
+              ${extraDotHtml}
+            </div>
+            ${blackBtnHtml}
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    container.querySelectorAll('.bl-row-check').forEach(chk => {
+      chk.addEventListener('change', () => {
+        const id = chk.dataset.chkId;
+        if (chk.checked) blState.selectedIds.add(id);
+        else blState.selectedIds.delete(id);
+        const row = chk.closest('.bl-row');
+        if (row) row.classList.toggle('is-selected', chk.checked);
+        updateBlKpis();
+      });
+    });
+
+    container.querySelectorAll('[data-edit-field]').forEach(inp => {
+      inp.addEventListener('input', () => {
+        const member = blState.members.find(x => x.id === inp.dataset.memberId);
+        if (!member) return;
+        let val = inp.value;
+        if (inp.dataset.editField === 'phone') {
+          val = val.replace(/[^0-9]/g, '').slice(0, 4);
+          if (inp.value !== val) inp.value = val;
+        }
+        member[inp.dataset.editField] = val;
+        saveBlData(true);
+      });
+      inp.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          if (inp.dataset.editField === 'name') {
+            const phoneEl = inp.closest('.bl-row').querySelector('[data-edit-field="phone"]');
+            if (phoneEl) phoneEl.focus();
+          } else {
+            inp.blur();
+            showToast('자동 저장되었습니다.');
+          }
+        }
+      });
+    });
+
+    container.querySelectorAll('[data-dot-member]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const mId = btn.dataset.dotMember;
+        const clickedIdx = Number(btn.dataset.dotIdx);
+        handleWarningDotClick(mId, clickedIdx);
+      });
+    });
+
+    container.querySelectorAll('[data-black-member]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const member = blState.members.find(x => x.id === btn.dataset.blackMember);
+        if (member) {
+          const clipTxt = `${member.name || ''} ${member.phone || ''}`.trim();
+          if (clipTxt && navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(clipTxt).catch(() => {});
+          }
+          showToast(`${clipTxt || '회원'} 정보 복사됨 · 블랙리스트 관리 페이지로 이동합니다.`);
+        }
+        window.open(BL_ADMIN_URL, '_blank', 'noopener,noreferrer');
+      });
+    });
+
+    if (focusNewId) {
+      const newNameInput = container.querySelector(`[data-member-id="${focusNewId}"][data-edit-field="name"]`);
+      if (newNameInput) {
+        newNameInput.focus();
+        newNameInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    }
+  }
+
+  function handleWarningDotClick(memberId, clickedIdx) {
+    const member = blState.members.find(x => x.id === memberId);
+    if (!member) return;
+    if (!Array.isArray(member.warnings)) member.warnings = [];
+
+    let targetSlot = clickedIdx;
+    if (clickedIdx >= member.warnings.length) {
+      member.warnings.push({ date: todayISO(), reason: '' });
+      targetSlot = member.warnings.length - 1;
+      saveBlData(true);
+      renderBlList();
+    }
+    openWarnModal(memberId, targetSlot);
+  }
+
+  function openWarnModal(memberId, focusSlotIdx) {
+    const member = blState.members.find(x => x.id === memberId);
+    if (!member) return;
+    blState.activeModalMemberId = memberId;
+    blState.activeModalSlotIndex = focusSlotIdx;
+
+    renderWarnModalBody();
+    $('warnModal').classList.add('open');
+
+    const focusInp = $('wmLogsContainer').querySelector(`[data-wm-reason="${focusSlotIdx}"]`);
+    if (focusInp) focusInp.focus();
+  }
+
+  function renderWarnModalBody() {
+    const member = blState.members.find(x => x.id === blState.activeModalMemberId);
+    if (!member) return;
+    const warns = member.warnings || [];
+    const displayName = `${member.name || '(이름 미입력)'} ${member.phone ? '(' + member.phone + ')' : ''}`;
+    $('wmTitle').textContent = `⚠️ ${displayName} — 경고 내역 (${warns.length}회)`;
+
+    const sumBox = $('wmMemberSummary');
+    if (warns.length >= 3) {
+      sumBox.className = 'alert-box alert-red';
+      sumBox.innerHTML = `<strong>🚨 경고 ${warns.length}회 누적 — 블랙리스트 등록 대상입니다!</strong><br>사유를 입력하면 자동 저장되며, 바로 <a href="${BL_ADMIN_URL}" target="_blank" rel="noopener noreferrer" style="color:#991b1b; font-weight:900; text-decoration:underline;">쌤카페 블랙리스트 등록 ↗</a>을 진행할 수 있습니다.`;
+    } else {
+      sumBox.className = 'alert-box alert-blue';
+      sumBox.innerHTML = `현재 <strong>경고 ${warns.length}회 / 3회</strong>입니다. 아래 사유를 입력하거나 빠른 사유 버튼을 누르면 <strong>즉시 자동 저장</strong>됩니다.`;
+    }
+
+    const cont = $('wmLogsContainer');
+    if (!warns.length) {
+      cont.innerHTML = `<div style="text-align:center; padding:16px; color:var(--muted); font-size:13px;">기록된 경고가 없습니다. 아래 [+ 추가 경고 기록하기]를 눌러주세요.</div>`;
+      return;
+    }
+
+    cont.innerHTML = warns.map((w, idx) => `
+      <div class="wm-log-item ${idx === blState.activeModalSlotIndex ? 'active-slot' : ''}">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
+          <strong style="font-size:13.5px; color:${idx >= 2 ? 'var(--red)' : 'var(--navy)'};">${idx + 1}차 경고</strong>
+          <div style="display:flex; align-items:center; gap:6px;">
+            <input type="date" class="input" style="min-height:34px; padding:4px 8px; font-size:13px; width:146px;" data-wm-date="${idx}" value="${escapeHtml(w.date || todayISO())}">
+            <button type="button" class="btn btn-danger-outline btn-sm" data-wm-del="${idx}">경고 취소</button>
+          </div>
+        </div>
+        <input type="text" class="input" style="min-height:40px; font-size:14px;" data-wm-reason="${idx}" value="${escapeHtml(w.reason || '')}" placeholder="경고 사유 입력 (예: 휴게공간 큰 목소리 수다)">
+        <div class="wm-chip-row">
+          ${QUICK_WARN_REASONS.map(r => `<button type="button" class="wm-chip" data-wm-chip="${idx}" data-chip-text="${escapeHtml(r)}">+ ${r}</button>`).join('')}
+        </div>
+      </div>
+    `).join('');
+
+    cont.querySelectorAll('[data-wm-date]').forEach(inp => {
+      inp.addEventListener('change', () => {
+        const idx = Number(inp.dataset.wmDate);
+        if (member.warnings[idx]) {
+          member.warnings[idx].date = inp.value;
+          saveBlData(true);
+          renderBlList();
+        }
+      });
+    });
+
+    cont.querySelectorAll('[data-wm-reason]').forEach(inp => {
+      inp.addEventListener('input', () => {
+        const idx = Number(inp.dataset.wmReason);
+        if (member.warnings[idx]) {
+          member.warnings[idx].reason = inp.value;
+          saveBlData(true);
+          renderBlList();
+        }
+      });
+    });
+
+    cont.querySelectorAll('[data-wm-chip]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const idx = Number(btn.dataset.wmChip);
+        const txt = btn.dataset.chipText;
+        if (member.warnings[idx]) {
+          const cur = (member.warnings[idx].reason || '').trim();
+          member.warnings[idx].reason = cur ? `${cur}, ${txt}` : txt;
+          const inp = cont.querySelector(`[data-wm-reason="${idx}"]`);
+          if (inp) inp.value = member.warnings[idx].reason;
+          saveBlData(true);
+          renderBlList();
+        }
+      });
+    });
+
+    cont.querySelectorAll('[data-wm-del]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const idx = Number(btn.dataset.wmDel);
+        member.warnings.splice(idx, 1);
+        saveBlData(true);
+        renderBlList();
+        renderWarnModalBody();
+        showToast('해당 경고가 취소되었습니다.');
+      });
+    });
+  }
+
+  function initTab5() {
+    loadBlData();
+    renderBlList();
+
+    $('blKpiGrid').querySelectorAll('.bl-kpi').forEach(btn => {
+      btn.addEventListener('click', () => {
+        blState.filter = btn.dataset.blfilter;
+        $('blKpiGrid').querySelectorAll('.bl-kpi').forEach(b => b.classList.toggle('active', b === btn));
+        renderBlList();
+      });
+    });
+
+    $('blSearch').addEventListener('input', () => {
+      blState.search = $('blSearch').value;
+      renderBlList();
+    });
+
+    $('blBtnAdd').addEventListener('click', () => {
+      const newId = 'm_' + Date.now() + '_' + Math.floor(Math.random() * 1000);
+      blState.members.unshift({
+        id: newId,
+        name: '',
+        phone: '',
+        memo: '',
+        warnings: []
+      });
+      blState.filter = 'all';
+      blState.search = '';
+      $('blSearch').value = '';
+      $('blKpiGrid').querySelectorAll('.bl-kpi').forEach(b => b.classList.toggle('active', b.dataset.blfilter === 'all'));
+      saveBlData(true);
+      renderBlList(newId);
+      showToast('새 칸이 추가되었습니다. 입력하면 즉시 자동 저장됩니다!');
+    });
+
+    $('blCheckAll').addEventListener('change', () => {
+      const visible = getFilteredBlMembers();
+      if ($('blCheckAll').checked) {
+        visible.forEach(m => blState.selectedIds.add(m.id));
+      } else {
+        visible.forEach(m => blState.selectedIds.delete(m.id));
+      }
+      renderBlList();
+    });
+
+    $('blBtnDelSelected').addEventListener('click', () => {
+      if (blState.selectedIds.size === 0) {
+        showToast('삭제할 명단의 왼쪽 네모칸을 먼저 체크해 주세요.');
+        return;
+      }
+      if (!confirm(`선택한 ${blState.selectedIds.size}명을 명단에서 삭제할까요?`)) return;
+      blState.members = blState.members.filter(m => !blState.selectedIds.has(m.id));
+      blState.selectedIds.clear();
+      saveBlData(true);
+      renderBlList();
+      showToast('선택한 명단이 삭제되었습니다.');
+    });
+
+    $('blBtnDelAll').addEventListener('click', () => {
+      if (!blState.members.length) {
+        showToast('삭제할 명단이 없습니다.');
+        return;
+      }
+      if (!confirm(`경고 명단 전체(${blState.members.length}명)를 모두 삭제할까요?\n(필요 시 [공유·백업]에서 초기 명단 복원이 가능합니다.)`)) return;
+      blState.members = [];
+      blState.selectedIds.clear();
+      saveBlData(true);
+      renderBlList();
+      showToast('전체 명단이 삭제되었습니다.');
+    });
+
+    $('blIncidentNotes').addEventListener('input', () => {
+      saveBlNotes();
+      saveBlData(true);
+    });
+
+    $('wmBtnAddExtra').addEventListener('click', () => {
+      const member = blState.members.find(x => x.id === blState.activeModalMemberId);
+      if (!member) return;
+      member.warnings.push({ date: todayISO(), reason: '' });
+      blState.activeModalSlotIndex = member.warnings.length - 1;
+      saveBlData(true);
+      renderBlList();
+      renderWarnModalBody();
+      const focusInp = $('wmLogsContainer').querySelector(`[data-wm-reason="${blState.activeModalSlotIndex}"]`);
+      if (focusInp) focusInp.focus();
+    });
+
+    $('blBtnShareModal').addEventListener('click', () => {
+      $('blImportArea').value = '';
+      $('blShareModal').classList.add('open');
+    });
+
+    $('blCopyTextSummary').addEventListener('click', () => {
+      const lines = ['[모아스터디카페 경고·블랙리스트 현황]'];
+      blState.members.forEach((m, i) => {
+        const wc = (m.warnings || []).length;
+        const dots = '●'.repeat(Math.min(3, wc)) + '○'.repeat(Math.max(0, 3 - wc)) + (wc > 3 ? `(+${wc - 3})` : '');
+        lines.push(`${i + 1}. ${m.name || '미입력'}(${m.phone || '----'}) ${dots} ${wc >= 3 ? '[블랙대상]' : ''}`);
+        if (m.memo) lines.push(`   메모: ${m.memo}`);
+        (m.warnings || []).forEach((w, wi) => {
+          lines.push(`   - ${wi + 1}차(${w.date || ''}): ${w.reason || '사유 미입력'}`);
+        });
+      });
+      copyText(lines.join('\n'));
+    });
+
+    $('blCopyJson').addEventListener('click', () => {
+      const payload = JSON.stringify({
+        members: blState.members,
+        notes: $('blIncidentNotes').value
+      });
+      copyText(payload);
+    });
+
+    $('blBtnImport').addEventListener('click', () => {
+      try {
+        const raw = $('blImportArea').value.trim();
+        const parsed = JSON.parse(raw);
+        if (!parsed || !Array.isArray(parsed.members)) throw new Error('invalid');
+        blState.members = parsed.members;
+        if (typeof parsed.notes === 'string') {
+          $('blIncidentNotes').value = parsed.notes;
+          saveBlNotes();
+        }
+        blState.selectedIds.clear();
+        saveBlData(true);
+        renderBlList();
+        $('blShareModal').classList.remove('open');
+        showToast(`총 ${blState.members.length}명의 명단을 불러왔습니다!`);
+      } catch (e) {
+        showToast('올바른 동기화 데이터 코드가 아닙니다. 다시 확인해 주세요.');
+      }
+    });
+
+    $('blResetSeed').addEventListener('click', () => {
+      if (!confirm('초기 등록 명단(17명)과 매장 특이사항으로 복원할까요?')) return;
+      blState.members = JSON.parse(JSON.stringify(INITIAL_BL_MEMBERS));
+      $('blIncidentNotes').value = DEFAULT_INCIDENT_NOTES;
+      blState.selectedIds.clear();
+      saveBlNotes();
+      saveBlData(true);
+      renderBlList();
+      $('blShareModal').classList.remove('open');
+      showToast('초기 명단 17명으로 복원되었습니다.');
     });
   }
 
@@ -2572,6 +3726,7 @@
     populateT4Period();
     populateT4Time();
     buildPriceModal();
+    initTab5();
     updatePwaStatusUI();
   });
 })();

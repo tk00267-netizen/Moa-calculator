@@ -1,4 +1,4 @@
-const CACHE_NAME = 'moa-counter-pwa-v1';
+const CACHE_NAME = 'moa-counter-pwa-v2';
 const ASSETS = [
   '/',
   '/index.html',

@@ -1,8 +1,8 @@
 {
   "id": "/",
-  "name": "모아스터디카페 카운터 계산기",
-  "short_name": "MOA 계산기",
-  "description": "모아스터디카페 요금 조회, 좌석 변경 차액, 독서실 환불, 연장 만료일 통합 계산기",
+  "name": "모아스터디카페 카운터 관리 앱",
+  "short_name": "MOA 카운터",
+  "description": "모아스터디카페 요금 조회, 좌석 변경 차액, 독서실 환불, 연장 만료일, 블랙리스트 경고 관리",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
