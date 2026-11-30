@@ -1382,6 +1382,864 @@
       .ex-desktop-layout { display: grid; grid-template-columns: 1fr; gap: 14px; }
     }
 
+  
+    /* ============================================================
+       v5.0: Header Messenger Icon + Red Unread Badge & Handover Feed Modal
+       ============================================================ */
+    .hdr-msg-btn {
+      position: relative;
+      background: rgba(56, 189, 248, 0.22);
+      border-color: rgba(125, 211, 252, 0.55);
+      padding-right: 11px;
+    }
+    .hdr-msg-btn:hover { background: rgba(56, 189, 248, 0.34); }
+    .msg-unread-badge {
+      position: absolute;
+      top: -6px;
+      right: -6px;
+      min-width: 19px;
+      height: 19px;
+      padding: 0 5px;
+      border-radius: 999px;
+      background: #ef4444;
+      color: #fff;
+      font-size: 11px;
+      font-weight: 900;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid #0f172a;
+      box-shadow: 0 2px 6px rgba(239, 68, 68, 0.55);
+      animation: badgePop 0.25s ease-out;
+    }
+    @keyframes badgePop {
+      0% { transform: scale(0.6); }
+      70% { transform: scale(1.15); }
+      100% { transform: scale(1); }
+    }
+
+    /* Messenger Modal Frame */
+    .feed-modal-card {
+      max-width: 720px;
+      display: flex;
+      flex-direction: column;
+      max-height: 88vh;
+    }
+    .feed-modal-head {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+      color: #fff;
+      padding: 13px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .feed-head-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .feed-head-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .feed-author-btn {
+      background: rgba(255,255,255,0.16);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.3);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .feed-author-btn:hover { background: rgba(255,255,255,0.26); }
+
+    .feed-modal-body {
+      padding: 14px 16px 20px;
+      overflow-y: auto;
+      background: #f1f5f9;
+      flex: 1;
+    }
+
+    /* Composer Box */
+    .feed-composer {
+      background: #fff;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 13px;
+      padding: 12px;
+      margin-bottom: 12px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+    }
+    .feed-tag-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-bottom: 9px;
+    }
+    .feed-tag-btn {
+      border: 1.5px solid var(--border);
+      background: #f8fafc;
+      color: var(--slate);
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.12s ease;
+    }
+    .feed-tag-btn.active[data-ftag="pay"]      { background: #eff6ff; border-color: #2563eb; color: #1d4ed8; }
+    .feed-tag-btn.active[data-ftag="stock"]    { background: #fef3c7; border-color: #d97706; color: #92400e; }
+    .feed-tag-btn.active[data-ftag="warn"]     { background: #fee2e2; border-color: #dc2626; color: #991b1b; }
+    .feed-tag-btn.active[data-ftag="facility"] { background: #f3e8ff; border-color: #9333ea; color: #6b21a8; }
+    .feed-tag-btn.active[data-ftag="notice"]   { background: #dcfce7; border-color: #16a34a; color: #166534; }
+
+    .feed-composer-input {
+      width: 100%;
+      min-height: 64px;
+      padding: 9px 11px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 14px;
+      line-height: 1.5;
+      color: var(--navy);
+      resize: vertical;
+    }
+    .feed-composer-input:focus { outline: none; border-color: var(--primary); }
+
+    .feed-composer-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+    .feed-composer-opts {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .feed-date-mini {
+      border: 1.5px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 5px 8px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--navy);
+      background: #fff;
+    }
+    .feed-todo-chk {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12px;
+      font-weight: 800;
+      color: #b45309;
+      background: #fffbeb;
+      border: 1px solid #fcd34d;
+      padding: 5px 9px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .feed-todo-chk input { width: 15px; height: 15px; accent-color: #d97706; margin: 0; }
+
+    /* Filter & Sort Bar */
+    .feed-filter-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .feed-filter-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+    .feed-fpill {
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      color: var(--slate);
+      border-radius: 999px;
+      padding: 4px 9px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .feed-fpill.active { background: var(--navy); color: #fff; border-color: var(--navy); }
+
+    /* Pinned Unresolved Todo Box */
+    .feed-pinned-box {
+      background: #fffbeb;
+      border: 1.5px solid #fcd34d;
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 14px;
+    }
+    .feed-pinned-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12.5px;
+      font-weight: 900;
+      color: #92400e;
+      margin-bottom: 8px;
+    }
+    .feed-pinned-item {
+      background: #fff;
+      border: 1px solid #fde68a;
+      border-radius: 9px;
+      padding: 8px 10px;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .feed-pinned-item:last-child { margin-bottom: 0; }
+
+    /* KakaoTalk-style Date Divider (Only dates with posts appear!) */
+    .feed-date-divider {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 14px 0 9px;
+      position: relative;
+    }
+    .feed-date-divider::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 50%;
+      height: 1px;
+      background: #cbd5e1;
+    }
+    .feed-date-pill {
+      position: relative;
+      z-index: 1;
+      background: #334155;
+      color: #fff;
+      font-size: 11.5px;
+      font-weight: 800;
+      padding: 3px 12px;
+      border-radius: 999px;
+      letter-spacing: 0.2px;
+    }
+
+    /* Timeline Message Bubble Card */
+    .feed-msg-card {
+      background: #fff;
+      border: 1.5px solid var(--border);
+      border-radius: 13px;
+      padding: 11px 13px;
+      margin-bottom: 8px;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
+    }
+    .feed-msg-card.is-unread {
+      border-color: #60a5fa;
+      background: #f0f9ff;
+    }
+    .feed-msg-card.is-pending {
+      border-left: 4px solid #d97706;
+    }
+    .feed-msg-card.is-done {
+      opacity: 0.78;
+      background: #f8fafc;
+    }
+    .feed-msg-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 6px;
+    }
+    .feed-msg-meta {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+    .ftag-badge {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+    .ftag-pay      { background: #eff6ff; color: #1d4ed8; }
+    .ftag-stock    { background: #fef3c7; color: #92400e; }
+    .ftag-warn     { background: #fee2e2; color: #991b1b; }
+    .ftag-facility { background: #f3e8ff; color: #6b21a8; }
+    .ftag-notice   { background: #dcfce7; color: #166534; }
+
+    .feed-msg-author { font-size: 12px; font-weight: 800; color: var(--navy); }
+    .feed-msg-time { font-size: 11px; color: var(--muted); font-weight: 600; }
+    .feed-new-dot {
+      font-size: 10px;
+      font-weight: 900;
+      color: #fff;
+      background: #ef4444;
+      padding: 1px 6px;
+      border-radius: 999px;
+    }
+    .feed-msg-text {
+      font-size: 13.5px;
+      color: var(--navy);
+      white-space: pre-wrap;
+      line-height: 1.55;
+      word-break: break-word;
+    }
+    .feed-msg-card.is-done .feed-msg-text {
+      text-decoration: line-through;
+      color: var(--muted);
+    }
+    .feed-msg-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+      padding-top: 7px;
+      border-top: 1px solid #f1f5f9;
+    }
+    .feed-ack-btn {
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: var(--slate);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .feed-ack-btn.acked {
+      background: #eff6ff;
+      border-color: #60a5fa;
+      color: #1d4ed8;
+    }
+    .feed-ack-names {
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    /* Tab 5 Right-Side Live Feed Preview */
+    .t5-feed-preview-item {
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      border-radius: 9px;
+      padding: 8px 10px;
+      margin-bottom: 6px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .t5-feed-preview-item:hover { border-color: var(--primary); background: var(--primary-soft); }
+    .t5-feed-preview-item.pending { border-left: 3px solid #d97706; background: #fffdf5; }
+
+    @media (max-width: 860px) {
+      .hdr-msg-lbl { display: none; }
+      .feed-modal-card {
+        margin: 0;
+        max-height: 94vh;
+        border-radius: 16px 16px 0 0;
+      }
+      #feedModal.open { align-items: flex-end; padding: 0; }
+      .feed-composer-input { font-size: 16px; }
+    }
+
+  
+    /* ============================================================
+       v5.0 Final: Sub-Tabs, Photo Attachments, Comments, Staff Chat & Lightbox
+       ============================================================ */
+    .feed-subtabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      padding: 8px 14px;
+      background: #fff;
+      border-bottom: 1px solid var(--border);
+    }
+    .feed-subtab-btn {
+      position: relative;
+      border: 1.5px solid var(--border);
+      background: #f8fafc;
+      color: var(--slate);
+      border-radius: 10px;
+      padding: 9px 10px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.12s ease;
+    }
+    .feed-subtab-btn.active {
+      background: var(--navy);
+      color: #fff;
+      border-color: var(--navy);
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.16);
+    }
+    .subtab-mini-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 18px;
+      height: 18px;
+      padding: 0 5px;
+      border-radius: 999px;
+      background: #ef4444;
+      color: #fff;
+      font-size: 10.5px;
+      font-weight: 900;
+    }
+
+    /* Photo Attach Preview & Card Gallery */
+    .photo-attach-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      border: 1.5px solid #cbd5e1;
+      background: #f8fafc;
+      color: var(--slate);
+      border-radius: 8px;
+      padding: 5px 9px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .photo-attach-btn:hover { border-color: var(--primary); color: var(--primary-dark); background: var(--primary-soft); }
+    .photo-preview-strip {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+    .photo-thumb-wrap {
+      position: relative;
+      width: 72px;
+      height: 72px;
+      border-radius: 9px;
+      overflow: hidden;
+      border: 1.5px solid #cbd5e1;
+      background: #0f172a;
+    }
+    .photo-thumb-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .photo-thumb-del {
+      position: absolute;
+      top: 2px;
+      right: 2px;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(15, 23, 42, 0.8);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 900;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .feed-msg-photos {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+    .feed-msg-photo {
+      max-width: 168px;
+      max-height: 140px;
+      border-radius: 9px;
+      border: 1px solid #cbd5e1;
+      object-fit: cover;
+      cursor: zoom-in;
+      transition: transform 0.12s ease;
+    }
+    .feed-msg-photo:hover { transform: scale(1.02); }
+
+    /* Lightweight Comments inside Handover Card */
+    .feed-comments-box {
+      margin-top: 9px;
+      padding: 9px 10px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+    }
+    .feed-comment-item {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 5px 0;
+      border-bottom: 1px dashed #e2e8f0;
+      font-size: 12.5px;
+      line-height: 1.45;
+    }
+    .feed-comment-item:last-of-type { border-bottom: none; }
+    .feed-comment-author { font-weight: 800; color: var(--navy); margin-right: 5px; }
+    .feed-comment-time { font-size: 10.5px; color: var(--muted); font-weight: 600; margin-left: 4px; }
+    .feed-comment-del {
+      border: none;
+      background: transparent;
+      color: #94a3b8;
+      font-size: 13px;
+      font-weight: 900;
+      cursor: pointer;
+      padding: 0 4px;
+      flex-shrink: 0;
+    }
+    .feed-comment-del:hover { color: var(--red); }
+    .feed-comment-form {
+      display: flex;
+      gap: 6px;
+      margin-top: 7px;
+    }
+    .feed-comment-input {
+      flex: 1;
+      min-height: 34px;
+      padding: 5px 10px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 13px;
+      font-family: inherit;
+      background: #fff;
+      color: var(--navy);
+    }
+    .feed-comment-input:focus { outline: none; border-color: var(--primary); }
+
+    /* Staff Chat Room (Tab B inside Messenger Modal) */
+    #feedChatPane {
+      display: none;
+      flex-direction: column;
+      flex: 1;
+      min-height: 0;
+      background: #e2e8f0;
+    }
+    #feedChatPane.active { display: flex; }
+    #feedPostsPane { display: block; }
+    #feedPostsPane.hidden { display: none; }
+
+    .chat-scroll-area {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px 14px 16px;
+      min-height: 320px;
+      max-height: 58vh;
+    }
+    .chat-msg-row {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      margin-bottom: 10px;
+    }
+    .chat-msg-row.mine {
+      align-items: flex-end;
+    }
+    .chat-sender-name {
+      font-size: 11.5px;
+      font-weight: 800;
+      color: var(--slate);
+      margin: 0 0 3px 4px;
+    }
+    .chat-bubble-line {
+      display: flex;
+      align-items: flex-end;
+      gap: 6px;
+      max-width: 86%;
+    }
+    .chat-msg-row.mine .chat-bubble-line {
+      flex-direction: row-reverse;
+    }
+    .chat-bubble {
+      background: #ffffff;
+      color: var(--navy);
+      border-radius: 14px 14px 14px 4px;
+      padding: 9px 12px;
+      font-size: 13.5px;
+      line-height: 1.5;
+      white-space: pre-wrap;
+      word-break: break-word;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+    }
+    .chat-msg-row.mine .chat-bubble {
+      background: #2563eb;
+      color: #ffffff;
+      border-radius: 14px 14px 4px 14px;
+    }
+    .chat-bubble img {
+      display: block;
+      max-width: 210px;
+      max-height: 190px;
+      border-radius: 9px;
+      object-fit: cover;
+      cursor: zoom-in;
+      margin-bottom: 4px;
+    }
+    .chat-bubble img:last-child { margin-bottom: 0; }
+    .chat-meta-col {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 2px;
+      flex-shrink: 0;
+    }
+    .chat-msg-row.mine .chat-meta-col { align-items: flex-end; }
+    .chat-time {
+      font-size: 10.5px;
+      color: #475569;
+      font-weight: 600;
+    }
+    .chat-del-btn {
+      border: none;
+      background: transparent;
+      color: #94a3b8;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 0;
+    }
+    .chat-del-btn:hover { color: var(--red); }
+
+    .chat-input-bar {
+      background: #fff;
+      border-top: 1px solid #cbd5e1;
+      padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
+    }
+    .chat-input-row {
+      display: flex;
+      align-items: flex-end;
+      gap: 7px;
+    }
+    .chat-photo-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      border: 1.5px solid #cbd5e1;
+      background: #f8fafc;
+      font-size: 18px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .chat-photo-btn:hover { border-color: var(--primary); background: var(--primary-soft); }
+    .chat-textarea {
+      flex: 1;
+      min-height: 40px;
+      max-height: 96px;
+      padding: 8px 11px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 14px;
+      line-height: 1.4;
+      resize: none;
+      color: var(--navy);
+    }
+    .chat-textarea:focus { outline: none; border-color: var(--primary); }
+
+    /* Fullscreen Photo Lightbox Modal */
+    #imgLightboxModal {
+      background: rgba(15, 23, 42, 0.88);
+      z-index: 250;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+    .lightbox-inner {
+      max-width: 94vw;
+      max-height: 90vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+    .lightbox-inner img {
+      max-width: 92vw;
+      max-height: 78vh;
+      border-radius: 12px;
+      box-shadow: 0 12px 40px rgba(0,0,0,0.5);
+      background: #000;
+    }
+    .lightbox-caption {
+      color: #e2e8f0;
+      font-size: 13px;
+      font-weight: 600;
+      text-align: center;
+    }
+
+    @media (max-width: 860px) {
+      .chat-scroll-area { max-height: 62vh; }
+      .chat-textarea, .feed-comment-input { font-size: 16px; }
+    }
+
+  
+    /* ============================================================
+       v5.0 Inventory Board (비품 · 소모품 재고 알림판)
+       ============================================================ */
+    .hdr-inv-btn {
+      position: relative;
+      background: rgba(251, 191, 36, 0.22);
+      border-color: rgba(252, 211, 77, 0.55);
+      padding-right: 11px;
+    }
+    .hdr-inv-btn:hover { background: rgba(251, 191, 36, 0.34); }
+    .msg-unread-badge.inv-badge {
+      background: #ea580c;
+    }
+
+    .inv-modal-card {
+      max-width: 780px;
+      display: flex;
+      flex-direction: column;
+      max-height: 88vh;
+    }
+    .inv-modal-head {
+      background: linear-gradient(135deg, #0f172a 0%, #78350f 100%);
+      color: #fff;
+      padding: 13px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .inv-kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .inv-kpi {
+      background: #fff;
+      border: 1.5px solid var(--border);
+      border-radius: 11px;
+      padding: 9px 8px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.12s ease;
+    }
+    .inv-kpi:hover { border-color: #93c5fd; }
+    .inv-kpi.active { border-color: var(--navy); background: #f8fafc; box-shadow: 0 0 0 2px rgba(15,23,42,0.1); }
+    .inv-kpi-lbl { font-size: 11px; font-weight: 700; color: var(--muted); }
+    .inv-kpi-num { font-size: 19px; font-weight: 900; margin-top: 2px; color: var(--navy); }
+    .inv-kpi.k-urgent .inv-kpi-num { color: var(--red); }
+    .inv-kpi.k-ordered .inv-kpi-num { color: var(--primary-dark); }
+    .inv-kpi.k-ok .inv-kpi-num { color: var(--green); }
+
+    .inv-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+      gap: 9px;
+    }
+    .inv-card {
+      background: #fff;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      transition: all 0.12s ease;
+    }
+    .inv-card.st-out {
+      border-color: #f87171;
+      background: #fff5f5;
+      border-left: 4px solid #dc2626;
+    }
+    .inv-card.st-low {
+      border-color: #fbbf24;
+      background: #fffdf5;
+      border-left: 4px solid #d97706;
+    }
+    .inv-card.st-ordered {
+      border-color: #93c5fd;
+      background: #f0f9ff;
+      border-left: 4px solid #2563eb;
+    }
+    .inv-card.st-ok {
+      border-left: 4px solid #22c55e;
+    }
+    .inv-card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .inv-item-name {
+      font-size: 14.5px;
+      font-weight: 900;
+      color: var(--navy);
+      line-height: 1.3;
+    }
+    .inv-item-meta {
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 600;
+      margin-top: 2px;
+    }
+    .inv-item-memo {
+      font-size: 11.5px;
+      color: var(--slate);
+      margin-top: 3px;
+    }
+    .inv-status-btns {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+    }
+    .inv-st-btn {
+      border: 1.5px solid #e2e8f0;
+      background: #f8fafc;
+      color: var(--muted);
+      border-radius: 8px;
+      padding: 6px 2px;
+      font-size: 11.5px;
+      font-weight: 800;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.12s ease;
+      min-height: 32px;
+    }
+    .inv-st-btn:hover { border-color: #94a3b8; color: var(--navy); }
+    .inv-st-btn.active[data-setst="ok"]      { background: #16a34a; border-color: #15803d; color: #fff; }
+    .inv-st-btn.active[data-setst="low"]     { background: #d97706; border-color: #b45309; color: #fff; }
+    .inv-st-btn.active[data-setst="out"]     { background: #dc2626; border-color: #991b1b; color: #fff; }
+    .inv-st-btn.active[data-setst="ordered"] { background: #2563eb; border-color: #1d4ed8; color: #fff; }
+
+    @media (max-width: 860px) {
+      .inv-modal-card {
+        margin: 0;
+        max-height: 94vh;
+        border-radius: 16px 16px 0 0;
+      }
+      #invModal.open { align-items: flex-end; padding: 0; }
+      .inv-kpi-grid { grid-template-columns: repeat(2, 1fr); }
+      .inv-grid { grid-template-columns: 1fr; }
+    }
+
   </style>
 </head>
 <body>
@@ -1393,7 +2251,7 @@
         <div class="brand-badge">MOA</div>
         <div>
           <div class="brand-title">모아스터디카페 계산기</div>
-          <div class="brand-sub">요금 · 좌석변경 · 환불 · 연장 · 경고 · 시험 D-Day (v4.1)</div>
+          <div class="brand-sub">요금 · 좌석변경 · 환불 · 연장 · 경고 · 시험 D-Day (v5.0)</div>
         </div>
       </div>
       <div class="header-actions">
@@ -1403,7 +2261,15 @@
           <option value="1000">1,000원 절사</option>
           <option value="1">절사 없음</option>
         </select>
-        <button type="button" class="hdr-btn" id="btnOpenReleaseModal" title="업데이트 내역 보기">🆕 v4.1</button>
+        <button type="button" class="hdr-btn hdr-inv-btn" id="btnOpenInvModal" title="비품 · 소모품 재고 알림판 (사장님·총무 공유)">
+          <span>📦</span><span class="hdr-msg-lbl">재고</span>
+          <span class="msg-unread-badge inv-badge" id="hdrInvBadge" style="display:none;">0</span>
+        </button>
+        <button type="button" class="hdr-btn hdr-msg-btn" id="btnOpenFeedModal" title="총무 인수인계 · 3인 직원 채팅방">
+          <span>💬</span><span class="hdr-msg-lbl">메신저</span>
+          <span class="msg-unread-badge" id="hdrFeedBadge" style="display:none;">0</span>
+        </button>
+        <button type="button" class="hdr-btn" id="btnOpenReleaseModal" title="업데이트 내역 보기">🆕 v5.0</button>
         <button type="button" class="hdr-btn" id="btnOpenPriceModal">📋 요금표</button>
         <button type="button" class="hdr-btn" id="btnHeaderInstall">📲 앱 설치</button>
       </div>
@@ -2020,10 +2886,17 @@
         <div class="bl-side-panel">
           <div class="card bl-notes-card">
             <div class="card-title">
-              <span>📌 매장 특이사항 일지</span>
-              <span class="badge badge-green">자동 동기화</span>
+              <span>💬 총무 인수인계 · 특이사항</span>
+              <span class="badge badge-blue" id="t5FeedPendingBadge">미처리 0건</span>
             </div>
-            <textarea id="blIncidentNotes" class="bl-textarea" placeholder="미특정 민원이나 기물파손 특이사항을 기록하세요..."></textarea>
+            <div id="t5FeedPreviewList" style="margin-bottom:10px;"></div>
+            <button type="button" class="btn btn-primary btn-full btn-sm" id="t5BtnOpenFeed">💬 메신저 열기 / 새 특이사항 작성</button>
+
+            <details style="margin-top:12px; border-top:1px solid var(--border); padding-top:10px;">
+              <summary style="font-size:12px; font-weight:700; color:var(--muted); cursor:pointer;">📝 기존 자유 메모장 펼치기 (백업용)</summary>
+              <textarea id="blIncidentNotes" class="bl-textarea" style="min-height:120px; margin-top:8px;" placeholder="자유 메모 기록..."></textarea>
+            </details>
+
             <div id="blCloudGuideMini" class="alert-box alert-blue" style="margin-top:10px; margin-bottom:0; font-size:12px;">
               <strong>☁️ 실시간 자동 동기화 안내</strong><br>
               Vercel Storage(Upstash Redis) 연결 시 모든 총무님 폰과 카운터 PC가 5초마다 자동 동기화됩니다.
@@ -2303,20 +3176,32 @@
   <div id="releaseModal" class="modal-backdrop">
     <div class="modal-card" style="max-width:560px;">
       <div class="modal-head">
-        <h3>🆕 모아스터디카페 앱 업데이트 안내 (v4.1)</h3>
+        <h3>🆕 모아스터디카페 앱 업데이트 안내 (v5.0)</h3>
         <button type="button" class="modal-close" data-close-modal="releaseModal">×</button>
       </div>
       <div class="modal-body">
         <div class="rn-version-block latest">
           <div class="rn-ver-head">
-            <span class="rn-ver-title">✨ v4.1 시험 D-Day 깔끔하게 개선</span>
+            <span class="rn-ver-title">✨ v5.0 총무 인수인계 메신저 · 댓글 · 사진 · 직원 채팅방</span>
             <span class="badge badge-blue">최신 버전</span>
           </div>
           <ul class="rn-list">
-            <li><strong>📅 시험 기간 1장 통합 표시:</strong> 여러 날 치르는 시험이 날짜별로 쪼개지던 오류를 수정해 <strong>「12.1(화) ~ 12.4(금) · 4일간 진행」</strong>처럼 한 카드로 깔끔하게 묶어 보여줍니다.</li>
-            <li><strong>🏫 학교당 다음 시험만 보기(기본 ON):</strong> 같은 학교 카드가 여러 개 뜨지 않도록 가장 임박한 시험 1건만 표시하고, 시험이 끝나면 다음 학기 시험으로 자동 전환됩니다. (특정 학교 칩 클릭 시 연간 일정 전체 확인 가능)</li>
-            <li><strong>✅ 학교 일정 충돌·중복 제거:</strong> 임시 예상 학교 일정을 제거하고 교육청 NEIS 공식 내신 일정만 정확히 불러오며, 창원·마산 주소 검증으로 타 지역 동명 학교 혼동을 방지했습니다.</li>
-            <li><strong>📱 모바일 자동회전 오류 수정 완료:</strong> 세로 고정 시 화면이 돌아가지 않도록 반영했습니다.</li>
+            <li><strong>💬 상단 메신저 아이콘 & 빨간 숫자 알림(1):</strong> 새 인수인계·댓글·채팅이 올라오면 상단 <strong>💬 메신저</strong> 버튼에 빨간 숫자 배지가 뜨고, 어느 탭에서든 바로 확인할 수 있습니다.</li>
+            <li><strong>📌 인수인계 (날짜별 타임라인 + 사진 첨부 + 가벼운 댓글):</strong> 글이 있는 날짜만 깔끔하게 묶어 보여주며, <code>결제·보류</code>, <code>재고·비품</code>, <code>경고·민원</code>, <code>시설·고장</code>, <code>공지·교대</code> 태그와 <strong>미처리 상단 고정</strong>, <strong>현장 사진 첨부(클릭 확대)</strong>, <strong>댓글</strong>을 지원합니다.</li>
+            <li><strong>💬 3인 직원 채팅방 (사진 전송):</strong> 사장님·총무님들이 실시간으로 대화하고 싱크대·분실물 등 현장 사진을 바로 공유할 수 있습니다.</li>
+            <li><strong>📦 상단 [재고] 비품·소모품 알림판 추가 (사장님·총무 공유):</strong> 종이컵·차류·커피·간식 14종을 <code>충분 / 주문필요 / 품절 / 발주완료</code> 원터치로 관리합니다. 총무가 <code>주문필요·품절</code>을 누르면 사장님 폰 상단 <strong>📦 재고</strong>에 숫자가 즉시 뜨고, 주문할 목록을 한 번에 복사할 수 있습니다.</li>
+            <li><strong>🕒 60일 자동 정리 & 실시간 동기화:</strong> 60일이 지난 인수인계·채팅·사진은 자동 삭제되어 항상 가볍게 유지됩니다.</li>
+          </ul>
+        </div>
+
+        <div class="rn-version-block">
+          <div class="rn-ver-head">
+            <span class="rn-ver-title">📌 v4.1 ~ v4.2 시험 D-Day & 회전 수정</span>
+            <span class="badge badge-slate">적용 완료</span>
+          </div>
+          <ul class="rn-list">
+            <li><strong>📆 시험 D-Day 통합 표시:</strong> 12.1~12.4(4일간 진행) 1장 통합, 학교당 다음 시험 1건 보기, 중학교 시험 키워드 보강 완료.</li>
+            <li><strong>📱 모바일 세로 고정 정상화:</strong> 자동회전 OFF일 때 화면이 돌아가지 않도록 수정 완료.</li>
           </ul>
         </div>
 
@@ -2335,6 +3220,219 @@
         <div class="rn-footer">
           <button type="button" class="btn btn-outline btn-sm" id="rnHideTodayBtn">오늘 하루 보지 않기</button>
           <button type="button" class="btn btn-primary btn-sm" id="rnDismissForeverBtn">✓ 확인 (이 버전 다시 보지 않기)</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  
+  <!-- Modal 7: Messenger Handover & Staff Chat Room (v5.0) -->
+  <div id="feedModal" class="modal-backdrop">
+    <div class="modal-card feed-modal-card">
+      <div class="feed-modal-head">
+        <div class="feed-head-left">
+          <h3 style="margin:0; font-size:15px; font-weight:900;">💬 총무 인수인계 · 직원 채팅</h3>
+          <span class="bl-save-pill sync-busy" id="feedSyncPill" style="font-size:11px;">⏳ 동기화 중</span>
+        </div>
+        <div class="feed-head-right">
+          <button type="button" class="feed-author-btn" id="feedBtnSetAuthor" title="작성자 이름 설정">👤 <span id="feedAuthorLabel">근무자 설정</span></button>
+          <button type="button" class="feed-author-btn" id="feedBtnSyncNow" title="최신 글 새로고침">🔄</button>
+          <button type="button" class="modal-close" data-close-modal="feedModal">×</button>
+        </div>
+      </div>
+
+      <!-- 2-Tab Switcher: Handover Posts vs 3-Person Staff Chat -->
+      <div class="feed-subtabs">
+        <button type="button" class="feed-subtab-btn active" id="feedSubTabPosts" data-fsub="posts">
+          <span>📌 인수인계 · 특이사항</span>
+          <span class="subtab-mini-badge" id="feedSubBadgePosts" style="display:none;">0</span>
+        </button>
+        <button type="button" class="feed-subtab-btn" id="feedSubTabChat" data-fsub="chat">
+          <span>💬 직원 채팅방</span>
+          <span class="subtab-mini-badge" id="feedSubBadgeChat" style="display:none;">0</span>
+        </button>
+      </div>
+
+      <!-- PANE A: Handover Timeline (Tags + Photos + Lightweight Comments + Pinned Todo) -->
+      <div class="feed-modal-body" id="feedPostsPane">
+        <div class="feed-composer">
+          <div class="feed-tag-row" id="feedComposerTags">
+            <button type="button" class="feed-tag-btn active" data-ftag="pay">💳 결제·보류</button>
+            <button type="button" class="feed-tag-btn" data-ftag="stock">📦 재고·비품</button>
+            <button type="button" class="feed-tag-btn" data-ftag="warn">🚨 경고·민원</button>
+            <button type="button" class="feed-tag-btn" data-ftag="facility">🔧 시설·고장</button>
+            <button type="button" class="feed-tag-btn" data-ftag="notice">📢 공지·교대</button>
+          </div>
+          <textarea id="feedComposerText" class="feed-composer-input" placeholder="교대 근무자가 알아야 할 내용(결제 보류, 재고 부족, 분실물, 현장 민원 등)을 남겨주세요..."></textarea>
+          <div id="feedPhotoPreview" class="photo-preview-strip" style="display:none;"></div>
+          <div class="feed-composer-foot">
+            <div class="feed-composer-opts">
+              <input type="date" id="feedComposerDate" class="feed-date-mini" title="기록 날짜">
+              <label class="photo-attach-btn" title="현장 사진 첨부 (자동 압축, 최대 2장)">
+                <span>📷 사진</span>
+                <input type="file" id="feedPhotoInput" accept="image/*" multiple style="display:none;">
+              </label>
+              <label class="feed-todo-chk" title="체크하면 처리완료 전까지 상단에 고정됩니다">
+                <input type="checkbox" id="feedComposerTodo" checked>
+                <span>📌 미처리 고정</span>
+              </label>
+            </div>
+            <div style="display:flex; gap:6px;">
+              <button type="button" class="btn btn-outline btn-sm" id="feedBtnCancelEdit" style="display:none;">취소</button>
+              <button type="button" class="btn btn-primary btn-sm" id="feedBtnSubmit">📨 등록하기</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="feed-filter-bar">
+          <div class="feed-filter-pills" id="feedFilterPills">
+            <button type="button" class="feed-fpill active" data-ffilter="all">전체</button>
+            <button type="button" class="feed-fpill" data-ffilter="pending">📌 미처리</button>
+            <button type="button" class="feed-fpill" data-ffilter="pay">💳 결제</button>
+            <button type="button" class="feed-fpill" data-ffilter="stock">📦 재고</button>
+            <button type="button" class="feed-fpill" data-ffilter="warn">🚨 민원</button>
+            <button type="button" class="feed-fpill" data-ffilter="facility">🔧 시설</button>
+            <button type="button" class="feed-fpill" data-ffilter="notice">📢 공지</button>
+          </div>
+          <div style="display:flex; gap:5px; align-items:center;">
+            <input type="search" id="feedSearch" class="feed-date-mini" style="width:124px; font-weight:600;" placeholder="🔍 검색">
+            <button type="button" class="btn btn-outline btn-sm" id="feedBtnToggleSort" style="min-height:30px; padding:4px 9px; font-size:11.5px;">최신순 ↓</button>
+          </div>
+        </div>
+
+        <div id="feedPinnedWrap" class="feed-pinned-box" style="display:none;">
+          <div class="feed-pinned-head">
+            <span>📌 처리해야 할 인수인계 (<span id="feedPinnedCount">0</span>건)</span>
+            <span style="font-size:11px; font-weight:700; opacity:0.85;">완료 체크 시 아래 날짜 기록으로 이동</span>
+          </div>
+          <div id="feedPinnedList"></div>
+        </div>
+
+        <div style="font-size:11.5px; color:var(--muted); text-align:right; margin-bottom:6px; font-weight:600;">
+          🕒 보관 기간: <strong>60일</strong> (60일 경과 글·채팅·사진은 자동 삭제됩니다)
+        </div>
+
+        <div id="feedTimeline"></div>
+      </div>
+
+      <!-- PANE B: 3-Person Staff Chat Room (Text + Compressed Photo Sharing) -->
+      <div id="feedChatPane">
+        <div class="chat-scroll-area" id="chatMessagesArea"></div>
+        <div class="chat-input-bar">
+          <div id="chatPhotoPreview" class="photo-preview-strip" style="display:none; margin-top:0; margin-bottom:8px;"></div>
+          <div class="chat-input-row">
+            <label class="chat-photo-btn" title="채팅에 현장 사진 올리기 (자동 압축)">
+              <span>📷</span>
+              <input type="file" id="chatPhotoInput" accept="image/*" style="display:none;">
+            </label>
+            <textarea id="chatInputText" class="chat-textarea" rows="1" placeholder="사장님·총무님들과 대화나 현장 사진을 공유하세요..."></textarea>
+            <button type="button" class="btn btn-primary btn-sm" id="chatBtnSend" style="min-height:40px; padding:0 15px;">전송</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 8: Fullscreen Image Lightbox -->
+  <div id="imgLightboxModal" class="modal-backdrop">
+    <div class="lightbox-inner">
+      <img id="imgLightboxSrc" src="" alt="첨부 사진 확대">
+      <div id="imgLightboxCaption" class="lightbox-caption"></div>
+      <button type="button" class="btn btn-outline btn-sm" data-close-modal="imgLightboxModal">✕ 사진 닫기</button>
+    </div>
+  </div>
+
+  
+  <!-- Modal 9: Supplies & Consumables Inventory Board (v5.0) -->
+  <div id="invModal" class="modal-backdrop">
+    <div class="modal-card inv-modal-card">
+      <div class="inv-modal-head">
+        <div class="feed-head-left">
+          <h3 style="margin:0; font-size:15px; font-weight:900;">📦 비품 · 소모품 재고 알림판</h3>
+          <span class="bl-save-pill sync-busy" id="invSyncPill" style="font-size:11px;">⏳ 동기화 중</span>
+        </div>
+        <div class="feed-head-right">
+          <button type="button" class="feed-author-btn" id="invBtnSetAuthor" title="근무자/사장님 이름 설정">👤 <span id="invAuthorLabel">근무자 설정</span></button>
+          <button type="button" class="feed-author-btn" id="invBtnSyncNow" title="최신 재고 새로고침">🔄</button>
+          <button type="button" class="modal-close" data-close-modal="invModal">×</button>
+        </div>
+      </div>
+
+      <div class="feed-modal-body">
+        <!-- Status Filter KPI Cards -->
+        <div class="inv-kpi-grid" id="invKpiGrid">
+          <button type="button" class="inv-kpi active" data-invfilter="all">
+            <div class="inv-kpi-lbl">전체 물품</div>
+            <div class="inv-kpi-num" id="invCntAll">0</div>
+          </button>
+          <button type="button" class="inv-kpi k-urgent" data-invfilter="urgent">
+            <div class="inv-kpi-lbl">🚨 주문필요 · 품절</div>
+            <div class="inv-kpi-num" id="invCntUrgent">0</div>
+          </button>
+          <button type="button" class="inv-kpi k-ordered" data-invfilter="ordered">
+            <div class="inv-kpi-lbl">🚚 발주완료 (배송중)</div>
+            <div class="inv-kpi-num" id="invCntOrdered">0</div>
+          </button>
+          <button type="button" class="inv-kpi k-ok" data-invfilter="ok">
+            <div class="inv-kpi-lbl">🟢 재고 충분</div>
+            <div class="inv-kpi-num" id="invCntOk">0</div>
+          </button>
+        </div>
+
+        <!-- Category Filter & Actions Toolbar -->
+        <div class="feed-filter-bar" style="margin-bottom:10px;">
+          <div class="feed-filter-pills" id="invCatPills">
+            <button type="button" class="feed-fpill active" data-invcat="all">전체</button>
+            <button type="button" class="feed-fpill" data-invcat="cup">🧻 컵·위생</button>
+            <button type="button" class="feed-fpill" data-invcat="drink">☕ 차·음료·커피</button>
+            <button type="button" class="feed-fpill" data-invcat="snack">🍪 간식·다과</button>
+            <button type="button" class="feed-fpill" data-invcat="etc">📌 기타</button>
+          </div>
+          <div style="display:flex; gap:5px; flex-wrap:wrap; align-items:center;">
+            <input type="search" id="invSearch" class="feed-date-mini" style="width:124px; font-weight:600;" placeholder="🔍 물품 검색">
+            <button type="button" class="btn btn-primary btn-sm" id="invBtnAdd" style="min-height:32px; padding:4px 10px;">+ 물품 추가</button>
+            <button type="button" class="btn btn-dark btn-sm" id="invBtnCopyOrder" style="min-height:32px; padding:4px 10px;">📋 주문목록 복사</button>
+          </div>
+        </div>
+
+        <div class="alert-box alert-blue" style="margin-top:0; margin-bottom:10px; font-size:12px;">
+          💡 <strong>사용법:</strong> 총무가 <strong>[주문필요]</strong> 또는 <strong>[품절]</strong>을 누르면 사장님·총무 폰 상단 <strong>📦 재고</strong>에 알림 숫자가 뜹니다. 사장님이 주문 후 <strong>[발주완료]</strong>를 누르면 알림이 꺼지고, 물품 도착 시 <strong>[충분]</strong>으로 바꿔주세요.
+        </div>
+
+        <div class="inv-grid" id="invListContainer"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 10: Add / Edit Inventory Item -->
+  <div id="invEditModal" class="modal-backdrop" style="z-index:150;">
+    <div class="modal-card" style="max-width:460px;">
+      <div class="modal-head">
+        <h3 id="ieModalTitle">📦 물품 추가 / 수정</h3>
+        <button type="button" class="modal-close" data-close-modal="invEditModal">×</button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="ieId">
+        <div class="field">
+          <label for="ieName">물품명</label>
+          <input type="text" id="ieName" class="input" placeholder="예: 종이컵, 맥심커피, A4용지">
+        </div>
+        <div class="field">
+          <label for="ieCat">분류</label>
+          <select id="ieCat" class="select">
+            <option value="cup">🧻 컵 · 위생용품</option>
+            <option value="drink">☕ 차 · 음료 · 커피</option>
+            <option value="snack">🍪 간식 · 다과</option>
+            <option value="etc">📌 기타 비품</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="ieMemo">메모 (선택 — 규격·주문 수량 등)</label>
+          <input type="text" id="ieMemo" class="input" placeholder="예: 1박스 1,000개입, 2박스씩 주문">
+        </div>
+        <div style="display:flex; gap:8px; margin-top:12px;">
+          <button type="button" class="btn btn-primary" style="flex:1;" id="ieBtnSave">💾 저장 및 전체 기기 동기화</button>
+          <button type="button" class="btn btn-danger-outline" id="ieBtnDelete" style="display:none;">삭제</button>
         </div>
       </div>
     </div>
@@ -4880,8 +5978,8 @@
   // =========================================================
   // 8.7. Release Notes ("What's New") First-Visit Update Popup
   // =========================================================
-  const APP_VERSION = 'v4.1';
-  const RN_DISMISSED_KEY = 'moa_whatsnew_dismissed_ver';
+  const APP_VERSION = 'v5.0';
+  const RN_DISMISSED_KEY = 'moa_whatsnew_dismissed_ver_inv';
   const RN_HIDE_DATE_KEY = 'moa_whatsnew_hide_date';
 
   function initReleaseNotesPopup() {
@@ -4909,6 +6007,1551 @@
         setTimeout(() => $('releaseModal').classList.add('open'), 350);
       }
     } catch (e) {}
+  }
+
+
+  // =========================================================
+  // 8.8. v5.0: 총무 인수인계 (사진·댓글) + 3인 직원 채팅방 (사진) + 60일 자동 삭제
+  // =========================================================
+  const FEED_STORAGE_KEY = 'moa_feed_posts_v5';
+  const CHAT_STORAGE_KEY = 'moa_feed_chats_v5';
+  const FEED_UPDATED_KEY = 'moa_feed_updated_at_v5';
+  const FEED_READ_POSTS_KEY = 'moa_feed_read_posts_ts_v5';
+  const FEED_READ_CHATS_KEY = 'moa_feed_read_chats_ts_v5';
+  const FEED_AUTHOR_KEY = 'moa_feed_author_name_v5';
+  const FEED_ENDPOINT = '/api/feed';
+  const FEED_RETENTION_DAYS = 60;
+
+  function pruneExpiredFeedItems(items) {
+    if (!Array.isArray(items)) return { cleaned: [], removed: 0 };
+    const todayStr = todayISO();
+    const cutoffMs = Date.now() - FEED_RETENTION_DAYS * 86400000;
+    const cleaned = items.filter((item) => {
+      if (!item) return false;
+      if (typeof item.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(item.date)) {
+        return diffDays(item.date, todayStr) <= FEED_RETENTION_DAYS;
+      }
+      const ts = Number(item.createdAt) || 0;
+      return ts === 0 || ts >= cutoffMs;
+    });
+    return { cleaned, removed: items.length - cleaned.length };
+  }
+
+  // Client-side Canvas auto-compression (~40~75KB JPEG) so Upstash Redis free tier stays super fast!
+  function compressImageFile(file, maxWidth = 840, quality = 0.68) {
+    return new Promise((resolve, reject) => {
+      if (!file || !file.type || !file.type.startsWith('image/')) {
+        reject(new Error('이미지 파일만 첨부할 수 있습니다.'));
+        return;
+      }
+      const reader = new FileReader();
+      reader.onerror = () => reject(new Error('파일을 읽을 수 없습니다.'));
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onerror = () => reject(new Error('이미지를 불러올 수 없습니다.'));
+        img.onload = () => {
+          let w = img.width;
+          let h = img.height;
+          if (w > maxWidth) {
+            h = Math.round((h * maxWidth) / w);
+            w = maxWidth;
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(0, 0, w, h);
+          ctx.drawImage(img, 0, 0, w, h);
+          const dataUrl = canvas.toDataURL('image/jpeg', quality);
+          resolve(dataUrl);
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function openImageLightbox(src, caption = '') {
+    if (!src) return;
+    $('imgLightboxSrc').src = src;
+    $('imgLightboxCaption').textContent = caption;
+    $('imgLightboxModal').classList.add('open');
+  }
+
+  const FEED_TAGS = {
+    pay:      { label: '💳 결제·보류', cls: 'ftag-pay',      defaultTodo: true },
+    stock:    { label: '📦 재고·비품', cls: 'ftag-stock',    defaultTodo: true },
+    warn:     { label: '🚨 경고·민원', cls: 'ftag-warn',     defaultTodo: false },
+    facility: { label: '🔧 시설·고장', cls: 'ftag-facility', defaultTodo: true },
+    notice:   { label: '📢 공지·교대', cls: 'ftag-notice',   defaultTodo: false }
+  };
+
+  const INITIAL_FEED_POSTS = [
+    {
+      id: 'fp_seed_1',
+      date: '2026-11-26',
+      time: '20:20',
+      tag: 'warn',
+      author: '카운터',
+      text: '• 하수구에 건빵 버려서 막혔다는 민원 (누군지 불확실, 20:17:38 여중생으로 추정)\n• 1인실 중학생 시끄럽다는 민원',
+      photos: [],
+      comments: [],
+      isTodo: false,
+      done: false,
+      acks: [],
+      createdAt: 1764156000000
+    },
+    {
+      id: 'fp_seed_2',
+      date: '2026-11-26',
+      time: '21:10',
+      tag: 'facility',
+      author: '카운터',
+      text: '설탕시럽 펌프 기물파손 확인 — 교체 필요 여부 확인 부탁드립니다.',
+      photos: [],
+      comments: [],
+      isTodo: true,
+      done: false,
+      acks: [],
+      createdAt: 1764159000000
+    },
+    {
+      id: 'fp_seed_3',
+      date: '2026-11-27',
+      time: '22:30',
+      tag: 'warn',
+      author: '카운터',
+      text: '하수구에 자몽 버림 확인 — 휴게공간 순찰 시 주의 확인 필요',
+      photos: [],
+      comments: [],
+      isTodo: false,
+      done: false,
+      acks: [],
+      createdAt: 1764249000000
+    },
+    {
+      id: 'fp_seed_4',
+      date: '2026-11-28',
+      time: '21:50',
+      tag: 'warn',
+      author: '카운터',
+      text: '쓰레기통 + 초코볼 + 아이스티가루 난장판 (정확히 누군지 미상, 회원분께서 중학생으로 추정된다고 제보)',
+      photos: [],
+      comments: [],
+      isTodo: false,
+      done: false,
+      acks: [],
+      createdAt: 1764333000000
+    },
+    {
+      id: 'fp_seed_5',
+      date: '2026-11-30',
+      time: '22:00',
+      tag: 'notice',
+      author: '시스템',
+      text: '💬 총무 인수인계 · 직원 채팅방(v5.0)이 시작되었습니다!\n인수인계 글에 현장 사진 첨부·댓글 달기가 가능하며, [💬 직원 채팅방] 탭에서 사장님·총무님들과 사진과 대화를 실시간 공유할 수 있습니다. (60일 경과 기록 자동 삭제)',
+      photos: [],
+      comments: [],
+      isTodo: false,
+      done: false,
+      acks: [],
+      createdAt: 1764507600000
+    }
+  ];
+
+  const INITIAL_CHAT_MSGS = [
+    {
+      id: 'ch_seed_1',
+      date: '2026-11-30',
+      time: '22:05',
+      author: '시스템',
+      text: '👋 사장님·총무님 전용 채팅방입니다! 시험기간 싱크대·휴게실 사진이나 분실물, 급한 공유사항을 편하게 올려주세요. (60일 뒤 자동 정리)',
+      photo: '',
+      createdAt: 1764507900000
+    }
+  ];
+
+  const feedState = {
+    posts: [],
+    chats: [],
+    subTab: 'posts', // 'posts' | 'chat'
+    selectedTag: 'pay',
+    filter: 'all',
+    search: '',
+    sortOrder: 'desc',
+    editingId: null,
+    draftPostPhotos: [], // compressed dataURLs (max 2)
+    draftChatPhoto: '',  // single compressed dataURL
+    openCommentPostIds: new Set(),
+    author: '',
+    lastReadPostsTs: 0,
+    lastReadChatsTs: 0,
+    prevOpenPostsReadTs: 0,
+    updatedAt: 0,
+    cloudConfigured: null,
+    isPushing: false,
+    syncTimer: null
+  };
+
+  function nowHM() {
+    const d = new Date();
+    return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+  }
+
+  function getPostLatestActivityTs(p) {
+    let mx = Number(p.createdAt) || 0;
+    if (Array.isArray(p.comments)) {
+      for (const c of p.comments) {
+        const ct = Number(c.createdAt) || 0;
+        if (ct > mx) mx = ct;
+      }
+    }
+    return mx;
+  }
+
+  function loadFeedLocal() {
+    try {
+      const rawP = localStorage.getItem(FEED_STORAGE_KEY);
+      feedState.posts = rawP ? JSON.parse(rawP) : JSON.parse(JSON.stringify(INITIAL_FEED_POSTS));
+      if (!Array.isArray(feedState.posts)) feedState.posts = JSON.parse(JSON.stringify(INITIAL_FEED_POSTS));
+
+      const rawC = localStorage.getItem(CHAT_STORAGE_KEY);
+      feedState.chats = rawC ? JSON.parse(rawC) : JSON.parse(JSON.stringify(INITIAL_CHAT_MSGS));
+      if (!Array.isArray(feedState.chats)) feedState.chats = JSON.parse(JSON.stringify(INITIAL_CHAT_MSGS));
+
+      // Apply 60-day retention pruning immediately
+      const pPruned = pruneExpiredFeedItems(feedState.posts);
+      const cPruned = pruneExpiredFeedItems(feedState.chats);
+      feedState.posts = pPruned.cleaned;
+      feedState.chats = cPruned.cleaned;
+      if (pPruned.removed > 0 || cPruned.removed > 0 || !rawP || !rawC) {
+        localStorage.setItem(FEED_STORAGE_KEY, JSON.stringify(feedState.posts));
+        localStorage.setItem(CHAT_STORAGE_KEY, JSON.stringify(feedState.chats));
+      }
+
+      feedState.updatedAt = Number(localStorage.getItem(FEED_UPDATED_KEY)) || 0;
+      feedState.author = localStorage.getItem(FEED_AUTHOR_KEY) || '';
+
+      const savedReadP = localStorage.getItem(FEED_READ_POSTS_KEY);
+      if (savedReadP !== null) {
+        feedState.lastReadPostsTs = Number(savedReadP) || 0;
+      } else {
+        const maxP = feedState.posts.reduce((mx, p) => Math.max(mx, getPostLatestActivityTs(p)), 0);
+        feedState.lastReadPostsTs = Math.max(0, maxP - 1);
+      }
+
+      const savedReadC = localStorage.getItem(FEED_READ_CHATS_KEY);
+      if (savedReadC !== null) {
+        feedState.lastReadChatsTs = Number(savedReadC) || 0;
+      } else {
+        const maxC = feedState.chats.reduce((mx, c) => Math.max(mx, Number(c.createdAt) || 0), 0);
+        feedState.lastReadChatsTs = Math.max(0, maxC - 1);
+      }
+    } catch (e) {
+      feedState.posts = JSON.parse(JSON.stringify(INITIAL_FEED_POSTS));
+      feedState.chats = JSON.parse(JSON.stringify(INITIAL_CHAT_MSGS));
+      feedState.lastReadPostsTs = 0;
+      feedState.lastReadChatsTs = 0;
+    }
+    updateFeedAuthorUI();
+  }
+
+  function saveFeedLocal(ts) {
+    feedState.posts = pruneExpiredFeedItems(feedState.posts).cleaned;
+    feedState.chats = pruneExpiredFeedItems(feedState.chats).cleaned;
+    feedState.updatedAt = ts || Date.now();
+    try {
+      localStorage.setItem(FEED_STORAGE_KEY, JSON.stringify(feedState.posts));
+      localStorage.setItem(CHAT_STORAGE_KEY, JSON.stringify(feedState.chats));
+      localStorage.setItem(FEED_UPDATED_KEY, String(feedState.updatedAt));
+    } catch (e) {}
+  }
+
+  function markPostsRead() {
+    const maxTs = feedState.posts.reduce((mx, p) => Math.max(mx, getPostLatestActivityTs(p)), Date.now());
+    feedState.lastReadPostsTs = maxTs;
+    try { localStorage.setItem(FEED_READ_POSTS_KEY, String(maxTs)); } catch (e) {}
+    updateUnreadBadge();
+  }
+
+  function markChatsRead() {
+    const maxTs = feedState.chats.reduce((mx, c) => Math.max(mx, Number(c.createdAt) || 0), Date.now());
+    feedState.lastReadChatsTs = maxTs;
+    try { localStorage.setItem(FEED_READ_CHATS_KEY, String(maxTs)); } catch (e) {}
+    updateUnreadBadge();
+  }
+
+  function getUnreadPostsCount() {
+    let cnt = 0;
+    for (const p of feedState.posts) {
+      if ((Number(p.createdAt) || 0) > feedState.lastReadPostsTs) {
+        cnt++;
+      } else if (Array.isArray(p.comments)) {
+        const newComments = p.comments.filter(c => (Number(c.createdAt) || 0) > feedState.lastReadPostsTs).length;
+        cnt += newComments;
+      }
+    }
+    return cnt;
+  }
+
+  function getUnreadChatsCount() {
+    return feedState.chats.filter(c => (Number(c.createdAt) || 0) > feedState.lastReadChatsTs).length;
+  }
+
+  function updateUnreadBadge() {
+    const pCnt = getUnreadPostsCount();
+    const cCnt = getUnreadChatsCount();
+    const total = pCnt + cCnt;
+
+    const hdrBadge = $('hdrFeedBadge');
+    if (hdrBadge) {
+      if (total > 0) {
+        hdrBadge.textContent = total > 99 ? '99+' : String(total);
+        hdrBadge.style.display = 'inline-flex';
+      } else {
+        hdrBadge.style.display = 'none';
+      }
+    }
+
+    const subP = $('feedSubBadgePosts');
+    if (subP) {
+      subP.textContent = pCnt > 99 ? '99+' : String(pCnt);
+      subP.style.display = pCnt > 0 ? 'inline-flex' : 'none';
+    }
+    const subC = $('feedSubBadgeChat');
+    if (subC) {
+      subC.textContent = cCnt > 99 ? '99+' : String(cCnt);
+      subC.style.display = cCnt > 0 ? 'inline-flex' : 'none';
+    }
+
+    document.title = total > 0
+      ? `(${total}) 모아스터디카페 카운터 계산기`
+      : '모아스터디카페 카운터 계산기';
+  }
+
+  function updateFeedAuthorUI() {
+    const txt = feedState.author ? feedState.author : '근무자 설정';
+    const lbl = $('feedAuthorLabel');
+    if (lbl) lbl.textContent = txt;
+    const invLbl = $('invAuthorLabel');
+    if (invLbl) invLbl.textContent = txt;
+  }
+
+  function promptSetAuthor(forceAsk = false) {
+    const current = feedState.author || '';
+    const input = prompt('근무자 이름(닉네임)을 입력하세요.\n(예: 사장님, 홍길동 — 작성자·채팅·재고 처리자 표시에 사용됩니다)', current);
+    if (input === null) return current || (forceAsk ? '총무' : '');
+    const clean = input.trim().slice(0, 12);
+    if (clean) {
+      feedState.author = clean;
+      try { localStorage.setItem(FEED_AUTHOR_KEY, clean); } catch (e) {}
+      updateFeedAuthorUI();
+      renderChatUI(false);
+      showToast(`근무자가 [${clean}]님으로 설정되었습니다.`);
+      return clean;
+    }
+    return current || '총무';
+  }
+
+  function setFeedSyncPill(mode, text) {
+    const el = $('feedSyncPill');
+    if (!el) return;
+    el.className = `bl-save-pill sync-${mode}`;
+    el.textContent = text;
+  }
+
+  async function pushFeedToCloud() {
+    if (location.protocol === 'file:') {
+      feedState.cloudConfigured = false;
+      setFeedSyncPill('local', '📱 기기 저장');
+      return;
+    }
+    if (feedState.cloudConfigured === false) {
+      setFeedSyncPill('local', '📱 기기 저장');
+      return;
+    }
+    feedState.isPushing = true;
+    setFeedSyncPill('busy', '☁️ 전송 중...');
+    try {
+      const res = await fetch(FEED_ENDPOINT, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          posts: feedState.posts,
+          chats: feedState.chats,
+          updatedAt: feedState.updatedAt
+        })
+      });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const json = await res.json();
+      if (json.configured === false) {
+        feedState.cloudConfigured = false;
+        setFeedSyncPill('local', '📱 기기 저장');
+      } else if (json.ok) {
+        feedState.cloudConfigured = true;
+        setFeedSyncPill('cloud', `☁️ 동기화됨 (${nowTimeHMS()})`);
+      }
+    } catch (e) {
+      setFeedSyncPill('err', '⚠️ 오프라인 저장');
+    } finally {
+      feedState.isPushing = false;
+    }
+  }
+
+  async function pullFeedFromCloud(manual = false) {
+    if (location.protocol === 'file:') {
+      feedState.cloudConfigured = false;
+      setFeedSyncPill('local', '📱 기기 저장');
+      return;
+    }
+    if (feedState.isPushing) return;
+    try {
+      const res = await fetch(FEED_ENDPOINT + '?t=' + Date.now(), { cache: 'no-store' });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const json = await res.json();
+      if (json.configured === false) {
+        feedState.cloudConfigured = false;
+        setFeedSyncPill('local', '📱 기기 저장');
+        return;
+      }
+      feedState.cloudConfigured = true;
+      if (json.empty || !json.data) {
+        if (!feedState.updatedAt) saveFeedLocal(Date.now());
+        await pushFeedToCloud();
+        return;
+      }
+      const remote = json.data;
+      const rTs = Number(remote.updatedAt) || 0;
+      if (rTs > feedState.updatedAt && Array.isArray(remote.posts)) {
+        const prevTotal = getUnreadPostsCount() + getUnreadChatsCount();
+        feedState.posts = remote.posts;
+        if (Array.isArray(remote.chats)) feedState.chats = remote.chats;
+        saveFeedLocal(rTs);
+
+        const isModalOpen = $('feedModal').classList.contains('open');
+        if (isModalOpen) {
+          if (feedState.subTab === 'posts') markPostsRead();
+          else markChatsRead();
+        } else {
+          updateUnreadBadge();
+          const nextTotal = getUnreadPostsCount() + getUnreadChatsCount();
+          if (nextTotal > prevTotal) {
+            showToast(`💬 새 인수인계·채팅 소식 ${nextTotal}건이 도착했습니다!`);
+          }
+        }
+        renderFeedUI();
+        renderChatUI(isModalOpen && feedState.subTab === 'chat');
+      } else if (feedState.updatedAt > rTs) {
+        await pushFeedToCloud();
+        return;
+      }
+      setFeedSyncPill('cloud', `☁️ 실시간 동기화 (${nowTimeHMS()})`);
+      if (manual) showToast('최신 인수인계·채팅을 불러왔습니다!');
+    } catch (e) {
+      if (feedState.cloudConfigured === null) {
+        feedState.cloudConfigured = false;
+        setFeedSyncPill('local', '📱 기기 저장');
+      } else if (manual) {
+        showToast('동기화 연결에 실패했습니다.');
+      }
+    }
+  }
+
+  function renderDraftPostPhotos() {
+    const box = $('feedPhotoPreview');
+    if (!feedState.draftPostPhotos.length) {
+      box.style.display = 'none';
+      box.innerHTML = '';
+      return;
+    }
+    box.style.display = 'flex';
+    box.innerHTML = feedState.draftPostPhotos.map((src, idx) => `
+      <div class="photo-thumb-wrap">
+        <img src="${src}" alt="첨부 미리보기">
+        <button type="button" class="photo-thumb-del" data-del-draft-photo="${idx}" title="제거">×</button>
+      </div>
+    `).join('');
+    box.querySelectorAll('[data-del-draft-photo]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        feedState.draftPostPhotos.splice(Number(btn.dataset.delDraftPhoto), 1);
+        renderDraftPostPhotos();
+      });
+    });
+  }
+
+  function renderDraftChatPhoto() {
+    const box = $('chatPhotoPreview');
+    if (!feedState.draftChatPhoto) {
+      box.style.display = 'none';
+      box.innerHTML = '';
+      return;
+    }
+    box.style.display = 'flex';
+    box.innerHTML = `
+      <div class="photo-thumb-wrap">
+        <img src="${feedState.draftChatPhoto}" alt="채팅 사진 미리보기">
+        <button type="button" class="photo-thumb-del" id="btnDelDraftChatPhoto" title="제거">×</button>
+      </div>
+    `;
+    $('btnDelDraftChatPhoto').addEventListener('click', () => {
+      feedState.draftChatPhoto = '';
+      renderDraftChatPhoto();
+    });
+  }
+
+  function renderTab5FeedPreview() {
+    const pending = feedState.posts.filter(p => p.isTodo && !p.done);
+    const badge = $('t5FeedPendingBadge');
+    if (badge) {
+      badge.textContent = `미처리 ${pending.length}건`;
+      badge.className = pending.length > 0 ? 'badge badge-amber' : 'badge badge-green';
+    }
+    const listEl = $('t5FeedPreviewList');
+    if (!listEl) return;
+
+    const sorted = [...feedState.posts].sort((a, b) => {
+      const aPen = (a.isTodo && !a.done) ? 1 : 0;
+      const bPen = (b.isTodo && !b.done) ? 1 : 0;
+      if (aPen !== bPen) return bPen - aPen;
+      return (b.date || '').localeCompare(a.date || '') || ((b.createdAt || 0) - (a.createdAt || 0));
+    }).slice(0, 4);
+
+    if (!sorted.length) {
+      listEl.innerHTML = '<div style="font-size:12px; color:var(--muted); text-align:center; padding:12px 0;">등록된 인수인계가 없습니다.</div>';
+      return;
+    }
+
+    listEl.innerHTML = sorted.map(p => {
+      const tag = FEED_TAGS[p.tag] || FEED_TAGS.notice;
+      const isPen = p.isTodo && !p.done;
+      const hasPhoto = Array.isArray(p.photos) && p.photos.length > 0;
+      const cmtCnt = Array.isArray(p.comments) ? p.comments.length : 0;
+      const shortTxt = (p.text || '').replace(/\n/g, ' ').slice(0, 50) + ((p.text || '').length > 50 ? '…' : '');
+      return `
+        <div class="t5-feed-preview-item ${isPen ? 'pending' : ''}" data-open-feed-preview="1">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:4px; margin-bottom:3px;">
+            <span class="ftag-badge ${tag.cls}" style="font-size:10px; padding:1px 6px;">${tag.label}</span>
+            <span style="font-size:10.5px; color:var(--muted); font-weight:700;">${escapeHtml((p.date || '').slice(5).replace('-', '.'))}${hasPhoto ? ' 📷' : ''}${cmtCnt > 0 ? ` 💬${cmtCnt}` : ''}${isPen ? ' · 📌미처리' : ''}</span>
+          </div>
+          <div style="color:var(--navy); font-weight:600; line-height:1.4;">${escapeHtml(shortTxt || '(사진 첨부)')}</div>
+        </div>
+      `;
+    }).join('');
+
+    listEl.querySelectorAll('[data-open-feed-preview]').forEach(el => {
+      el.addEventListener('click', () => openFeedModal('posts'));
+    });
+  }
+
+  function renderFeedUI() {
+    updateUnreadBadge();
+    renderTab5FeedPreview();
+
+    // 1. Pinned unfinished tasks
+    const pendingItems = feedState.posts
+      .filter(p => p.isTodo && !p.done)
+      .sort((a, b) => (b.date || '').localeCompare(a.date || '') || ((b.createdAt || 0) - (a.createdAt || 0)));
+
+    const pinnedWrap = $('feedPinnedWrap');
+    if (pendingItems.length > 0 && feedState.filter !== 'done') {
+      pinnedWrap.style.display = 'block';
+      $('feedPinnedCount').textContent = pendingItems.length;
+      $('feedPinnedList').innerHTML = pendingItems.map(p => {
+        const tag = FEED_TAGS[p.tag] || FEED_TAGS.notice;
+        return `
+          <div class="feed-pinned-item">
+            <div style="min-width:0; flex:1;">
+              <div style="display:flex; align-items:center; gap:5px; flex-wrap:wrap; margin-bottom:3px;">
+                <span class="ftag-badge ${tag.cls}">${tag.label}</span>
+                <span style="font-size:11px; color:var(--muted); font-weight:700;">${escapeHtml((p.date || '').slice(5).replace('-', '.'))} · ${escapeHtml(p.author || '총무')}</span>
+              </div>
+              <div style="font-size:13px; font-weight:700; color:var(--navy); white-space:pre-wrap;">${escapeHtml(p.text || '(사진 첨부)')}</div>
+            </div>
+            <button type="button" class="btn btn-primary btn-sm" style="min-height:30px; padding:4px 9px; font-size:11.5px; white-space:nowrap;" data-fdone="${p.id}">✓ 완료</button>
+          </div>
+        `;
+      }).join('');
+    } else {
+      pinnedWrap.style.display = 'none';
+    }
+
+    // 2. Date-Grouped Timeline
+    const q = feedState.search.trim().toLowerCase();
+    const filtered = feedState.posts.filter(p => {
+      if (feedState.filter === 'pending' && !(p.isTodo && !p.done)) return false;
+      if (feedState.filter !== 'all' && feedState.filter !== 'pending' && p.tag !== feedState.filter) return false;
+      if (q) {
+        const cmtText = (p.comments || []).map(c => `${c.author} ${c.text}`).join(' ');
+        const hay = `${p.text || ''} ${p.author || ''} ${p.date || ''} ${cmtText} ${(FEED_TAGS[p.tag]?.label || '')}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+
+    const byDate = {};
+    for (const p of filtered) {
+      const dk = p.date || todayISO();
+      if (!byDate[dk]) byDate[dk] = [];
+      byDate[dk].push(p);
+    }
+
+    const dates = Object.keys(byDate).sort((a, b) =>
+      feedState.sortOrder === 'desc' ? b.localeCompare(a) : a.localeCompare(b)
+    );
+
+    const timeline = $('feedTimeline');
+    if (!dates.length) {
+      timeline.innerHTML = `<div class="alert-box alert-blue" style="text-align:center;">조건에 맞는 인수인계 글이 없습니다. 위 입력창에서 새 특이사항이나 현장 사진을 남겨보세요!</div>`;
+      wireFeedCardButtons();
+      return;
+    }
+
+    const myName = feedState.author || '';
+    timeline.innerHTML = dates.map(dk => {
+      const dayPosts = byDate[dk].sort((a, b) =>
+        feedState.sortOrder === 'desc'
+          ? (b.createdAt || 0) - (a.createdAt || 0)
+          : (a.createdAt || 0) - (b.createdAt || 0)
+      );
+      const dividerHtml = `
+        <div class="feed-date-divider">
+          <span class="feed-date-pill">📅 ${fmtDateKor(dk)} (${dayPosts.length}건)</span>
+        </div>`;
+      const cardsHtml = dayPosts.map(p => {
+        const tag = FEED_TAGS[p.tag] || FEED_TAGS.notice;
+        const isPending = p.isTodo && !p.done;
+        const isNew = getPostLatestActivityTs(p) > feedState.prevOpenPostsReadTs;
+        const acks = Array.isArray(p.acks) ? p.acks : [];
+        const iAcked = myName && acks.includes(myName);
+        const photos = Array.isArray(p.photos) ? p.photos : [];
+        const comments = Array.isArray(p.comments) ? p.comments : [];
+        const isCmtOpen = feedState.openCommentPostIds.has(p.id);
+
+        const cardCls = `feed-msg-card ${isNew ? 'is-unread' : ''} ${isPending ? 'is-pending' : ''} ${p.done ? 'is-done' : ''}`;
+        const statusChip = p.done
+          ? `<span class="badge badge-green">✅ 처리완료</span>`
+          : (p.isTodo ? `<span class="badge badge-amber">📌 미처리</span>` : '');
+
+        const photosHtml = photos.length
+          ? `<div class="feed-msg-photos">${photos.map((src, pi) => `
+              <img class="feed-msg-photo" src="${src}" alt="첨부 사진" data-lightbox-src="${p.id}" data-lightbox-idx="${pi}">
+            `).join('')}</div>`
+          : '';
+
+        const commentsHtml = isCmtOpen ? `
+          <div class="feed-comments-box">
+            ${comments.length
+              ? comments.map(c => `
+                  <div class="feed-comment-item">
+                    <div>
+                      <span class="feed-comment-author">${escapeHtml(c.author || '총무')}</span>
+                      <span>${escapeHtml(c.text)}</span>
+                      <span class="feed-comment-time">${escapeHtml(c.date ? c.date.slice(5).replace('-', '.') + ' ' : '')}${escapeHtml(c.time || '')}</span>
+                    </div>
+                    <button type="button" class="feed-comment-del" data-fcmtdel="${p.id}|${c.id}" title="댓글 삭제">×</button>
+                  </div>
+                `).join('')
+              : '<div style="font-size:11.5px; color:var(--muted); padding:2px 0;">아직 댓글이 없습니다. 짧게 답변을 남겨보세요.</div>'}
+            <div class="feed-comment-form">
+              <input type="text" class="feed-comment-input" data-fcmt-input="${p.id}" placeholder="댓글 입력 후 Enter...">
+              <button type="button" class="btn btn-primary btn-sm" style="min-height:34px; padding:4px 10px;" data-fcmt-send="${p.id}">등록</button>
+            </div>
+          </div>` : '';
+
+        return `
+          <div class="${cardCls}">
+            <div class="feed-msg-top">
+              <div class="feed-msg-meta">
+                <span class="ftag-badge ${tag.cls}">${tag.label}</span>
+                ${statusChip}
+                <span class="feed-msg-author">${escapeHtml(p.author || '총무')}</span>
+                <span class="feed-msg-time">${escapeHtml(p.time || '')}</span>
+                ${isNew ? '<span class="feed-new-dot">NEW</span>' : ''}
+              </div>
+              <div style="display:flex; gap:4px;">
+                <button type="button" class="ex-mini-btn" data-fedit="${p.id}">✏️ 수정</button>
+                <button type="button" class="ex-mini-btn" style="color:var(--red);" data-fdel="${p.id}">삭제</button>
+              </div>
+            </div>
+            ${p.text ? `<div class="feed-msg-text">${escapeHtml(p.text)}</div>` : ''}
+            ${photosHtml}
+            <div class="feed-msg-foot">
+              <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                <button type="button" class="feed-ack-btn ${iAcked ? 'acked' : ''}" data-fack="${p.id}">
+                  👍 확인 ${acks.length > 0 ? acks.length : ''}
+                </button>
+                <button type="button" class="feed-ack-btn ${isCmtOpen ? 'acked' : ''}" data-fcmt-toggle="${p.id}">
+                  💬 댓글 ${comments.length > 0 ? comments.length : ''}
+                </button>
+                ${acks.length > 0 ? `<span class="feed-ack-names">${escapeHtml(acks.join(', '))}</span>` : ''}
+              </div>
+              <button type="button" class="ex-mini-btn" data-fdone="${p.id}">
+                ${p.done ? '↩️ 미처리로' : '✅ 처리완료'}
+              </button>
+            </div>
+            ${commentsHtml}
+          </div>
+        `;
+      }).join('');
+      return dividerHtml + cardsHtml;
+    }).join('');
+
+    wireFeedCardButtons();
+  }
+
+  function wireFeedCardButtons() {
+    document.querySelectorAll('[data-fdone]').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        const p = feedState.posts.find(x => x.id === btn.dataset.fdone);
+        if (!p) return;
+        p.done = !p.done;
+        if (p.done) p.isTodo = true;
+        saveFeedLocal(Date.now());
+        renderFeedUI();
+        showToast(p.done ? '처리완료로 체크되었습니다!' : '미처리 상태로 되돌렸습니다.');
+        await pushFeedToCloud();
+      });
+    });
+
+    document.querySelectorAll('[data-fack]').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        const p = feedState.posts.find(x => x.id === btn.dataset.fack);
+        if (!p) return;
+        let who = feedState.author;
+        if (!who) {
+          who = promptSetAuthor(true);
+          if (!who) return;
+        }
+        if (!Array.isArray(p.acks)) p.acks = [];
+        const idx = p.acks.indexOf(who);
+        if (idx >= 0) p.acks.splice(idx, 1);
+        else p.acks.push(who);
+        saveFeedLocal(Date.now());
+        renderFeedUI();
+        await pushFeedToCloud();
+      });
+    });
+
+    // Lightweight comment toggle
+    document.querySelectorAll('[data-fcmt-toggle]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const pid = btn.dataset.fcmtToggle;
+        if (feedState.openCommentPostIds.has(pid)) feedState.openCommentPostIds.delete(pid);
+        else feedState.openCommentPostIds.add(pid);
+        renderFeedUI();
+        if (feedState.openCommentPostIds.has(pid)) {
+          const inp = document.querySelector(`[data-fcmt-input="${pid}"]`);
+          if (inp) inp.focus();
+        }
+      });
+    });
+
+    // Submit comment
+    async function submitCommentForPost(pid) {
+      const inp = document.querySelector(`[data-fcmt-input="${pid}"]`);
+      if (!inp) return;
+      const txt = inp.value.trim();
+      if (!txt) return;
+      const p = feedState.posts.find(x => x.id === pid);
+      if (!p) return;
+      let who = feedState.author;
+      if (!who) who = promptSetAuthor(true) || '총무';
+      if (!Array.isArray(p.comments)) p.comments = [];
+      const nowTs = Date.now();
+      p.comments.push({
+        id: 'cmt_' + nowTs + '_' + Math.floor(Math.random() * 1000),
+        author: who,
+        date: todayISO(),
+        time: nowHM(),
+        text: txt,
+        createdAt: nowTs
+      });
+      feedState.lastReadPostsTs = Math.max(feedState.lastReadPostsTs, nowTs);
+      try { localStorage.setItem(FEED_READ_POSTS_KEY, String(feedState.lastReadPostsTs)); } catch (e) {}
+      saveFeedLocal(nowTs);
+      renderFeedUI();
+      await pushFeedToCloud();
+    }
+
+    document.querySelectorAll('[data-fcmt-send]').forEach(btn => {
+      btn.addEventListener('click', () => submitCommentForPost(btn.dataset.fcmtSend));
+    });
+    document.querySelectorAll('[data-fcmt-input]').forEach(inp => {
+      inp.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && !e.isComposing) {
+          e.preventDefault();
+          submitCommentForPost(inp.dataset.fcmtInput);
+        }
+      });
+    });
+
+    // Delete comment
+    document.querySelectorAll('[data-fcmtdel]').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        const [pid, cid] = btn.dataset.fcmtdel.split('|');
+        const p = feedState.posts.find(x => x.id === pid);
+        if (!p || !Array.isArray(p.comments)) return;
+        p.comments = p.comments.filter(c => c.id !== cid);
+        saveFeedLocal(Date.now());
+        renderFeedUI();
+        await pushFeedToCloud();
+      });
+    });
+
+    // Lightbox on post photos
+    document.querySelectorAll('[data-lightbox-src]').forEach(img => {
+      img.addEventListener('click', () => {
+        const p = feedState.posts.find(x => x.id === img.dataset.lightboxSrc);
+        const idx = Number(img.dataset.lightboxIdx);
+        if (p && p.photos && p.photos[idx]) {
+          openImageLightbox(p.photos[idx], `${p.author || '총무'} · ${p.date || ''} ${p.time || ''}`);
+        }
+      });
+    });
+
+    // Edit post
+    document.querySelectorAll('[data-fedit]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const p = feedState.posts.find(x => x.id === btn.dataset.fedit);
+        if (!p) return;
+        feedState.editingId = p.id;
+        feedState.selectedTag = p.tag || 'notice';
+        feedState.draftPostPhotos = Array.isArray(p.photos) ? [...p.photos] : [];
+        $('feedComposerTags').querySelectorAll('.feed-tag-btn').forEach(b =>
+          b.classList.toggle('active', b.dataset.ftag === feedState.selectedTag)
+        );
+        $('feedComposerText').value = p.text || '';
+        $('feedComposerDate').value = p.date || todayISO();
+        $('feedComposerTodo').checked = !!p.isTodo;
+        renderDraftPostPhotos();
+        $('feedBtnSubmit').textContent = '💾 수정 저장';
+        $('feedBtnCancelEdit').style.display = 'inline-flex';
+        $('feedComposerText').focus();
+        $('feedPostsPane').scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    });
+
+    // Delete post
+    document.querySelectorAll('[data-fdel]').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        if (!confirm('이 인수인계 글을 삭제할까요?')) return;
+        feedState.posts = feedState.posts.filter(x => x.id !== btn.dataset.fdel);
+        saveFeedLocal(Date.now());
+        renderFeedUI();
+        showToast('삭제되었습니다.');
+        await pushFeedToCloud();
+      });
+    });
+  }
+
+  // ----- Staff Chat Room Rendering & Actions -----
+  function renderChatUI(scrollToBottom = false) {
+    const area = $('chatMessagesArea');
+    if (!area) return;
+
+    const sorted = [...feedState.chats].sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+    if (!sorted.length) {
+      area.innerHTML = `<div class="alert-box alert-blue" style="text-align:center;">아직 채팅 메시지가 없습니다. 아래에서 대화나 현장 사진을 올려보세요!</div>`;
+      return;
+    }
+
+    const myName = feedState.author || '';
+    let lastDate = '';
+    const htmlParts = [
+      `<div style="font-size:11px; color:#475569; text-align:center; margin-bottom:8px; font-weight:700;">🕒 60일이 지난 채팅과 사진은 자동 삭제됩니다</div>`
+    ];
+
+    for (const msg of sorted) {
+      const dk = msg.date || todayISO();
+      if (dk !== lastDate) {
+        htmlParts.push(`
+          <div class="feed-date-divider" style="margin:10px 0 8px;">
+            <span class="feed-date-pill">📅 ${fmtDateKor(dk)}</span>
+          </div>`);
+        lastDate = dk;
+      }
+      const isMine = myName && msg.author === myName;
+      const photoHtml = msg.photo
+        ? `<img src="${msg.photo}" alt="채팅 사진" data-chat-lightbox="${msg.id}">`
+        : '';
+      const textHtml = msg.text ? `<div>${escapeHtml(msg.text)}</div>` : '';
+
+      htmlParts.push(`
+        <div class="chat-msg-row ${isMine ? 'mine' : ''}">
+          ${!isMine ? `<div class="chat-sender-name">${escapeHtml(msg.author || '총무')}</div>` : ''}
+          <div class="chat-bubble-line">
+            <div class="chat-bubble">${photoHtml}${textHtml}</div>
+            <div class="chat-meta-col">
+              <button type="button" class="chat-del-btn" data-chat-del="${msg.id}" title="메시지 삭제">삭제</button>
+              <span class="chat-time">${escapeHtml(msg.time || '')}</span>
+            </div>
+          </div>
+        </div>
+      `);
+    }
+
+    area.innerHTML = htmlParts.join('');
+
+    area.querySelectorAll('[data-chat-lightbox]').forEach(img => {
+      img.addEventListener('click', () => {
+        const m = feedState.chats.find(x => x.id === img.dataset.chatLightbox);
+        if (m && m.photo) {
+          openImageLightbox(m.photo, `${m.author || '총무'} · ${m.date || ''} ${m.time || ''}`);
+        }
+      });
+    });
+
+    area.querySelectorAll('[data-chat-del]').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        if (!confirm('이 채팅 메시지를 삭제할까요?')) return;
+        feedState.chats = feedState.chats.filter(x => x.id !== btn.dataset.chatDel);
+        saveFeedLocal(Date.now());
+        renderChatUI(false);
+        await pushFeedToCloud();
+      });
+    });
+
+    if (scrollToBottom) {
+      setTimeout(() => { area.scrollTop = area.scrollHeight; }, 30);
+    }
+  }
+
+  async function sendChatMessage() {
+    const text = $('chatInputText').value.trim();
+    const photo = feedState.draftChatPhoto;
+    if (!text && !photo) return;
+
+    let author = feedState.author;
+    if (!author) author = promptSetAuthor(true) || '총무';
+
+    const nowTs = Date.now();
+    feedState.chats.push({
+      id: 'ch_' + nowTs + '_' + Math.floor(Math.random() * 1000),
+      date: todayISO(),
+      time: nowHM(),
+      author,
+      text,
+      photo,
+      createdAt: nowTs
+    });
+
+    feedState.draftChatPhoto = '';
+    $('chatInputText').value = '';
+    renderDraftChatPhoto();
+
+    feedState.lastReadChatsTs = Math.max(feedState.lastReadChatsTs, nowTs);
+    try { localStorage.setItem(FEED_READ_CHATS_KEY, String(feedState.lastReadChatsTs)); } catch (e) {}
+
+    saveFeedLocal(nowTs);
+    updateUnreadBadge();
+    renderChatUI(true);
+    await pushFeedToCloud();
+  }
+
+  function switchFeedSubTab(sub) {
+    feedState.subTab = sub;
+    $('feedSubTabPosts').classList.toggle('active', sub === 'posts');
+    $('feedSubTabChat').classList.toggle('active', sub === 'chat');
+    $('feedPostsPane').classList.toggle('hidden', sub !== 'posts');
+    $('feedChatPane').classList.toggle('active', sub === 'chat');
+
+    if (sub === 'posts') {
+      feedState.prevOpenPostsReadTs = feedState.lastReadPostsTs;
+      markPostsRead();
+      renderFeedUI();
+    } else {
+      markChatsRead();
+      renderChatUI(true);
+    }
+  }
+
+  function resetFeedComposer() {
+    feedState.editingId = null;
+    feedState.draftPostPhotos = [];
+    $('feedComposerText').value = '';
+    $('feedComposerDate').value = todayISO();
+    $('feedComposerTodo').checked = !!FEED_TAGS[feedState.selectedTag]?.defaultTodo;
+    $('feedBtnSubmit').textContent = '📨 등록하기';
+    $('feedBtnCancelEdit').style.display = 'none';
+    renderDraftPostPhotos();
+  }
+
+  function openFeedModal(defaultSub = null) {
+    $('feedComposerDate').value = todayISO();
+    $('feedModal').classList.add('open');
+    // If no explicit sub-tab given and only Chat has unread, jump straight to Chat!
+    let targetSub = defaultSub || feedState.subTab;
+    if (!defaultSub) {
+      const pCnt = getUnreadPostsCount();
+      const cCnt = getUnreadChatsCount();
+      if (pCnt === 0 && cCnt > 0) targetSub = 'chat';
+      else if (pCnt > 0) targetSub = 'posts';
+    }
+    switchFeedSubTab(targetSub);
+    pullFeedFromCloud(false);
+  }
+
+  function initFeedMessenger() {
+    loadFeedLocal();
+    updateUnreadBadge();
+    renderTab5FeedPreview();
+
+    $('btnOpenFeedModal').addEventListener('click', () => openFeedModal(null));
+    $('t5BtnOpenFeed').addEventListener('click', () => openFeedModal('posts'));
+    $('feedBtnSetAuthor').addEventListener('click', () => promptSetAuthor(false));
+    $('feedBtnSyncNow').addEventListener('click', () => pullFeedFromCloud(true));
+
+    // Sub-tab switch
+    $('feedSubTabPosts').addEventListener('click', () => switchFeedSubTab('posts'));
+    $('feedSubTabChat').addEventListener('click', () => switchFeedSubTab('chat'));
+
+    // Handover Photo Upload (max 2 photos per post, auto-compressed)
+    $('feedPhotoInput').addEventListener('change', async (e) => {
+      const files = Array.from(e.target.files || []);
+      e.target.value = '';
+      for (const file of files) {
+        if (feedState.draftPostPhotos.length >= 2) {
+          showToast('인수인계 글당 사진은 최대 2장까지 첨부할 수 있습니다.');
+          break;
+        }
+        try {
+          const dataUrl = await compressImageFile(file, 840, 0.68);
+          feedState.draftPostPhotos.push(dataUrl);
+          renderDraftPostPhotos();
+        } catch (err) {
+          showToast(err.message || '사진 처리에 실패했습니다.');
+        }
+      }
+    });
+
+    // Chat Photo Upload (auto-compressed)
+    $('chatPhotoInput').addEventListener('change', async (e) => {
+      const file = (e.target.files || [])[0];
+      e.target.value = '';
+      if (!file) return;
+      try {
+        feedState.draftChatPhoto = await compressImageFile(file, 840, 0.68);
+        renderDraftChatPhoto();
+        $('chatInputText').focus();
+      } catch (err) {
+        showToast(err.message || '사진 처리에 실패했습니다.');
+      }
+    });
+
+    // Composer Tag selection
+    $('feedComposerTags').querySelectorAll('.feed-tag-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        feedState.selectedTag = btn.dataset.ftag;
+        $('feedComposerTags').querySelectorAll('.feed-tag-btn').forEach(b => b.classList.toggle('active', b === btn));
+        if (!feedState.editingId) {
+          $('feedComposerTodo').checked = !!FEED_TAGS[feedState.selectedTag]?.defaultTodo;
+        }
+      });
+    });
+
+    $('feedBtnCancelEdit').addEventListener('click', resetFeedComposer);
+
+    // Submit handover post
+    $('feedBtnSubmit').addEventListener('click', async () => {
+      const text = $('feedComposerText').value.trim();
+      const photos = [...feedState.draftPostPhotos];
+      if (!text && !photos.length) {
+        showToast('내용을 입력하거나 사진을 첨부해 주세요.');
+        $('feedComposerText').focus();
+        return;
+      }
+      const date = $('feedComposerDate').value || todayISO();
+      const isTodo = $('feedComposerTodo').checked;
+      let author = feedState.author;
+      if (!author) author = promptSetAuthor(true) || '총무';
+
+      if (feedState.editingId) {
+        const target = feedState.posts.find(x => x.id === feedState.editingId);
+        if (target) {
+          target.tag = feedState.selectedTag;
+          target.date = date;
+          target.text = text;
+          target.photos = photos;
+          target.isTodo = isTodo;
+          if (!isTodo) target.done = false;
+        }
+        showToast('인수인계 글이 수정되었습니다!');
+      } else {
+        const nowTs = Date.now();
+        feedState.posts.unshift({
+          id: 'fp_' + nowTs + '_' + Math.floor(Math.random() * 1000),
+          date,
+          time: nowHM(),
+          tag: feedState.selectedTag,
+          author,
+          text,
+          photos,
+          comments: [],
+          isTodo,
+          done: false,
+          acks: [author],
+          createdAt: nowTs
+        });
+        feedState.lastReadPostsTs = Math.max(feedState.lastReadPostsTs, nowTs);
+        try { localStorage.setItem(FEED_READ_POSTS_KEY, String(feedState.lastReadPostsTs)); } catch (e) {}
+        showToast('인수인계가 등록되었습니다! 다른 기기에 자동 알림이 뜹니다.');
+      }
+
+      saveFeedLocal(Date.now());
+      resetFeedComposer();
+      renderFeedUI();
+      await pushFeedToCloud();
+    });
+
+    $('feedComposerText').addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+        e.preventDefault();
+        $('feedBtnSubmit').click();
+      }
+    });
+
+    // Staff Chat send button & Enter key
+    $('chatBtnSend').addEventListener('click', sendChatMessage);
+    $('chatInputText').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) {
+        e.preventDefault();
+        sendChatMessage();
+      }
+    });
+
+    // Filters & Sort
+    $('feedFilterPills').querySelectorAll('.feed-fpill').forEach(btn => {
+      btn.addEventListener('click', () => {
+        feedState.filter = btn.dataset.ffilter;
+        $('feedFilterPills').querySelectorAll('.feed-fpill').forEach(b => b.classList.toggle('active', b === btn));
+        renderFeedUI();
+      });
+    });
+
+    $('feedSearch').addEventListener('input', () => {
+      feedState.search = $('feedSearch').value;
+      renderFeedUI();
+    });
+
+    $('feedBtnToggleSort').addEventListener('click', () => {
+      feedState.sortOrder = feedState.sortOrder === 'desc' ? 'asc' : 'desc';
+      $('feedBtnToggleSort').textContent = feedState.sortOrder === 'desc' ? '최신순 ↓' : '과거순 ↑';
+      renderFeedUI();
+    });
+
+    // Background 5-second auto-sync for red unread badge!
+    pullFeedFromCloud(false);
+    feedState.syncTimer = setInterval(() => {
+      if (document.visibilityState === 'visible' && feedState.cloudConfigured !== false) {
+        pullFeedFromCloud(false);
+      }
+    }, 5000);
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible' && feedState.cloudConfigured !== false) {
+        pullFeedFromCloud(false);
+      }
+    });
+  }
+
+
+  // =========================================================
+  // 8.9. v5.0: 비품 · 소모품 재고 알림판 (14종 기본 등록 + 실시간 클라우드 동기화)
+  // =========================================================
+  const INV_STORAGE_KEY = 'moa_inventory_items_v5';
+  const INV_UPDATED_KEY = 'moa_inventory_updated_at_v5';
+  const INV_ENDPOINT = '/api/inventory';
+
+  const INV_CAT_LABELS = {
+    cup: '🧻 컵·위생',
+    drink: '☕ 차·음료·커피',
+    snack: '🍪 간식·다과',
+    etc: '📌 기타'
+  };
+
+  const INV_STATUS_ORDER = { out: 0, low: 1, ordered: 2, ok: 3 };
+  const INV_STATUS_LABELS = {
+    ok: '충분',
+    low: '주문필요',
+    out: '품절',
+    ordered: '발주완료'
+  };
+
+  const INITIAL_INV_ITEMS = [
+    { id: 'inv_01', name: '종이컵',          cat: 'cup',   status: 'ok', memo: '', updatedBy: '', updatedTime: '' },
+    { id: 'inv_02', name: '종이컵(자판기용)', cat: 'cup',   status: 'ok', memo: '', updatedBy: '', updatedTime: '' },
+    { id: 'inv_03', name: '휴지',            cat: 'cup',   status: 'ok', memo: '', updatedBy: '', updatedTime: '' },
+    { id: 'inv_04', name: '물티슈',          cat: 'cup',   status: 'ok', memo: '', updatedBy: '', updatedTime: '' },
+    { id: 'inv_05', name: '둥굴레차',        cat: 'drink', status: 'ok', memo: '', updatedBy: '', updatedTime: '' },
+    { id: 'inv_06', name: '녹차',            cat: 'drink', status: 'ok', memo: '', updatedBy: '', updatedTime: '' },
+    { id: 'inv_07', name: '메밀차',          cat: 'drink', status: 'ok', memo: '', updatedBy: '', updatedTime: '' },
+    { id: 'inv_08', name: '아이스티(복숭아)', cat: 'drink', status: 'ok', memo: '', updatedBy: '', updatedTime: '' },
+    { id: 'inv_09', name: '아이스티(레몬)',   cat: 'drink', status: 'ok', memo: '', updatedBy: '', updatedTime: '' },
+    { id: 'inv_10', name: '맥심커피',        cat: 'drink', status: 'ok', memo: '', updatedBy: '', updatedTime: '' },
+    { id: 'inv_11', name: '맥심아이스커피',   cat: 'drink', status: 'ok', memo: '', updatedBy: '', updatedTime: '' },
+    { id: 'inv_12', name: '건빵',            cat: 'snack', status: 'ok', memo: '', updatedBy: '', updatedTime: '' },
+    { id: 'inv_13', name: '호올스캔디',      cat: 'snack', status: 'ok', memo: '', updatedBy: '', updatedTime: '' },
+    { id: 'inv_14', name: '땅콩초코볼',      cat: 'snack', status: 'ok', memo: '', updatedBy: '', updatedTime: '' }
+  ];
+
+  const invState = {
+    items: [],
+    filter: 'all', // 'all' | 'urgent' | 'ordered' | 'ok'
+    cat: 'all',
+    search: '',
+    updatedAt: 0,
+    cloudConfigured: null,
+    isPushing: false,
+    syncTimer: null
+  };
+
+  function loadInvLocal() {
+    try {
+      const raw = localStorage.getItem(INV_STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        invState.items = Array.isArray(parsed) && parsed.length ? parsed : JSON.parse(JSON.stringify(INITIAL_INV_ITEMS));
+      } else {
+        invState.items = JSON.parse(JSON.stringify(INITIAL_INV_ITEMS));
+        localStorage.setItem(INV_STORAGE_KEY, JSON.stringify(invState.items));
+      }
+      invState.updatedAt = Number(localStorage.getItem(INV_UPDATED_KEY)) || 0;
+    } catch (e) {
+      invState.items = JSON.parse(JSON.stringify(INITIAL_INV_ITEMS));
+      invState.updatedAt = 0;
+    }
+  }
+
+  function saveInvLocal(ts) {
+    invState.updatedAt = ts || Date.now();
+    try {
+      localStorage.setItem(INV_STORAGE_KEY, JSON.stringify(invState.items));
+      localStorage.setItem(INV_UPDATED_KEY, String(invState.updatedAt));
+    } catch (e) {}
+  }
+
+  function setInvSyncPill(mode, text) {
+    const el = $('invSyncPill');
+    if (!el) return;
+    el.className = `bl-save-pill sync-${mode}`;
+    el.textContent = text;
+  }
+
+  function updateInvBadges() {
+    const urgentCnt = invState.items.filter(x => x.status === 'low' || x.status === 'out').length;
+    const orderedCnt = invState.items.filter(x => x.status === 'ordered').length;
+    const okCnt = invState.items.filter(x => x.status === 'ok').length;
+
+    const hdrBadge = $('hdrInvBadge');
+    if (hdrBadge) {
+      if (urgentCnt > 0) {
+        hdrBadge.textContent = urgentCnt > 99 ? '99+' : String(urgentCnt);
+        hdrBadge.style.display = 'inline-flex';
+      } else {
+        hdrBadge.style.display = 'none';
+      }
+    }
+    if ($('invCntAll')) $('invCntAll').textContent = invState.items.length;
+    if ($('invCntUrgent')) $('invCntUrgent').textContent = urgentCnt;
+    if ($('invCntOrdered')) $('invCntOrdered').textContent = orderedCnt;
+    if ($('invCntOk')) $('invCntOk').textContent = okCnt;
+  }
+
+  async function pushInvToCloud() {
+    if (location.protocol === 'file:') {
+      invState.cloudConfigured = false;
+      setInvSyncPill('local', '📱 기기 저장');
+      return;
+    }
+    if (invState.cloudConfigured === false) {
+      setInvSyncPill('local', '📱 기기 저장');
+      return;
+    }
+    invState.isPushing = true;
+    setInvSyncPill('busy', '☁️ 저장 중...');
+    try {
+      const res = await fetch(INV_ENDPOINT, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          items: invState.items,
+          updatedAt: invState.updatedAt
+        })
+      });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const json = await res.json();
+      if (json.configured === false) {
+        invState.cloudConfigured = false;
+        setInvSyncPill('local', '📱 기기 저장');
+      } else if (json.ok) {
+        invState.cloudConfigured = true;
+        setInvSyncPill('cloud', `☁️ 동기화됨 (${nowTimeHMS()})`);
+      }
+    } catch (e) {
+      setInvSyncPill('err', '⚠️ 오프라인 저장');
+    } finally {
+      invState.isPushing = false;
+    }
+  }
+
+  async function pullInvFromCloud(manual = false) {
+    if (location.protocol === 'file:') {
+      invState.cloudConfigured = false;
+      setInvSyncPill('local', '📱 기기 저장');
+      return;
+    }
+    if (invState.isPushing) return;
+    try {
+      const res = await fetch(INV_ENDPOINT + '?t=' + Date.now(), { cache: 'no-store' });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const json = await res.json();
+      if (json.configured === false) {
+        invState.cloudConfigured = false;
+        setInvSyncPill('local', '📱 기기 저장');
+        return;
+      }
+      invState.cloudConfigured = true;
+      if (json.empty || !json.data) {
+        if (!invState.updatedAt) saveInvLocal(Date.now());
+        await pushInvToCloud();
+        return;
+      }
+      const remote = json.data;
+      const rTs = Number(remote.updatedAt) || 0;
+      if (rTs > invState.updatedAt && Array.isArray(remote.items)) {
+        invState.items = remote.items;
+        saveInvLocal(rTs);
+        renderInvUI();
+      } else if (invState.updatedAt > rTs) {
+        await pushInvToCloud();
+        return;
+      }
+      setInvSyncPill('cloud', `☁️ 실시간 동기화 (${nowTimeHMS()})`);
+      if (manual) showToast('최신 재고 현황을 불러왔습니다!');
+    } catch (e) {
+      if (invState.cloudConfigured === null) {
+        invState.cloudConfigured = false;
+        setInvSyncPill('local', '📱 기기 저장');
+      } else if (manual) {
+        showToast('재고 동기화에 실패했습니다.');
+      }
+    }
+  }
+
+  function renderInvUI() {
+    updateInvBadges();
+    const q = invState.search.trim().toLowerCase();
+
+    const filtered = invState.items
+      .filter(item => {
+        if (invState.filter === 'urgent' && !(item.status === 'low' || item.status === 'out')) return false;
+        if (invState.filter === 'ordered' && item.status !== 'ordered') return false;
+        if (invState.filter === 'ok' && item.status !== 'ok') return false;
+        if (invState.cat !== 'all' && item.cat !== invState.cat) return false;
+        if (q) {
+          const hay = `${item.name || ''} ${item.memo || ''} ${INV_CAT_LABELS[item.cat] || ''}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      })
+      .sort((a, b) => {
+        const oa = INV_STATUS_ORDER[a.status] ?? 9;
+        const ob = INV_STATUS_ORDER[b.status] ?? 9;
+        if (oa !== ob) return oa - ob;
+        return (a.id || '').localeCompare(b.id || '');
+      });
+
+    const container = $('invListContainer');
+    if (!container) return;
+
+    if (!filtered.length) {
+      container.innerHTML = `<div class="alert-box alert-blue" style="grid-column:1/-1; text-align:center;">해당 조건의 물품이 없습니다.</div>`;
+      return;
+    }
+
+    container.innerHTML = filtered.map(item => {
+      const catLabel = INV_CAT_LABELS[item.cat] || '📌 기타';
+      const metaText = item.updatedTime
+        ? `${catLabel} · ${escapeHtml(item.updatedTime)}${item.updatedBy ? ' · ' + escapeHtml(item.updatedBy) : ''}`
+        : catLabel;
+
+      const btns = [
+        { k: 'ok',      lbl: '🟢 충분' },
+        { k: 'low',     lbl: '🟠 주문필요' },
+        { k: 'out',     lbl: '🔴 품절' },
+        { k: 'ordered', lbl: '🚚 발주완료' }
+      ].map(b => `
+        <button type="button" class="inv-st-btn ${item.status === b.k ? 'active' : ''}" data-invid="${item.id}" data-setst="${b.k}">
+          ${b.lbl}
+        </button>
+      `).join('');
+
+      return `
+        <div class="inv-card st-${item.status || 'ok'}">
+          <div class="inv-card-top">
+            <div style="min-width:0; flex:1;">
+              <div class="inv-item-name">${escapeHtml(item.name)}</div>
+              <div class="inv-item-meta">${metaText}</div>
+              ${item.memo ? `<div class="inv-item-memo">📝 ${escapeHtml(item.memo)}</div>` : ''}
+            </div>
+            <button type="button" class="ex-mini-btn" data-invedit="${item.id}" title="물품 수정/삭제">✏️ 수정</button>
+          </div>
+          <div class="inv-status-btns">${btns}</div>
+        </div>
+      `;
+    }).join('');
+
+    container.querySelectorAll('[data-setst]').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        const item = invState.items.find(x => x.id === btn.dataset.invid);
+        if (!item) return;
+        const nextSt = btn.dataset.setst;
+        if (item.status === nextSt) return;
+        item.status = nextSt;
+        const d = new Date();
+        item.updatedTime = `${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getDate()).padStart(2, '0')} ${nowHM()}`;
+        item.updatedBy = feedState.author || '';
+        saveInvLocal(Date.now());
+        renderInvUI();
+        showToast(`[${item.name}] → ${INV_STATUS_LABELS[nextSt]} 처리됨`);
+        await pushInvToCloud();
+      });
+    });
+
+    container.querySelectorAll('[data-invedit]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const item = invState.items.find(x => x.id === btn.dataset.invedit);
+        if (item) openInvEditModal(item);
+      });
+    });
+  }
+
+  function openInvEditModal(item = null) {
+    const isEdit = !!(item && item.id);
+    $('ieModalTitle').textContent = isEdit ? '✏️ 물품 수정' : '➕ 새 물품 추가';
+    $('ieId').value = isEdit ? item.id : '';
+    $('ieName').value = isEdit ? item.name : '';
+    $('ieCat').value = (isEdit && item.cat) ? item.cat : (invState.cat !== 'all' ? invState.cat : 'cup');
+    $('ieMemo').value = isEdit ? (item.memo || '') : '';
+    $('ieBtnDelete').style.display = isEdit ? 'inline-flex' : 'none';
+    $('invEditModal').classList.add('open');
+    $('ieName').focus();
+  }
+
+  function openInvModal() {
+    updateFeedAuthorUI();
+    $('invModal').classList.add('open');
+    renderInvUI();
+    pullInvFromCloud(false);
+  }
+
+  function initInventoryBoard() {
+    loadInvLocal();
+    updateInvBadges();
+    updateFeedAuthorUI();
+
+    $('btnOpenInvModal').addEventListener('click', openInvModal);
+    $('invBtnSetAuthor').addEventListener('click', () => promptSetAuthor(false));
+    $('invBtnSyncNow').addEventListener('click', () => pullInvFromCloud(true));
+    $('invBtnAdd').addEventListener('click', () => openInvEditModal(null));
+
+    $('invKpiGrid').querySelectorAll('.inv-kpi').forEach(btn => {
+      btn.addEventListener('click', () => {
+        invState.filter = btn.dataset.invfilter;
+        $('invKpiGrid').querySelectorAll('.inv-kpi').forEach(b => b.classList.toggle('active', b === btn));
+        renderInvUI();
+      });
+    });
+
+    $('invCatPills').querySelectorAll('.feed-fpill').forEach(btn => {
+      btn.addEventListener('click', () => {
+        invState.cat = btn.dataset.invcat;
+        $('invCatPills').querySelectorAll('.feed-fpill').forEach(b => b.classList.toggle('active', b === btn));
+        renderInvUI();
+      });
+    });
+
+    $('invSearch').addEventListener('input', () => {
+      invState.search = $('invSearch').value;
+      renderInvUI();
+    });
+
+    $('invBtnCopyOrder').addEventListener('click', () => {
+      const outs = invState.items.filter(x => x.status === 'out');
+      const lows = invState.items.filter(x => x.status === 'low');
+      if (!outs.length && !lows.length) {
+        showToast('현재 주문이 필요한 물품이 없습니다! (모두 충분/발주완료)');
+        return;
+      }
+      const lines = [`[모아스터디카페 비품 주문 목록 (${fmtDateKor(todayISO())})]`];
+      if (outs.length) {
+        lines.push('🔴 품절 (급함)');
+        outs.forEach(x => lines.push(` - ${x.name}${x.memo ? ' (' + x.memo + ')' : ''}`));
+      }
+      if (lows.length) {
+        lines.push('🟠 주문 필요');
+        lows.forEach(x => lines.push(` - ${x.name}${x.memo ? ' (' + x.memo + ')' : ''}`));
+      }
+      copyText(lines.join('\n'));
+    });
+
+    $('ieBtnSave').addEventListener('click', async () => {
+      const name = $('ieName').value.trim();
+      if (!name) {
+        showToast('물품명을 입력해 주세요.');
+        $('ieName').focus();
+        return;
+      }
+      const id = $('ieId').value || ('inv_' + Date.now());
+      const cat = $('ieCat').value;
+      const memo = $('ieMemo').value.trim();
+      const idx = invState.items.findIndex(x => x.id === id);
+      if (idx >= 0) {
+        invState.items[idx].name = name;
+        invState.items[idx].cat = cat;
+        invState.items[idx].memo = memo;
+      } else {
+        invState.items.push({
+          id,
+          name,
+          cat,
+          status: 'ok',
+          memo,
+          updatedBy: feedState.author || '',
+          updatedTime: `${todayISO().slice(5).replace('-', '.')} ${nowHM()}`
+        });
+      }
+      saveInvLocal(Date.now());
+      renderInvUI();
+      $('invEditModal').classList.remove('open');
+      showToast('물품이 저장되었습니다!');
+      await pushInvToCloud();
+    });
+
+    $('ieBtnDelete').addEventListener('click', async () => {
+      const id = $('ieId').value;
+      if (!id) return;
+      if (!confirm('이 물품을 목록에서 삭제할까요?')) return;
+      invState.items = invState.items.filter(x => x.id !== id);
+      saveInvLocal(Date.now());
+      renderInvUI();
+      $('invEditModal').classList.remove('open');
+      showToast('물품이 삭제되었습니다.');
+      await pushInvToCloud();
+    });
+
+    // Background 5-second auto-sync for top header inventory alert badge!
+    pullInvFromCloud(false);
+    invState.syncTimer = setInterval(() => {
+      if (document.visibilityState === 'visible' && invState.cloudConfigured !== false) {
+        pullInvFromCloud(false);
+      }
+    }, 5000);
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible' && invState.cloudConfigured !== false) {
+        pullInvFromCloud(false);
+      }
+    });
   }
 
   // =========================================================
@@ -5138,6 +7781,8 @@
     buildPriceModal();
     initTab5();
     initTab6();
+    initFeedMessenger();
+    initInventoryBoard();
     initReleaseNotesPopup();
     updatePwaStatusUI();
   });
