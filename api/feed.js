@@ -1,9 +1,18 @@
-// Vercel Serverless Function (v5.0): Real-time Cloud Sync for Handover Posts (Comments/Photos) & Staff Chat
-// Automatic 60-day KST retention cleanup on both posts and chat messages
-// Zero external npm dependencies (uses Node.js built-in fetch + Upstash Redis REST API)
+// Vercel Serverless Function (v5.0): Real-time Cloud Sync for Handover Posts & Staff Chat + Web Push Dispatch
+// Automatic 60-day KST retention cleanup + sends real phone push popup to other subscribed devices on new message
 
 const FEED_REDIS_KEY = 'moa_counter_feed_v5';
+const VAPID_REDIS_KEY = 'moa_counter_vapid_v5';
+const SUBS_REDIS_KEY = 'moa_counter_push_subs_v5';
+const VAPID_SUBJECT = 'mailto:moa-counter-app@example.com';
 const FEED_RETENTION_DAYS = 60;
+
+let webpush = null;
+try {
+  webpush = require('web-push');
+} catch (e) {
+  webpush = null;
+}
 
 function getKstTodayIso() {
   const kst = new Date(Date.now() + 9 * 60 * 60 * 1000);
@@ -76,6 +85,76 @@ async function redisCommand(creds, commandArray) {
   return response.json();
 }
 
+async function redisGetJson(creds, key) {
+  const res = await redisCommand(creds, ['GET', key]);
+  if (!res || !res.result) return null;
+  try {
+    return typeof res.result === 'string' ? JSON.parse(res.result) : res.result;
+  } catch (e) {
+    return null;
+  }
+}
+
+async function dispatchWebPush(creds, notifyEvent) {
+  if (!webpush || !notifyEvent || typeof notifyEvent !== 'object') {
+    return { sent: 0, total: 0 };
+  }
+  try {
+    let vapid = null;
+    if (process.env.VAPID_PUBLIC_KEY && process.env.VAPID_PRIVATE_KEY) {
+      vapid = {
+        publicKey: process.env.VAPID_PUBLIC_KEY.trim(),
+        privateKey: process.env.VAPID_PRIVATE_KEY.trim()
+      };
+    } else {
+      vapid = await redisGetJson(creds, VAPID_REDIS_KEY);
+    }
+    if (!vapid || !vapid.publicKey || !vapid.privateKey) return { sent: 0, total: 0 };
+
+    const subs = await redisGetJson(creds, SUBS_REDIS_KEY);
+    if (!Array.isArray(subs) || !subs.length) return { sent: 0, total: 0 };
+
+    webpush.setVapidDetails(VAPID_SUBJECT, vapid.publicKey, vapid.privateKey);
+
+    const senderDeviceId = String(notifyEvent.senderDeviceId || '');
+    const tab = notifyEvent.tab === 'chat' ? 'chat' : 'posts';
+    const payload = JSON.stringify({
+      title: String(notifyEvent.title || '💬 모아스터디카페 새 메신저').slice(0, 80),
+      body: String(notifyEvent.body || '새로운 내용이 등록되었습니다.').slice(0, 140),
+      tab,
+      url: `/?open=feed&tab=${tab}`,
+      tag: `moa-${tab}-${Date.now()}`
+    });
+
+    const targets = subs.filter(x => x && x.subscription && x.subscription.endpoint && x.deviceId !== senderDeviceId);
+    if (!targets.length) return { sent: 0, total: 0 };
+
+    const deadEndpoints = new Set();
+    let sent = 0;
+
+    await Promise.allSettled(targets.map(async (entry) => {
+      try {
+        await webpush.sendNotification(entry.subscription, payload, { TTL: 86400, urgency: 'high' });
+        sent++;
+      } catch (err) {
+        const code = err && (err.statusCode || err.status);
+        if (code === 404 || code === 410) {
+          deadEndpoints.add(entry.subscription.endpoint);
+        }
+      }
+    }));
+
+    if (deadEndpoints.size > 0) {
+      const cleanedSubs = subs.filter(x => x && x.subscription && !deadEndpoints.has(x.subscription.endpoint));
+      await redisCommand(creds, ['SET', SUBS_REDIS_KEY, JSON.stringify(cleanedSubs)]);
+    }
+
+    return { sent, total: targets.length };
+  } catch (e) {
+    return { sent: 0, total: 0 };
+  }
+}
+
 module.exports = async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
   res.setHeader('Content-Type', 'application/json; charset=utf-8');
@@ -92,16 +171,7 @@ module.exports = async function handler(req, res) {
 
   try {
     if (req.method === 'GET') {
-      const data = await redisCommand(creds, ['GET', FEED_REDIS_KEY]);
-      if (!data || !data.result) {
-        return res.status(200).json({ configured: true, empty: true, data: null });
-      }
-      let parsed = null;
-      try {
-        parsed = typeof data.result === 'string' ? JSON.parse(data.result) : data.result;
-      } catch (e) {
-        parsed = null;
-      }
+      const parsed = await redisGetJson(creds, FEED_REDIS_KEY);
       if (!parsed || !Array.isArray(parsed.posts)) {
         return res.status(200).json({ configured: true, empty: true, data: null });
       }
@@ -136,11 +206,19 @@ module.exports = async function handler(req, res) {
         updatedAt: Number(body.updatedAt) || Date.now()
       };
       await redisCommand(creds, ['SET', FEED_REDIS_KEY, JSON.stringify(payload)]);
+
+      let pushResult = { sent: 0, total: 0 };
+      if (body.notifyEvent) {
+        pushResult = await dispatchWebPush(creds, body.notifyEvent);
+      }
+
       return res.status(200).json({
         configured: true,
         ok: true,
         prunedPosts: pRes.removed,
         prunedChats: cRes.removed,
+        pushSent: pushResult.sent,
+        pushTargets: pushResult.total,
         updatedAt: payload.updatedAt
       });
     }

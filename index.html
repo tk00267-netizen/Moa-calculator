@@ -2240,6 +2240,46 @@
       .inv-grid { grid-template-columns: 1fr; }
     }
 
+  
+    /* ============================================================
+       v5.0 Mobile Push Notification Control Bar inside Messenger
+       ============================================================ */
+    .push-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding: 8px 14px;
+      background: #eff6ff;
+      border-bottom: 1px solid #bfdbfe;
+      font-size: 12px;
+      color: #1e3a8a;
+    }
+    .push-bar.is-on {
+      background: #f0fdf4;
+      border-bottom-color: #bbf7d0;
+      color: #166534;
+    }
+    .push-bar.is-warn {
+      background: #fffbeb;
+      border-bottom-color: #fde68a;
+      color: #92400e;
+    }
+    .push-bar-text {
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      line-height: 1.35;
+    }
+    .push-bar-btns {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
   </style>
 </head>
 <body>
@@ -3189,6 +3229,7 @@
             <li><strong>💬 상단 메신저 아이콘 & 빨간 숫자 알림(1):</strong> 새 인수인계·댓글·채팅이 올라오면 상단 <strong>💬 메신저</strong> 버튼에 빨간 숫자 배지가 뜨고, 어느 탭에서든 바로 확인할 수 있습니다.</li>
             <li><strong>📌 인수인계 (날짜별 타임라인 + 사진 첨부 + 가벼운 댓글):</strong> 글이 있는 날짜만 깔끔하게 묶어 보여주며, <code>결제·보류</code>, <code>재고·비품</code>, <code>경고·민원</code>, <code>시설·고장</code>, <code>공지·교대</code> 태그와 <strong>미처리 상단 고정</strong>, <strong>현장 사진 첨부(클릭 확대)</strong>, <strong>댓글</strong>을 지원합니다.</li>
             <li><strong>💬 3인 직원 채팅방 (사진 전송):</strong> 사장님·총무님들이 실시간으로 대화하고 싱크대·분실물 등 현장 사진을 바로 공유할 수 있습니다.</li>
+            <li><strong>🔔 휴대폰 알림 팝업 (Web Push):</strong> 메신저 상단 <strong>[🔔 알림 켜기]</strong>를 한 번 눌러두면, 다른 근무자가 인수인계·댓글·채팅을 보낼 때 <strong>휴대폰 상단 알림 팝업</strong>으로 바로 받아볼 수 있습니다.</li>
             <li><strong>📦 상단 [재고] 비품·소모품 알림판 추가 (사장님·총무 공유):</strong> 종이컵·차류·커피·간식 14종을 <code>충분 / 주문필요 / 품절 / 발주완료</code> 원터치로 관리합니다. 총무가 <code>주문필요·품절</code>을 누르면 사장님 폰 상단 <strong>📦 재고</strong>에 숫자가 즉시 뜨고, 주문할 목록을 한 번에 복사할 수 있습니다.</li>
             <li><strong>🕒 60일 자동 정리 & 실시간 동기화:</strong> 60일이 지난 인수인계·채팅·사진은 자동 삭제되어 항상 가볍게 유지됩니다.</li>
           </ul>
@@ -3238,6 +3279,15 @@
           <button type="button" class="feed-author-btn" id="feedBtnSetAuthor" title="작성자 이름 설정">👤 <span id="feedAuthorLabel">근무자 설정</span></button>
           <button type="button" class="feed-author-btn" id="feedBtnSyncNow" title="최신 글 새로고침">🔄</button>
           <button type="button" class="modal-close" data-close-modal="feedModal">×</button>
+        </div>
+      </div>
+
+      <!-- Mobile Push Notification Control Bar -->
+      <div class="push-bar" id="pushControlBar">
+        <div class="push-bar-text" id="pushStatusText">🔔 휴대폰 알림을 켜면 앱이 닫혀 있어도 메신저 팝업이 뜹니다.</div>
+        <div class="push-bar-btns">
+          <button type="button" class="btn btn-primary btn-sm" id="btnTogglePush" style="min-height:30px; padding:4px 10px; font-size:11.5px;">🔔 알림 켜기</button>
+          <button type="button" class="btn btn-outline btn-sm" id="btnTestPush" style="display:none; min-height:30px; padding:4px 9px; font-size:11.5px;">📨 테스트</button>
         </div>
       </div>
 
@@ -4561,7 +4611,7 @@
   const BL_NOTES_KEY = 'moa_blacklist_incident_notes_v2';
   const BL_UPDATED_KEY = 'moa_blacklist_updated_at_v3';
   const BL_SYNC_ENDPOINT = '/api/sync';
-  const BL_ADMIN_URL = 'https://admin.ssamcafe.com/member/blockList.do';
+  const BL_ADMIN_URL = 'https://admin.ssamcafe.com/member/memberList.do';
 
   const QUICK_WARN_REASONS = [
     '휴게공간 잡담·소란',
@@ -5979,7 +6029,7 @@
   // 8.7. Release Notes ("What's New") First-Visit Update Popup
   // =========================================================
   const APP_VERSION = 'v5.0';
-  const RN_DISMISSED_KEY = 'moa_whatsnew_dismissed_ver_inv';
+  const RN_DISMISSED_KEY = 'moa_whatsnew_dismissed_ver_push';
   const RN_HIDE_DATE_KEY = 'moa_whatsnew_hide_date';
 
   function initReleaseNotesPopup() {
@@ -6361,7 +6411,7 @@
     el.textContent = text;
   }
 
-  async function pushFeedToCloud() {
+  async function pushFeedToCloud(notifyEvent = null) {
     if (location.protocol === 'file:') {
       feedState.cloudConfigured = false;
       setFeedSyncPill('local', '📱 기기 저장');
@@ -6374,14 +6424,21 @@
     feedState.isPushing = true;
     setFeedSyncPill('busy', '☁️ 전송 중...');
     try {
+      const bodyObj = {
+        posts: feedState.posts,
+        chats: feedState.chats,
+        updatedAt: feedState.updatedAt
+      };
+      if (notifyEvent) {
+        bodyObj.notifyEvent = {
+          ...notifyEvent,
+          senderDeviceId: getDeviceId()
+        };
+      }
       const res = await fetch(FEED_ENDPOINT, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          posts: feedState.posts,
-          chats: feedState.chats,
-          updatedAt: feedState.updatedAt
-        })
+        body: JSON.stringify(bodyObj)
       });
       if (!res.ok) throw new Error('HTTP ' + res.status);
       const json = await res.json();
@@ -6438,6 +6495,9 @@
           const nextTotal = getUnreadPostsCount() + getUnreadChatsCount();
           if (nextTotal > prevTotal) {
             showToast(`💬 새 인수인계·채팅 소식 ${nextTotal}건이 도착했습니다!`);
+            if (!pushState.subscribed && typeof Notification !== 'undefined' && Notification.permission === 'granted') {
+              showLocalFallbackNotification('💬 모아스터디카페 새 메신저', `확인하지 않은 새 소식 ${nextTotal}건이 있습니다.`);
+            }
           }
         }
         renderFeedUI();
@@ -6771,7 +6831,13 @@
       try { localStorage.setItem(FEED_READ_POSTS_KEY, String(feedState.lastReadPostsTs)); } catch (e) {}
       saveFeedLocal(nowTs);
       renderFeedUI();
-      await pushFeedToCloud();
+      await pushFeedToCloud({
+        type: 'comment',
+        tab: 'posts',
+        author: who,
+        title: `💬 [인수인계 댓글] ${who}`,
+        body: txt.slice(0, 90)
+      });
     }
 
     document.querySelectorAll('[data-fcmt-send]').forEach(btn => {
@@ -6946,7 +7012,13 @@
     saveFeedLocal(nowTs);
     updateUnreadBadge();
     renderChatUI(true);
-    await pushFeedToCloud();
+    await pushFeedToCloud({
+      type: 'chat',
+      tab: 'chat',
+      author,
+      title: `💬 [직원 채팅] ${author}`,
+      body: text ? text.slice(0, 90) : '📷 사진을 보냈습니다.'
+    });
   }
 
   function switchFeedSubTab(sub) {
@@ -7098,10 +7170,19 @@
         showToast('인수인계가 등록되었습니다! 다른 기기에 자동 알림이 뜹니다.');
       }
 
+      const isNewPostPush = !feedState.editingId;
+      const pushTagLabel = (FEED_TAGS[feedState.selectedTag]?.label || '인수인계');
+      const pushBodyText = text ? text.slice(0, 90) : '📷 현장 사진이 첨부되었습니다.';
       saveFeedLocal(Date.now());
       resetFeedComposer();
       renderFeedUI();
-      await pushFeedToCloud();
+      await pushFeedToCloud(isNewPostPush ? {
+        type: 'post',
+        tab: 'posts',
+        author,
+        title: `📌 [${pushTagLabel}] ${author}`,
+        body: pushBodyText
+      } : null);
     });
 
     $('feedComposerText').addEventListener('keydown', (e) => {
@@ -7554,6 +7635,307 @@
     });
   }
 
+
+  // =========================================================
+  // 8.10. v5.0: 휴대폰 알림 팝업 (Web Push + Service Worker + Deep-Link)
+  // =========================================================
+  const PUSH_ENDPOINT = '/api/push';
+  const DEVICE_ID_KEY = 'moa_device_id_v5';
+
+  const pushState = {
+    supported: false,
+    subscribed: false,
+    subscription: null,
+    publicKey: null,
+    busy: false
+  };
+
+  function getDeviceId() {
+    try {
+      let id = localStorage.getItem(DEVICE_ID_KEY);
+      if (!id) {
+        id = 'dev_' + Date.now() + '_' + Math.random().toString(36).slice(2, 10);
+        localStorage.setItem(DEVICE_ID_KEY, id);
+      }
+      return id;
+    } catch (e) {
+      return 'dev_fallback';
+    }
+  }
+
+  function urlBase64ToUint8Array(base64String) {
+    const padding = '='.repeat((4 - (base64String.length % 4)) % 4);
+    const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
+    const rawData = window.atob(base64);
+    const outputArray = new Uint8Array(rawData.length);
+    for (let i = 0; i < rawData.length; ++i) {
+      outputArray[i] = rawData.charCodeAt(i);
+    }
+    return outputArray;
+  }
+
+  function isIosSafariBrowser() {
+    const ua = navigator.userAgent || '';
+    const isIos = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    return isIos && !isStandaloneMode();
+  }
+
+  async function showLocalFallbackNotification(title, body) {
+    try {
+      if ('serviceWorker' in navigator) {
+        const reg = await navigator.serviceWorker.getRegistration();
+        if (reg && reg.showNotification) {
+          await reg.showNotification(title, {
+            body,
+            icon: '/icon-192.png',
+            badge: '/icon-192.png',
+            tag: 'moa-local-' + Date.now(),
+            data: { url: '/?open=feed&tab=posts', tab: 'posts' }
+          });
+          return;
+        }
+      }
+      if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
+        new Notification(title, { body, icon: '/icon-192.png' });
+      }
+    } catch (e) {}
+  }
+
+  function updatePushBarUI() {
+    const bar = $('pushControlBar');
+    const txt = $('pushStatusText');
+    const btnToggle = $('btnTogglePush');
+    const btnTest = $('btnTestPush');
+    if (!bar || !txt || !btnToggle || !btnTest) return;
+
+    if (location.protocol === 'file:') {
+      bar.className = 'push-bar is-warn';
+      txt.textContent = '⚠️ 휴대폰 알림 팝업은 Vercel 주소(HTTPS) 접속 시 사용할 수 있습니다.';
+      btnToggle.style.display = 'none';
+      btnTest.style.display = 'none';
+      return;
+    }
+
+    if (isIosSafariBrowser()) {
+      bar.className = 'push-bar is-warn';
+      txt.textContent = '📱 아이폰은 하단 [공유 → 홈 화면에 추가]로 앱을 설치한 뒤 알림을 켤 수 있습니다.';
+      btnToggle.style.display = 'none';
+      btnTest.style.display = 'none';
+      return;
+    }
+
+    if (!('Notification' in window) || !('serviceWorker' in navigator)) {
+      bar.className = 'push-bar is-warn';
+      txt.textContent = '⚠️ 이 브라우저는 휴대폰 알림 팝업을 지원하지 않습니다. (크롬·삼성인터넷 권장)';
+      btnToggle.style.display = 'none';
+      btnTest.style.display = 'none';
+      return;
+    }
+
+    if (Notification.permission === 'denied') {
+      bar.className = 'push-bar is-warn';
+      txt.textContent = '🔕 브라우저 알림이 차단되어 있습니다. 주소창 자물쇠(또는 앱 설정)에서 알림을 허용해 주세요.';
+      btnToggle.style.display = 'none';
+      btnTest.style.display = 'none';
+      return;
+    }
+
+    btnToggle.style.display = 'inline-flex';
+    btnToggle.disabled = pushState.busy;
+
+    if (pushState.subscribed) {
+      bar.className = 'push-bar is-on';
+      txt.textContent = '🔔 휴대폰 알림 ON — 새 인수인계·댓글·채팅 시 팝업으로 알림';
+      btnToggle.textContent = '🔕 끄기';
+      btnToggle.className = 'btn btn-outline btn-sm';
+      btnTest.style.display = 'inline-flex';
+    } else if (Notification.permission === 'granted' && !('PushManager' in window)) {
+      bar.className = 'push-bar is-on';
+      txt.textContent = '🔔 브라우저 알림 ON (앱이 열려 있을 때 알림 표시)';
+      btnToggle.style.display = 'none';
+      btnTest.style.display = 'none';
+    } else {
+      bar.className = 'push-bar';
+      txt.textContent = '🔕 휴대폰 알림 OFF — 켜두면 다른 근무자 발송 시 팝업이 뜹니다.';
+      btnToggle.textContent = '🔔 알림 켜기';
+      btnToggle.className = 'btn btn-primary btn-sm';
+      btnTest.style.display = 'none';
+    }
+  }
+
+  async function refreshPushSubscriptionStatus() {
+    if (location.protocol === 'file:' || !('serviceWorker' in navigator) || !('PushManager' in window)) {
+      updatePushBarUI();
+      return;
+    }
+    try {
+      const reg = await navigator.serviceWorker.ready;
+      const existing = await reg.pushManager.getSubscription();
+      pushState.subscription = existing || null;
+      pushState.subscribed = !!existing;
+      // Silently keep server synced with latest author/deviceId if subscribed
+      if (existing) {
+        fetch(PUSH_ENDPOINT, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            action: 'subscribe',
+            deviceId: getDeviceId(),
+            author: feedState.author || '',
+            subscription: existing.toJSON()
+          })
+        }).catch(() => {});
+      }
+    } catch (e) {}
+    updatePushBarUI();
+  }
+
+  async function enablePushNotifications() {
+    if (pushState.busy) return;
+    pushState.busy = true;
+    updatePushBarUI();
+    try {
+      const perm = await Notification.requestPermission();
+      if (perm !== 'granted') {
+        showToast('알림 권한이 허용되지 않았습니다.');
+        return;
+      }
+
+      if (!('PushManager' in window)) {
+        showToast('브라우저 알림이 켜졌습니다!');
+        return;
+      }
+
+      const keyRes = await fetch(PUSH_ENDPOINT + '?t=' + Date.now(), { cache: 'no-store' });
+      const keyJson = await keyRes.json();
+      if (!keyJson || !keyJson.configured) {
+        showToast('Vercel Storage(Redis) 연결이 필요합니다.');
+        return;
+      }
+      if (!keyJson.webPushAvailable || !keyJson.publicKey) {
+        showToast('서버 푸시 모듈(package.json) 배포가 필요합니다. 앱 내 알림으로 동작합니다.');
+        return;
+      }
+
+      const reg = await navigator.serviceWorker.ready;
+      let sub = await reg.pushManager.getSubscription();
+      if (!sub) {
+        sub = await reg.pushManager.subscribe({
+          userVisibleOnly: true,
+          applicationServerKey: urlBase64ToUint8Array(keyJson.publicKey)
+        });
+      }
+
+      const saveRes = await fetch(PUSH_ENDPOINT, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'subscribe',
+          deviceId: getDeviceId(),
+          author: feedState.author || '',
+          subscription: sub.toJSON()
+        })
+      });
+      const saveJson = await saveRes.json();
+      if (saveJson && saveJson.ok) {
+        pushState.subscription = sub;
+        pushState.subscribed = true;
+        showToast('🔔 휴대폰 알림이 켜졌습니다! [📨 테스트] 버튼으로 확인해 보세요.');
+      } else {
+        showToast('알림 등록 중 오류가 발생했습니다.');
+      }
+    } catch (err) {
+      showToast('알림 설정 실패: ' + (err.message || '브라우저 권한 확인 필요'));
+    } finally {
+      pushState.busy = false;
+      updatePushBarUI();
+    }
+  }
+
+  async function disablePushNotifications() {
+    if (pushState.busy) return;
+    pushState.busy = true;
+    updatePushBarUI();
+    try {
+      const reg = await navigator.serviceWorker.ready;
+      const sub = await reg.pushManager.getSubscription();
+      const endpoint = sub ? sub.endpoint : '';
+      if (sub) await sub.unsubscribe();
+      await fetch(PUSH_ENDPOINT, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'unsubscribe',
+          deviceId: getDeviceId(),
+          endpoint
+        })
+      }).catch(() => {});
+      pushState.subscription = null;
+      pushState.subscribed = false;
+      showToast('휴대폰 알림이 꺼졌습니다.');
+    } catch (e) {
+      showToast('알림 해제 중 오류가 발생했습니다.');
+    } finally {
+      pushState.busy = false;
+      updatePushBarUI();
+    }
+  }
+
+  async function sendTestPushNotification() {
+    try {
+      showToast('테스트 알림을 보내는 중...');
+      const res = await fetch(PUSH_ENDPOINT, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'test',
+          deviceId: getDeviceId(),
+          subscription: pushState.subscription ? pushState.subscription.toJSON() : null
+        })
+      });
+      const json = await res.json();
+      if (json && json.ok) {
+        showToast('📨 테스트 알림 발송 완료! 상단 알림바를 확인하세요.');
+      } else {
+        showToast(json?.error || '테스트 알림 발송에 실패했습니다.');
+      }
+    } catch (e) {
+      showToast('테스트 알림 요청 중 오류가 발생했습니다.');
+    }
+  }
+
+  function initPushNotifications() {
+    $('btnTogglePush').addEventListener('click', () => {
+      if (pushState.subscribed) disablePushNotifications();
+      else enablePushNotifications();
+    });
+    $('btnTestPush').addEventListener('click', sendTestPushNotification);
+
+    // Listen for notification tap deep-link from Service Worker
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.addEventListener('message', (event) => {
+        if (event.data && event.data.type === 'OPEN_FEED') {
+          openFeedModal(event.data.tab || 'posts');
+        }
+      });
+    }
+
+    // Handle URL query deep-link (/?open=feed&tab=chat) when launched fresh from notification popup
+    try {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('open') === 'feed') {
+        const targetTab = params.get('tab') === 'chat' ? 'chat' : 'posts';
+        setTimeout(() => openFeedModal(targetTab), 250);
+        if (window.history && window.history.replaceState) {
+          window.history.replaceState({}, document.title, window.location.pathname);
+        }
+      }
+    } catch (e) {}
+
+    updatePushBarUI();
+    refreshPushSubscriptionStatus();
+  }
+
   // =========================================================
   // 9. Initialization & Event Wiring
   // =========================================================
@@ -7783,6 +8165,7 @@
     initTab6();
     initFeedMessenger();
     initInventoryBoard();
+    initPushNotifications();
     initReleaseNotesPopup();
     updatePwaStatusUI();
   });

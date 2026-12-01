@@ -1,0 +1,9 @@
+{
+  "name": "moa-counter-app",
+  "version": "5.0.0",
+  "private": true,
+  "description": "모아스터디카페 카운터 통합 앱 (실시간 동기화 + 휴대폰 웹 푸시 알림)",
+  "dependencies": {
+    "web-push": "^3.6.7"
+  }
+}
