@@ -6426,18 +6426,23 @@
       feedState.chats = rawC ? JSON.parse(rawC) : JSON.parse(JSON.stringify(INITIAL_CHAT_MSGS));
       if (!Array.isArray(feedState.chats)) feedState.chats = JSON.parse(JSON.stringify(INITIAL_CHAT_MSGS));
 
-      // Apply 60-day retention pruning immediately
+      feedState.updatedAt = Number(localStorage.getItem(FEED_UPDATED_KEY)) || 0;
+      feedState.author = localStorage.getItem(FEED_AUTHOR_KEY) || '';
+
+      // Apply 60-day retention pruning & remove ghost '총무' read receipts immediately
       const pPruned = pruneExpiredFeedItems(feedState.posts);
       const cPruned = pruneExpiredFeedItems(feedState.chats);
       feedState.posts = pPruned.cleaned;
       feedState.chats = cPruned.cleaned;
-      if (pPruned.removed > 0 || cPruned.removed > 0 || !rawP || !rawC) {
+      const ghostCleaned = cleanupGhostDefaultReader(feedState.chats);
+      if (ghostCleaned) {
+        feedState.updatedAt = Date.now();
+        localStorage.setItem(FEED_UPDATED_KEY, String(feedState.updatedAt));
+      }
+      if (pPruned.removed > 0 || cPruned.removed > 0 || ghostCleaned || !rawP || !rawC) {
         localStorage.setItem(FEED_STORAGE_KEY, JSON.stringify(feedState.posts));
         localStorage.setItem(CHAT_STORAGE_KEY, JSON.stringify(feedState.chats));
       }
-
-      feedState.updatedAt = Number(localStorage.getItem(FEED_UPDATED_KEY)) || 0;
-      feedState.author = localStorage.getItem(FEED_AUTHOR_KEY) || '';
 
       const savedReadP = localStorage.getItem(FEED_READ_POSTS_KEY);
       if (savedReadP !== null) {
@@ -6545,23 +6550,68 @@
   }
 
   function promptSetAuthor(forceAsk = false) {
-    const current = feedState.author || '';
+    const current = (feedState.author || '').trim();
     const input = prompt('근무자 이름(닉네임)을 입력하세요.\n(예: 사장님, 홍길동 — 작성자·채팅·재고 처리자 표시에 사용됩니다)', current);
-    if (input === null) return current || (forceAsk ? '총무' : '');
-    const clean = input.trim().slice(0, 12);
-    if (clean) {
-      feedState.author = clean;
-      try { localStorage.setItem(FEED_AUTHOR_KEY, clean); } catch (e) {}
-      updateFeedAuthorUI();
-      if ($('feedModal') && $('feedModal').classList.contains('open') && feedState.subTab === 'chat') {
-        recordChatReadReceipts(true);
-      } else {
-        renderChatUI(false);
+    if (input === null) {
+      if (forceAsk && !current) {
+        showToast('이름을 설정해야 사용할 수 있습니다.');
       }
-      showToast(`근무자가 [${clean}]님으로 설정되었습니다.`);
-      return clean;
+      return current;
     }
-    return current || '총무';
+    const clean = input.trim().slice(0, 12);
+    if (!clean) {
+      showToast('이름을 1글자 이상 입력해 주세요.');
+      return current;
+    }
+    feedState.author = clean;
+    try { localStorage.setItem(FEED_AUTHOR_KEY, clean); } catch (e) {}
+    updateFeedAuthorUI();
+    if ($('feedModal') && $('feedModal').classList.contains('open') && feedState.subTab === 'chat') {
+      recordChatReadReceipts(true);
+    } else {
+      renderChatUI(false);
+    }
+    showToast(`근무자가 [${clean}]님으로 설정되었습니다.`);
+    return clean;
+  }
+
+  function cleanupGhostDefaultReader(chats) {
+    if (!Array.isArray(chats)) return false;
+    if ((feedState.author || '').trim() === '총무') return false;
+    let changed = false;
+    for (const msg of chats) {
+      if (!msg || typeof msg !== 'object') continue;
+      if (Array.isArray(msg.readBy)) {
+        const cleanedReadBy = msg.readBy.filter((name, idx, arr) => {
+          const n = String(name || '').trim();
+          if (!n) return false;
+          if (n === '총무' && msg.author !== '총무') return false;
+          return arr.indexOf(name) === idx;
+        });
+        if (cleanedReadBy.length !== msg.readBy.length) {
+          msg.readBy = cleanedReadBy;
+          changed = true;
+        }
+      }
+      if (msg.reactions && typeof msg.reactions === 'object') {
+        for (const em of Object.keys(msg.reactions)) {
+          const arr = msg.reactions[em];
+          if (!Array.isArray(arr)) continue;
+          const cleanedArr = arr.filter((name, idx, a) => {
+            const n = String(name || '').trim();
+            if (!n) return false;
+            if (n === '총무' && msg.author !== '총무') return false;
+            return a.indexOf(name) === idx;
+          });
+          if (cleanedArr.length !== arr.length) {
+            if (cleanedArr.length === 0) delete msg.reactions[em];
+            else msg.reactions[em] = cleanedArr;
+            changed = true;
+          }
+        }
+      }
+    }
+    return changed;
   }
 
   function setFeedSyncPill(mode, text) {
@@ -6645,7 +6695,8 @@
         const prevChatLen = feedState.chats.length;
         feedState.posts = remote.posts;
         if (Array.isArray(remote.chats)) feedState.chats = remote.chats;
-        saveFeedLocal(rTs);
+        const ghostCleaned = cleanupGhostDefaultReader(feedState.chats);
+        saveFeedLocal(ghostCleaned ? Date.now() : rTs);
 
         const isModalOpen = $('feedModal').classList.contains('open');
         let recordedNewRead = false;
@@ -6670,6 +6721,9 @@
         const hasNewChatMsg = feedState.chats.length > prevChatLen;
         if (!recordedNewRead) {
           renderChatUI(isModalOpen && feedState.subTab === 'chat' && hasNewChatMsg);
+          if (ghostCleaned) {
+            await pushFeedToCloud(null);
+          }
         }
       } else if (feedState.updatedAt > rTs) {
         await pushFeedToCloud();
@@ -6947,7 +7001,7 @@
       btn.addEventListener('click', async () => {
         const p = feedState.posts.find(x => x.id === btn.dataset.fack);
         if (!p) return;
-        let who = feedState.author;
+        let who = (feedState.author || '').trim();
         if (!who) {
           who = promptSetAuthor(true);
           if (!who) return;
@@ -6984,8 +7038,11 @@
       if (!txt) return;
       const p = feedState.posts.find(x => x.id === pid);
       if (!p) return;
-      let who = feedState.author;
-      if (!who) who = promptSetAuthor(true) || '총무';
+      let who = (feedState.author || '').trim();
+      if (!who) {
+        who = promptSetAuthor(true);
+        if (!who) return;
+      }
       if (!Array.isArray(p.comments)) p.comments = [];
       const nowTs = Date.now();
       p.comments.push({
@@ -7084,7 +7141,9 @@
   const CHAT_REACTION_EMOJIS = ['👍', '✅', '❤️', '😂', '👀', '🙏'];
 
   function getMsgReadList(msg) {
-    if (Array.isArray(msg.readBy)) return msg.readBy.filter(Boolean);
+    if (Array.isArray(msg.readBy)) {
+      return msg.readBy.filter(n => n && (n !== '총무' || msg.author === '총무'));
+    }
     return (msg.author && msg.author !== '시스템') ? [msg.author] : [];
   }
 
@@ -7315,8 +7374,11 @@
     const photo = feedState.draftChatPhoto;
     if (!text && !photo) return;
 
-    let author = feedState.author;
-    if (!author) author = promptSetAuthor(true) || '총무';
+    let author = (feedState.author || '').trim();
+    if (!author) {
+      author = promptSetAuthor(true);
+      if (!author) return;
+    }
 
     const nowTs = Date.now();
     feedState.chats.push({
@@ -7470,8 +7532,11 @@
       }
       const date = $('feedComposerDate').value || todayISO();
       const isTodo = $('feedComposerTodo').checked;
-      let author = feedState.author;
-      if (!author) author = promptSetAuthor(true) || '총무';
+      let author = (feedState.author || '').trim();
+      if (!author) {
+        author = promptSetAuthor(true);
+        if (!author) return;
+      }
 
       if (feedState.editingId) {
         const target = feedState.posts.find(x => x.id === feedState.editingId);
