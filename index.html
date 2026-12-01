@@ -9,7 +9,7 @@
   <link rel="manifest" href="/manifest.json">
   <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
   <link rel="apple-touch-icon" sizes="192x192" href="/icon-192.png">
-  <meta name="theme-color" content="#0f172a">
+  <meta name="theme-color" content="#1d4ed8">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -8097,8 +8097,8 @@
         if (reg && reg.showNotification) {
           await reg.showNotification(title, {
             body,
-            icon: '/icon-192.png',
-            badge: '/icon-192.png',
+            icon: '/notif-icon-192.png',
+            badge: '/badge-96.png',
             tag: 'moa-local-' + Date.now(),
             data: { url: '/?open=feed&tab=posts', tab: 'posts' }
           });
@@ -8106,7 +8106,7 @@
         }
       }
       if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
-        new Notification(title, { body, icon: '/icon-192.png' });
+        new Notification(title, { body, icon: '/notif-icon-192.png', badge: '/badge-96.png' });
       }
     } catch (e) {}
   }

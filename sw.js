@@ -1,11 +1,13 @@
-const CACHE_NAME = 'moa-counter-pwa-v5-push';
+const CACHE_NAME = 'moa-counter-pwa-v5-icon';
 const ASSETS = [
   '/',
   '/index.html',
   '/manifest.json',
   '/icon-192.png',
   '/icon-512.png',
-  '/icon-maskable-512.png'
+  '/icon-maskable-512.png',
+  '/notif-icon-192.png',
+  '/badge-96.png'
 ];
 
 self.addEventListener('install', (event) => {
@@ -42,7 +44,7 @@ self.addEventListener('fetch', (event) => {
   );
 });
 
-// Real Web Push handler (shows phone notification popup even when app is closed!)
+// Real Web Push handler (colorful rounded app icon + transparent speech-bubble badge!)
 self.addEventListener('push', (event) => {
   let payload = {
     title: '💬 모아스터디카페 새 알림',
@@ -67,8 +69,8 @@ self.addEventListener('push', (event) => {
 
   const options = {
     body: payload.body,
-    icon: '/icon-192.png',
-    badge: '/icon-192.png',
+    icon: '/notif-icon-192.png',
+    badge: '/badge-96.png',
     vibrate: [180, 70, 180],
     tag: payload.tag || 'moa-msg',
     renotify: true,
