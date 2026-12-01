@@ -2291,6 +2291,149 @@
       flex-shrink: 0;
     }
 
+  
+    /* ============================================================
+       v5.1 Chat Emoji Reactions & Read Receipts (이모티콘 공감 · 읽음 확인)
+       ============================================================ */
+    .chat-author-notice {
+      background: #fffbeb;
+      border: 1px solid #fcd34d;
+      color: #92400e;
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 11.5px;
+      font-weight: 700;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .chat-meta-actions {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .chat-react-open-btn {
+      border: 1px solid #cbd5e1;
+      background: rgba(255, 255, 255, 0.85);
+      border-radius: 999px;
+      padding: 1px 6px;
+      font-size: 12px;
+      line-height: 1.3;
+      cursor: pointer;
+      color: var(--slate);
+      transition: all 0.12s ease;
+    }
+    .chat-react-open-btn:hover, .chat-react-open-btn.active {
+      background: #eff6ff;
+      border-color: #60a5fa;
+      transform: scale(1.06);
+    }
+    .chat-reactions-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 4px;
+      margin-top: 4px;
+      max-width: 88%;
+    }
+    .chat-msg-row.mine .chat-reactions-bar {
+      justify-content: flex-end;
+    }
+    .chat-react-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: var(--navy);
+      border-radius: 999px;
+      padding: 2px 8px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
+      transition: all 0.12s ease;
+    }
+    .chat-react-pill:hover { border-color: #60a5fa; }
+    .chat-react-pill.reacted {
+      background: #eff6ff;
+      border-color: #2563eb;
+      color: #1d4ed8;
+    }
+    .chat-picker-bar {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: #ffffff;
+      border: 1.5px solid #93c5fd;
+      border-radius: 999px;
+      padding: 4px 7px;
+      margin-top: 5px;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.14);
+    }
+    .chat-picker-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 1.5px solid transparent;
+      background: transparent;
+      font-size: 17px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.1s ease, background 0.1s ease;
+    }
+    .chat-picker-btn:hover { background: #f1f5f9; transform: scale(1.15); }
+    .chat-picker-btn.picked { background: #dbeafe; border-color: #3b82f6; }
+
+    .chat-status-line {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 3px;
+      padding: 0 3px;
+      font-size: 10.5px;
+      font-weight: 700;
+    }
+    .chat-msg-row.mine .chat-status-line {
+      justify-content: flex-end;
+    }
+    .chat-read-text {
+      color: #1e40af;
+    }
+    .chat-read-text.unread {
+      color: #64748b;
+      font-weight: 600;
+    }
+    .chat-detail-toggle {
+      border: none;
+      background: transparent;
+      color: #475569;
+      font-size: 10.5px;
+      font-weight: 700;
+      text-decoration: underline;
+      cursor: pointer;
+      padding: 0;
+    }
+    .chat-detail-toggle:hover { color: var(--primary-dark); }
+    .chat-detail-box {
+      margin-top: 4px;
+      background: rgba(255, 255, 255, 0.94);
+      border: 1px solid #cbd5e1;
+      border-radius: 9px;
+      padding: 6px 9px;
+      font-size: 11px;
+      color: var(--slate);
+      line-height: 1.5;
+      max-width: 86%;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.07);
+    }
+
   </style>
 </head>
 <body>
@@ -3239,7 +3382,7 @@
           <ul class="rn-list">
             <li><strong>💬 상단 메신저 아이콘 & 빨간 숫자 알림(1):</strong> 새 인수인계·댓글·채팅이 올라오면 상단 <strong>💬 메신저</strong> 버튼에 빨간 숫자 배지가 뜨고, 어느 탭에서든 바로 확인할 수 있습니다.</li>
             <li><strong>📌 인수인계 (날짜별 타임라인 + 사진 첨부 + 가벼운 댓글):</strong> 글이 있는 날짜만 깔끔하게 묶어 보여주며, <code>결제·보류</code>, <code>재고·비품</code>, <code>경고·민원</code>, <code>시설·고장</code>, <code>공지·교대</code> 태그와 <strong>미처리 상단 고정</strong>, <strong>현장 사진 첨부(클릭 확대)</strong>, <strong>댓글</strong>을 지원합니다.</li>
-            <li><strong>💬 3인 직원 채팅방 (사진 전송):</strong> 사장님·총무님들이 실시간으로 대화하고 싱크대·분실물 등 현장 사진을 바로 공유할 수 있습니다.</li>
+            <li><strong>💬 3인 직원 채팅방 (사진 · 이모티콘 공감 · 읽음 확인):</strong> 실시간 대화·사진 공유와 함께 카톡처럼 <strong>👍·✅·❤️ 이모티콘 반응</strong>을 달고, <strong>누가 읽었는지</strong> 바로 확인할 수 있습니다.</li>
             <li><strong>🔔 휴대폰 알림 팝업 (Web Push):</strong> 메신저 상단 <strong>[🔔 알림 켜기]</strong>를 한 번 눌러두면, 다른 근무자가 인수인계·댓글·채팅을 보낼 때 <strong>휴대폰 상단 알림 팝업</strong>으로 바로 받아볼 수 있습니다.</li>
             <li><strong>📦 상단 [재고] 비품·소모품 알림판 추가 (사장님·총무 공유):</strong> 종이컵·차류·커피·간식 14종을 <code>충분 / 주문필요 / 품절 / 발주완료</code> 원터치로 관리합니다. 총무가 <code>주문필요·품절</code>을 누르면 사장님 폰 상단 <strong>📦 재고</strong>에 숫자가 즉시 뜨고, 주문할 목록을 한 번에 복사할 수 있습니다.</li>
             <li><strong>🕒 60일 자동 정리 & 실시간 동기화:</strong> 60일이 지난 인수인계·채팅·사진은 자동 삭제되어 항상 가볍게 유지됩니다.</li>
@@ -6245,6 +6388,8 @@
     draftPostPhotos: [], // compressed dataURLs (max 2)
     draftChatPhoto: '',  // single compressed dataURL
     openCommentPostIds: new Set(),
+    openChatPickerId: null,
+    openChatDetailId: null,
     author: '',
     lastReadPostsTs: 0,
     lastReadChatsTs: 0,
@@ -6408,7 +6553,11 @@
       feedState.author = clean;
       try { localStorage.setItem(FEED_AUTHOR_KEY, clean); } catch (e) {}
       updateFeedAuthorUI();
-      renderChatUI(false);
+      if ($('feedModal') && $('feedModal').classList.contains('open') && feedState.subTab === 'chat') {
+        recordChatReadReceipts(true);
+      } else {
+        renderChatUI(false);
+      }
       showToast(`근무자가 [${clean}]님으로 설정되었습니다.`);
       return clean;
     }
@@ -6493,14 +6642,20 @@
       const rTs = Number(remote.updatedAt) || 0;
       if (rTs > feedState.updatedAt && Array.isArray(remote.posts)) {
         const prevTotal = getUnreadPostsCount() + getUnreadChatsCount();
+        const prevChatLen = feedState.chats.length;
         feedState.posts = remote.posts;
         if (Array.isArray(remote.chats)) feedState.chats = remote.chats;
         saveFeedLocal(rTs);
 
         const isModalOpen = $('feedModal').classList.contains('open');
+        let recordedNewRead = false;
         if (isModalOpen) {
-          if (feedState.subTab === 'posts') markPostsRead();
-          else markChatsRead();
+          if (feedState.subTab === 'posts') {
+            markPostsRead();
+          } else {
+            markChatsRead();
+            recordedNewRead = recordChatReadReceipts(true);
+          }
         } else {
           updateUnreadBadge();
           const nextTotal = getUnreadPostsCount() + getUnreadChatsCount();
@@ -6512,7 +6667,10 @@
           }
         }
         renderFeedUI();
-        renderChatUI(isModalOpen && feedState.subTab === 'chat');
+        const hasNewChatMsg = feedState.chats.length > prevChatLen;
+        if (!recordedNewRead) {
+          renderChatUI(isModalOpen && feedState.subTab === 'chat' && hasNewChatMsg);
+        }
       } else if (feedState.updatedAt > rTs) {
         await pushFeedToCloud();
         return;
@@ -6922,22 +7080,97 @@
     });
   }
 
-  // ----- Staff Chat Room Rendering & Actions -----
+  // ----- Staff Chat Room Rendering & Actions (이모티콘 공감 + 읽음 확인) -----
+  const CHAT_REACTION_EMOJIS = ['👍', '✅', '❤️', '😂', '👀', '🙏'];
+
+  function getMsgReadList(msg) {
+    if (Array.isArray(msg.readBy)) return msg.readBy.filter(Boolean);
+    return (msg.author && msg.author !== '시스템') ? [msg.author] : [];
+  }
+
+  function recordChatReadReceipts(shouldPush = true) {
+    const me = (feedState.author || '').trim();
+    if (!me) return false;
+    let changed = false;
+    for (const msg of feedState.chats) {
+      if (!msg || msg.author === '시스템') continue;
+      if (!Array.isArray(msg.readBy)) {
+        msg.readBy = msg.author ? [msg.author] : [];
+      }
+      if (!msg.readBy.includes(me)) {
+        msg.readBy.push(me);
+        changed = true;
+      }
+    }
+    if (changed) {
+      saveFeedLocal(Date.now());
+      renderChatUI(false);
+      if (shouldPush) {
+        pushFeedToCloud(null);
+      }
+    }
+    return changed;
+  }
+
+  async function toggleChatReaction(msgId, emoji) {
+    const msg = feedState.chats.find(x => x.id === msgId);
+    if (!msg) return;
+    let me = (feedState.author || '').trim();
+    if (!me) {
+      me = promptSetAuthor(true);
+      if (!me) return;
+    }
+    if (!msg.reactions || typeof msg.reactions !== 'object') {
+      msg.reactions = {};
+    }
+    if (!Array.isArray(msg.reactions[emoji])) {
+      msg.reactions[emoji] = [];
+    }
+    const idx = msg.reactions[emoji].indexOf(me);
+    if (idx >= 0) {
+      msg.reactions[emoji].splice(idx, 1);
+      if (msg.reactions[emoji].length === 0) {
+        delete msg.reactions[emoji];
+      }
+    } else {
+      msg.reactions[emoji].push(me);
+    }
+    // Also mark as read if reacting
+    if (msg.author !== '시스템') {
+      if (!Array.isArray(msg.readBy)) msg.readBy = msg.author ? [msg.author] : [];
+      if (!msg.readBy.includes(me)) msg.readBy.push(me);
+    }
+    feedState.openChatPickerId = null;
+    saveFeedLocal(Date.now());
+    renderChatUI(false);
+    await pushFeedToCloud(null);
+  }
+
   function renderChatUI(scrollToBottom = false) {
     const area = $('chatMessagesArea');
     if (!area) return;
 
+    const prevScrollTop = area.scrollTop;
     const sorted = [...feedState.chats].sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
     if (!sorted.length) {
       area.innerHTML = `<div class="alert-box alert-blue" style="text-align:center;">아직 채팅 메시지가 없습니다. 아래에서 대화나 현장 사진을 올려보세요!</div>`;
       return;
     }
 
-    const myName = feedState.author || '';
+    const myName = (feedState.author || '').trim();
     let lastDate = '';
     const htmlParts = [
-      `<div style="font-size:11px; color:#475569; text-align:center; margin-bottom:8px; font-weight:700;">🕒 60일이 지난 채팅과 사진은 자동 삭제됩니다</div>`
+      `<div style="font-size:11px; color:#475569; text-align:center; margin-bottom:8px; font-weight:700;">🕒 60일이 지난 채팅과 사진은 자동 삭제됩니다 · 😊 버튼으로 공감 표시</div>`
     ];
+
+    if (!myName) {
+      htmlParts.push(`
+        <div class="chat-author-notice">
+          <span>👤 이름을 설정해야 <strong>누가 읽었는지</strong>와 <strong>이모티콘 공감</strong>이 내 이름으로 표시됩니다.</span>
+          <button type="button" class="btn btn-primary btn-sm" id="chatPromptNameBtn" style="min-height:28px; padding:3px 9px; font-size:11px;">이름 설정</button>
+        </div>
+      `);
+    }
 
     for (const msg of sorted) {
       const dk = msg.date || todayISO();
@@ -6949,10 +7182,57 @@
         lastDate = dk;
       }
       const isMine = myName && msg.author === myName;
+      const isSystem = msg.author === '시스템';
       const photoHtml = msg.photo
         ? `<img src="${msg.photo}" alt="채팅 사진" data-chat-lightbox="${msg.id}">`
         : '';
       const textHtml = msg.text ? `<div>${escapeHtml(msg.text)}</div>` : '';
+
+      // Reactions pills
+      const reactionsObj = (msg.reactions && typeof msg.reactions === 'object') ? msg.reactions : {};
+      const activeReactionEntries = Object.entries(reactionsObj).filter(([, arr]) => Array.isArray(arr) && arr.length > 0);
+      const reactionsHtml = activeReactionEntries.length
+        ? `<div class="chat-reactions-bar">${activeReactionEntries.map(([em, users]) => {
+            const iReacted = myName && users.includes(myName);
+            return `<button type="button" class="chat-react-pill ${iReacted ? 'reacted' : ''}" data-chat-react="${msg.id}" data-chat-emoji="${escapeHtml(em)}" title="${escapeHtml(em)} ${escapeHtml(users.join(', '))}"><span>${em}</span><span>${users.length}</span></button>`;
+          }).join('')}</div>`
+        : '';
+
+      // Emoji picker bar (when opened for this message)
+      const isPickerOpen = feedState.openChatPickerId === msg.id;
+      const pickerHtml = isPickerOpen
+        ? `<div class="chat-picker-bar">${CHAT_REACTION_EMOJIS.map(em => {
+            const picked = myName && Array.isArray(reactionsObj[em]) && reactionsObj[em].includes(myName);
+            return `<button type="button" class="chat-picker-btn ${picked ? 'picked' : ''}" data-chat-react="${msg.id}" data-chat-emoji="${em}" title="${em} 반응">${em}</button>`;
+          }).join('')}</div>`
+        : '';
+
+      // Read receipt line (who read this message, excluding sender)
+      let statusLineHtml = '';
+      let detailBoxHtml = '';
+      if (!isSystem) {
+        const readList = getMsgReadList(msg);
+        const otherReaders = readList.filter(n => n && n !== msg.author);
+        const readBadge = otherReaders.length > 0
+          ? `<span class="chat-read-text">✓ ${escapeHtml(otherReaders.join(', '))} 읽음</span>`
+          : `<span class="chat-read-text unread">안읽음</span>`;
+        const hasDetails = activeReactionEntries.length > 0 || otherReaders.length > 0;
+        const isDetailOpen = feedState.openChatDetailId === msg.id;
+        const detailToggleBtn = activeReactionEntries.length > 0
+          ? `<button type="button" class="chat-detail-toggle" data-chat-detail="${msg.id}">${isDetailOpen ? '접기' : '반응 보기'}</button>`
+          : '';
+        statusLineHtml = `<div class="chat-status-line">${readBadge}${detailToggleBtn}</div>`;
+
+        if (isDetailOpen && hasDetails) {
+          const readInfo = otherReaders.length > 0
+            ? `<div><strong>👁️ 읽음 (${otherReaders.length}):</strong> ${escapeHtml(otherReaders.join(', '))}</div>`
+            : `<div><strong>👁️ 읽음:</strong> 아직 확인한 사람이 없습니다.</div>`;
+          const reactInfo = activeReactionEntries.length > 0
+            ? activeReactionEntries.map(([em, users]) => `<div><strong>${em} (${users.length}):</strong> ${escapeHtml(users.join(', '))}</div>`).join('')
+            : '';
+          detailBoxHtml = `<div class="chat-detail-box">${readInfo}${reactInfo}</div>`;
+        }
+      }
 
       htmlParts.push(`
         <div class="chat-msg-row ${isMine ? 'mine' : ''}">
@@ -6960,15 +7240,27 @@
           <div class="chat-bubble-line">
             <div class="chat-bubble">${photoHtml}${textHtml}</div>
             <div class="chat-meta-col">
-              <button type="button" class="chat-del-btn" data-chat-del="${msg.id}" title="메시지 삭제">삭제</button>
+              <div class="chat-meta-actions">
+                <button type="button" class="chat-react-open-btn ${isPickerOpen ? 'active' : ''}" data-chat-picker="${msg.id}" title="이모티콘 달기">😊</button>
+                <button type="button" class="chat-del-btn" data-chat-del="${msg.id}" title="메시지 삭제">삭제</button>
+              </div>
               <span class="chat-time">${escapeHtml(msg.time || '')}</span>
             </div>
           </div>
+          ${reactionsHtml}
+          ${pickerHtml}
+          ${statusLineHtml}
+          ${detailBoxHtml}
         </div>
       `);
     }
 
     area.innerHTML = htmlParts.join('');
+
+    const promptBtn = $('chatPromptNameBtn');
+    if (promptBtn) {
+      promptBtn.addEventListener('click', () => promptSetAuthor(false));
+    }
 
     area.querySelectorAll('[data-chat-lightbox]').forEach(img => {
       img.addEventListener('click', () => {
@@ -6976,6 +7268,28 @@
         if (m && m.photo) {
           openImageLightbox(m.photo, `${m.author || '총무'} · ${m.date || ''} ${m.time || ''}`);
         }
+      });
+    });
+
+    area.querySelectorAll('[data-chat-picker]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const id = btn.dataset.chatPicker;
+        feedState.openChatPickerId = (feedState.openChatPickerId === id) ? null : id;
+        renderChatUI(false);
+      });
+    });
+
+    area.querySelectorAll('[data-chat-react]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        toggleChatReaction(btn.dataset.chatReact, btn.dataset.chatEmoji);
+      });
+    });
+
+    area.querySelectorAll('[data-chat-detail]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const id = btn.dataset.chatDetail;
+        feedState.openChatDetailId = (feedState.openChatDetailId === id) ? null : id;
+        renderChatUI(false);
       });
     });
 
@@ -6991,6 +7305,8 @@
 
     if (scrollToBottom) {
       setTimeout(() => { area.scrollTop = area.scrollHeight; }, 30);
+    } else {
+      area.scrollTop = prevScrollTop;
     }
   }
 
@@ -7010,6 +7326,8 @@
       author,
       text,
       photo,
+      readBy: [author],
+      reactions: {},
       createdAt: nowTs
     });
 
@@ -7045,7 +7363,13 @@
       renderFeedUI();
     } else {
       markChatsRead();
-      renderChatUI(true);
+      const recorded = recordChatReadReceipts(true);
+      if (!recorded) {
+        renderChatUI(true);
+      } else {
+        const area = $('chatMessagesArea');
+        if (area) setTimeout(() => { area.scrollTop = area.scrollHeight; }, 30);
+      }
     }
   }
 
