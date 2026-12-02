@@ -2434,6 +2434,86 @@
       box-shadow: 0 2px 6px rgba(15, 23, 42, 0.07);
     }
 
+  
+    /* ============================================================
+       v5.2 Tab 3 Refund Policy Selector Cards (적용 사유 안내 포함)
+       ============================================================ */
+    .t3-policy-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .t3-policy-card {
+      text-align: left;
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: 13px;
+      padding: 13px 14px;
+      cursor: pointer;
+      transition: all 0.14s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      box-shadow: var(--shadow);
+    }
+    .t3-policy-card:hover {
+      border-color: #93c5fd;
+      background: #f8fafc;
+    }
+    .t3-policy-card.active {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+    }
+    .t3-policy-card.active[data-t3policy="prorate"] {
+      border-color: var(--green);
+      background: #f0fdf4;
+      box-shadow: 0 0 0 3px rgba(21, 128, 61, 0.14);
+    }
+    .t3-policy-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .t3-policy-title {
+      font-size: 14px;
+      font-weight: 900;
+      color: var(--navy);
+      line-height: 1.3;
+    }
+    .t3-policy-reason {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--slate);
+      line-height: 1.45;
+    }
+    .t3-policy-card.active .t3-policy-reason {
+      color: #1e3a8a;
+    }
+    .t3-policy-card.active[data-t3policy="prorate"] .t3-policy-reason {
+      color: #14532d;
+    }
+    .t3-policy-formula {
+      font-size: 11.5px;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+    @media (max-width: 860px) {
+      .t3-policy-grid {
+        grid-template-columns: 1fr;
+        gap: 8px;
+      }
+      .t3-policy-card {
+        padding: 11px 12px;
+      }
+      .t3-policy-title {
+        font-size: 13.5px;
+      }
+    }
+
   </style>
 </head>
 <body>
@@ -2711,135 +2791,128 @@
 
     <!-- ==================== TAB 3: 독서실 환불 계산기 ==================== -->
     <section id="tab3" class="tab-panel">
-      <div class="seg-bar">
-        <button type="button" class="seg-btn active" data-t3mode="legal">법정 독서실 기준 (별표 4)</button>
-        <button type="button" class="seg-btn" data-t3mode="store">매장 일할 정산 (PDF 3p)</button>
-        <button type="button" class="seg-btn" data-t3mode="time">시간제 환불</button>
+      <!-- 2-Policy Selector with Clear Usage Reasons for Owner -->
+      <div class="t3-policy-grid" id="t3PolicyGrid">
+        <button type="button" class="t3-policy-card active" data-t3policy="posted">
+          <div class="t3-policy-top">
+            <span class="t3-policy-title">① 게시 1일 요금 공제 (1일 이용권 금액 기준)</span>
+            <span class="badge badge-blue">기본 · 가장 많이 사용</span>
+          </div>
+          <div class="t3-policy-reason">📌 적용 사유: 고객 개인 사정 · 단순 변심 중도 환불 시 (학원법 시행령 별표 4)</div>
+          <div class="t3-policy-formula">• 기간권: 좌석별 1일 이용권 정가 공제 &nbsp;|&nbsp; 시간제: 1회권 시간당 정가(1,250원) 공제</div>
+        </button>
+
+        <button type="button" class="t3-policy-card" data-t3policy="prorate">
+          <div class="t3-policy-top">
+            <span class="t3-policy-title">② 매장 일할 정산 (납부액 ÷ 이용기간)</span>
+            <span class="badge badge-green">매장 사정 · 고객 우대</span>
+          </div>
+          <div class="t3-policy-reason">📌 적용 사유: 매장 사정(시설 문제·폐업) · 감염병 격리 · 사장님 재량(고객 우대) 시</div>
+          <div class="t3-policy-formula">• 기간권: 납부액 ÷ 총 기간(1개월=30일) &nbsp;|&nbsp; 시간제: 납부액 ÷ 총 충전시간 비례 정산</div>
+        </button>
       </div>
 
       <div class="grid-2">
         <div>
-          <!-- Mode A: Legal -->
-          <div id="t3LegalCard" class="card">
+          <!-- Unified Tab 1-Style Pass Selector -->
+          <div class="card">
             <div class="card-title">
-              <span>법정 독서실 환불 입력</span>
-              <span class="badge badge-blue">학원법 시행령 별표4 (2020.3.31 현행)</span>
+              <span>이용권 카테고리 및 요금제 선택</span>
+              <span class="badge badge-blue" id="t3CardPolicyBadge">게시 1일 요금 기준</span>
             </div>
-            <div class="field">
-              <label for="t3LegalPreset">이용권 선택 (또는 아래 금액 직접 입력)</label>
-              <select id="t3LegalPreset" class="select"></select>
+            <div class="pill-row" id="t3CatPills">
+              <button type="button" class="pill-btn active" data-t3cat="singleRoom">고정석 1인실</button>
+              <button type="button" class="pill-btn" data-t3cat="vip">고정석 특실</button>
+              <button type="button" class="pill-btn" data-t3cat="multiRoom">고정석 다인실</button>
+              <button type="button" class="pill-btn" data-t3cat="freePeriod">기간제(자유석)</button>
+              <button type="button" class="pill-btn" data-t3cat="time">시간제(자유석)</button>
             </div>
-            <label class="check-box">
-              <input type="checkbox" id="t3LegalCash">
-              <div>
-                <div class="check-box-title">💵 현금 할인가로 납부한 건</div>
-                <div class="check-box-sub">체크 시 실제 납부액이 현금할인가로 자동 반영됩니다.</div>
-              </div>
-            </label>
-            <div class="form-row-3">
-              <div class="field">
-                <label for="t3LegalPaid">실제 납부액 (원)</label>
-                <input type="number" id="t3LegalPaid" class="input" step="1000" value="150000">
-              </div>
-              <div class="field">
-                <label for="t3LegalTotalDays">총 등록 기간 (일)</label>
-                <input type="number" id="t3LegalTotalDays" class="input" min="1" value="30">
-              </div>
-              <div class="field">
-                <label for="t3LegalDailyFee">게시 1일 요금 (원)</label>
-                <input type="number" id="t3LegalDailyFee" class="input" step="500" value="10000">
-              </div>
-            </div>
-            <div class="form-row-3">
-              <div class="field">
-                <label for="t3LegalStart">사용 시작일</label>
-                <input type="date" id="t3LegalStart" class="input">
-              </div>
-              <div class="field">
-                <label for="t3LegalCancel">환불 요청일</label>
-                <input type="date" id="t3LegalCancel" class="input">
-              </div>
-              <div class="field">
-                <label for="t3LegalUsedDays">사용 일수 (직접 수정 가능)</label>
-                <input type="number" id="t3LegalUsedDays" class="input" min="0" value="5">
-              </div>
-            </div>
+            <div class="preset-grid" id="t3PresetGrid"></div>
           </div>
 
-          <!-- Mode B: Store PDF 3p Daily Rate -->
-          <div id="t3StoreCard" class="card" style="display:none;">
+          <!-- Unified Input Card (Period vs Time automatically switches) -->
+          <div class="card">
             <div class="card-title">
-              <span>매장 일할 정산표 기준 (PDF 3페이지)</span>
-              <span class="badge badge-green">1개월=30일 · 원단위 절사</span>
+              <span id="t3InputCardTitle">이용 기간 및 실제 결제액 입력</span>
+              <span class="badge badge-slate" id="t3InputCardBadge">1개월=30일 · 원단위 절사</span>
             </div>
-            <div class="field">
-              <label for="t3StorePreset">매장 정산 기준표 선택</label>
-              <select id="t3StorePreset" class="select">
-                <option value="140000|4666|30|학생 정가 (모든 좌석)">학생 140,000원 (일기준금 4,666원)</option>
-                <option value="126000|4200|30|학생 10%할인 (모든 좌석)">학생 10%할인 126,000원 (일기준금 4,200원)</option>
-                <option value="160000|5333|30|성인 자유석·고정석">성인 자유석·고정석 160,000원 (일기준금 5,333원)</option>
-                <option value="144000|4800|30|성인 자유·고정 10%할인">성인 자유·고정 10%할인 144,000원 (일기준금 4,800원)</option>
-                <option value="180000|6000|30|성인 1인실">성인 1인실 180,000원 (일기준금 6,000원)</option>
-                <option value="162000|5400|30|성인 1인실 10%할인">성인 1인실 10%할인 162,000원 (일기준금 5,400원)</option>
-                <option value="35000|7000|5|학생 쿠폰 5일권">학생 쿠폰 5일권 35,000원 (일기준금 7,000원)</option>
-                <option value="70000|7000|10|학생 쿠폰 10일권">학생 쿠폰 10일권 70,000원 (일기준금 7,000원)</option>
-                <option value="50000|10000|5|성인 쿠폰 5일권">성인 쿠폰 5일권 50,000원 (일기준금 10,000원)</option>
-                <option value="90000|9000|10|성인 쿠폰 10일권">성인 쿠폰 10일권 90,000원 (일기준금 9,000원)</option>
-              </select>
-            </div>
-            <div class="form-row-3">
-              <div class="field">
-                <label for="t3StorePaid">실제 납부액 (원)</label>
-                <input type="number" id="t3StorePaid" class="input" value="140000">
-              </div>
-              <div class="field">
-                <label for="t3StoreDaily">일기준금 (원)</label>
-                <input type="number" id="t3StoreDaily" class="input" value="4666">
-              </div>
-              <div class="field">
-                <label for="t3StoreUsed">사용 일수 (일)</label>
-                <input type="number" id="t3StoreUsed" class="input" min="0" value="14">
-              </div>
-            </div>
-          </div>
 
-          <!-- Mode C: Time Pass Refund -->
-          <div id="t3TimeCard" class="card" style="display:none;">
-            <div class="card-title">
-              <span>시간제 이용권 환불 입력</span>
-              <span class="badge badge-amber">시간제 전용</span>
-            </div>
-            <div class="field">
-              <label for="t3TimePreset">시간제 이용권 선택</label>
-              <select id="t3TimePreset" class="select"></select>
-            </div>
-            <label class="check-box">
-              <input type="checkbox" id="t3TimeCash">
+            <label class="check-box" style="margin-top:0;">
+              <input type="checkbox" id="t3CashCheck">
               <div>
-                <div class="check-box-title">💵 현금 할인가로 납부한 건</div>
-                <div class="check-box-sub">10만원 이상 시간권(165시간·220시간) 현금 결제 시 자동 반영됩니다.</div>
+                <div class="check-box-title">💵 현금 할인가로 결제한 건</div>
+                <div class="check-box-sub">체크 시 모아 현금할인가 기준으로 실제 납부액과 단가가 자동 반영됩니다.</div>
               </div>
             </label>
-            <div class="form-row-3">
-              <div class="field">
-                <label for="t3TimePaid">실제 납부액 (원)</label>
-                <input type="number" id="t3TimePaid" class="input" value="85000">
+
+            <!-- Period Pass Inputs -->
+            <div id="t3PeriodInputs">
+              <div class="form-row-3">
+                <div class="field">
+                  <label for="t3Paid">실제 납부액 (원)</label>
+                  <input type="number" id="t3Paid" class="input" step="1000" value="150000">
+                </div>
+                <div class="field">
+                  <label for="t3TotalDays">총 이용 기간 (일)</label>
+                  <input type="number" id="t3TotalDays" class="input" min="1" value="30">
+                </div>
+                <div class="field" id="t3DailyFeeWrap">
+                  <label for="t3DailyFee">게시 1일 요금 (1일 이용권 금액)</label>
+                  <input type="number" id="t3DailyFee" class="input" step="500" value="10000">
+                </div>
+                <div class="field" id="t3DailyDispWrap" style="display:none;">
+                  <label for="t3DailyDisp">일일 금액 (납부액 ÷ 총 기간)</label>
+                  <input type="text" id="t3DailyDisp" class="input" readonly value="5,000원/일" style="background:#f8fafc; color:var(--primary-dark);">
+                </div>
               </div>
-              <div class="field">
-                <label for="t3TimeTotalH">총 충전 시간 (시간)</label>
-                <input type="number" id="t3TimeTotalH" class="input" min="1" value="100">
-              </div>
-              <div class="field">
-                <label for="t3TimeUsedH">사용한 시간 (시간)</label>
-                <input type="number" id="t3TimeUsedH" class="input" min="0" step="0.5" value="20">
+
+              <div class="form-row-3">
+                <div class="field">
+                  <label for="t3StartDate">사용 시작일</label>
+                  <input type="date" id="t3StartDate" class="input">
+                </div>
+                <div class="field">
+                  <label for="t3CancelDate">환불 요청일</label>
+                  <input type="date" id="t3CancelDate" class="input">
+                </div>
+                <div class="field">
+                  <label for="t3UsedDays">사용 일수 (직접 수정 가능)</label>
+                  <input type="number" id="t3UsedDays" class="input" min="0" value="5">
+                </div>
               </div>
             </div>
-            <div class="field">
-              <label for="t3TimeMethod">공제 산정 방식</label>
-              <select id="t3TimeMethod" class="select">
-                <option value="singleRate">1회권 정가 단가 공제 (자유석 1시간당 1,250원 기준)</option>
-                <option value="proRata">구매 단가 시간당 비례 공제 (납부액 ÷ 총시간 × 사용시간)</option>
-              </select>
+
+            <!-- Time Pass Inputs -->
+            <div id="t3TimeInputs" style="display:none;">
+              <div class="form-row-3">
+                <div class="field">
+                  <label for="t3TimePaid">실제 납부액 (원)</label>
+                  <input type="number" id="t3TimePaid" class="input" step="1000" value="85000">
+                </div>
+                <div class="field">
+                  <label for="t3TimeTotalH">총 충전 시간 (시간)</label>
+                  <input type="number" id="t3TimeTotalH" class="input" min="1" value="100">
+                </div>
+                <div class="field" id="t3TimePostedWrap">
+                  <label for="t3TimePostedRate">1회권 기준 시간당 공제 (원)</label>
+                  <input type="number" id="t3TimePostedRate" class="input" step="50" value="1250">
+                </div>
+                <div class="field" id="t3TimeProrateWrap" style="display:none;">
+                  <label for="t3TimeProrateDisp">시간당 구매 단가 (자동 산출)</label>
+                  <input type="text" id="t3TimeProrateDisp" class="input" readonly value="850원/시간" style="background:#f8fafc; color:var(--primary-dark);">
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="field">
+                  <label for="t3TimeUsedH">사용한 시간 (시간)</label>
+                  <input type="number" id="t3TimeUsedH" class="input" min="0" step="0.5" value="20">
+                </div>
+                <div class="field" style="display:flex; align-items:flex-end;">
+                  <div class="alert-box alert-blue" id="t3TimeRateHint" style="margin:0; width:100%; padding:8px 10px; font-size:11.5px;">
+                    자유석 1회권(2시간 2,500원) 기준 시간당 <strong>1,250원</strong> 공제
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
         </div>
@@ -2849,10 +2922,10 @@
           <div class="card">
             <div class="card-title">
               <span>환불 정산 결과</span>
-              <span class="badge badge-green" id="t3ModeTag">법정 독서실 기준</span>
+              <span class="badge badge-blue" id="t3ModeTag">게시 1일 요금 공제</span>
             </div>
-            <div class="result-hero green" id="t3Hero">
-              <div class="result-label">최종 환불 금액</div>
+            <div class="result-hero" id="t3Hero">
+              <div class="result-label" id="t3HeroLabel">최종 환불 금액</div>
               <div class="result-big" id="t3RefundAmt">0원</div>
               <div class="result-sub" id="t3RefundSub">공제액 및 적용 기준</div>
             </div>
@@ -4292,165 +4365,396 @@
   }
 
   // =========================================================
-  // 5. TAB 3: 독서실 환불 계산기
+  // 5. TAB 3: 독서실 환불 계산기 (게시 1일 요금 공제 / 매장 일할 정산 2대 방침 + 시간제 통합)
   // =========================================================
-  const t3State = { mode: 'legal' };
+  const POSTED_DAILY_LABELS = {
+    vip: '특실 1일권 정가',
+    singleRoom: '1인실 1일권 정가',
+    multiRoom: '다인실 1일권 정가',
+    freePeriod: '자유석 12시간 1회권 정가'
+  };
 
-  function populateT3Presets() {
-    $('t3LegalPreset').innerHTML = ALL_PERIOD_PASSES.map(x =>
-      `<option value="${x.id}">${x.name} (${x.unit}일 / ${won(x.price)})</option>`
-    ).join('');
-    $('t3LegalPreset').value = '1r_30';
+  const t3State = {
+    policy: 'posted',     // 'posted' (게시 1일 요금 공제) | 'prorate' (매장 일할 정산)
+    cat: 'singleRoom',    // 'singleRoom' | 'vip' | 'multiRoom' | 'freePeriod' | 'time'
+    selectedId: '1r_30'
+  };
 
-    $('t3TimePreset').innerHTML = DATA.time.map(x =>
-      `<option value="${x.id}">${x.name} (유효 ${x.validDays}일 / ${won(x.price)})</option>`
-    ).join('');
-    $('t3TimePreset').value = 't_100';
+  function fmtUnitRate(val) {
+    const num = Number(val) || 0;
+    if (Math.abs(num - Math.round(num)) < 0.05) {
+      return Math.round(num).toLocaleString('ko-KR') + '원';
+    }
+    return (Math.round(num * 10) / 10).toLocaleString('ko-KR', {
+      minimumFractionDigits: 1,
+      maximumFractionDigits: 1
+    }) + '원';
   }
 
-  function applyT3LegalPreset() {
-    const p = ALL_PERIOD_PASSES.find(x => x.id === $('t3LegalPreset').value) || DATA.singleRoom[3];
-    const cash = $('t3LegalCash').checked;
-    $('t3LegalPaid').value = cash ? getCashDiscountInfo(p.price).finalPrice : p.price;
-    $('t3LegalTotalDays').value = p.unit;
-    $('t3LegalDailyFee').value = POSTED_DAILY_FEE[p.cat] || 10000;
-    calcTab3();
+  function renderT3Presets() {
+    const items = DATA[t3State.cat] || DATA.singleRoom;
+    const cashOn = $('t3CashCheck').checked;
+    const isTime = t3State.cat === 'time';
+    const isPosted = t3State.policy === 'posted';
+
+    if (!items.some(x => x.id === t3State.selectedId)) {
+      const defItem = isTime
+        ? (items.find(x => x.id === 't_100') || items[0])
+        : (items.find(x => x.unit === 30) || items[0]);
+      t3State.selectedId = defItem.id;
+    }
+
+    $('t3CardPolicyBadge').textContent = isPosted
+      ? (isTime ? '1회권 시간당 정가 공제' : '1일 이용권 금액 기준')
+      : (isTime ? '시간당 구매단가 비례 정산' : '납부액 ÷ 이용기간 일할 정산');
+    $('t3CardPolicyBadge').className = isPosted ? 'badge badge-blue' : 'badge badge-green';
+
+    $('t3PresetGrid').innerHTML = items.map(item => {
+      const displayPrice = cashOn ? getCashDiscountInfo(item.price).finalPrice : item.price;
+      let metaStr = '';
+      if (isTime) {
+        if (isPosted) {
+          metaStr = `유효 ${item.validDays}일 · 시간당 1,250원 공제`;
+        } else {
+          const hr = displayPrice / item.unit;
+          const exact = Math.abs(hr - Math.round(hr)) < 0.05;
+          metaStr = `유효 ${item.validDays}일 · 시간당 ${exact ? '' : '약 '}${won(Math.round(hr))}`;
+        }
+      } else {
+        if (isPosted) {
+          const postedFee = POSTED_DAILY_FEE[t3State.cat] || 10000;
+          metaStr = `${item.unit}일 · 1일 공제 ${won(postedFee)}`;
+        } else {
+          const daily = displayPrice / item.unit;
+          const exact = Math.abs(daily - Math.round(daily)) < 0.05;
+          metaStr = `${item.unit}일 · 일 ${exact ? '' : '약 '}${won(Math.round(daily))}`;
+        }
+      }
+      return `
+        <button type="button" class="preset-card ${item.id === t3State.selectedId ? 'selected' : ''}" data-t3pid="${item.id}">
+          <div>
+            <div class="preset-name">${item.name}</div>
+            <div class="preset-meta">${metaStr}</div>
+          </div>
+          <div class="preset-price">${won(displayPrice)}</div>
+        </button>
+      `;
+    }).join('');
+
+    $('t3PresetGrid').querySelectorAll('.preset-card').forEach(btn => {
+      btn.addEventListener('click', () => {
+        t3State.selectedId = btn.dataset.t3pid;
+        renderT3Presets();
+        applyT3Preset();
+      });
+    });
   }
 
-  function applyT3StorePreset() {
-    const [paid, daily] = $('t3StorePreset').value.split('|');
-    $('t3StorePaid').value = Number(paid);
-    $('t3StoreDaily').value = Number(daily);
-    calcTab3();
+  function updateT3InputVisibility() {
+    const isTime = t3State.cat === 'time';
+    const isPosted = t3State.policy === 'posted';
+
+    $('t3PeriodInputs').style.display = isTime ? 'none' : 'block';
+    $('t3TimeInputs').style.display = isTime ? 'block' : 'none';
+
+    if (isTime) {
+      $('t3InputCardTitle').textContent = '시간제 이용 내역 및 결제액 입력';
+      $('t3InputCardBadge').textContent = isPosted ? '1회권 정가 단가 공제 · 원단위 절사' : '구매단가 비례 정산 · 원단위 절사';
+      $('t3TimePostedWrap').style.display = isPosted ? 'block' : 'none';
+      $('t3TimeProrateWrap').style.display = isPosted ? 'none' : 'block';
+      $('t3TimeRateHint').innerHTML = isPosted
+        ? '고객 변심 등 기본 환불: 자유석 1회권(2시간 2,500원) 기준 시간당 <strong>1,250원</strong> 공제'
+        : '매장 사정·우대 환불: <strong>실제 납부액 ÷ 총 충전시간</strong> 비례 정산 후 원단위 절사';
+    } else {
+      $('t3InputCardTitle').textContent = '이용 기간 및 실제 결제액 입력';
+      $('t3InputCardBadge').textContent = isPosted ? '1일 이용권 금액 기준 · 원단위 절사' : '1개월=30일 일할 · 원단위 절사';
+      $('t3DailyFeeWrap').style.display = isPosted ? 'block' : 'none';
+      $('t3DailyDispWrap').style.display = isPosted ? 'none' : 'block';
+    }
   }
 
-  function applyT3TimePreset() {
-    const p = DATA.time.find(x => x.id === $('t3TimePreset').value) || DATA.time[4];
-    const cash = $('t3TimeCash').checked;
-    $('t3TimePaid').value = cash ? getCashDiscountInfo(p.price).finalPrice : p.price;
-    $('t3TimeTotalH').value = p.unit;
+  function applyT3Preset() {
+    const items = DATA[t3State.cat] || DATA.singleRoom;
+    const item = items.find(x => x.id === t3State.selectedId) || items[0];
+    const cashOn = $('t3CashCheck').checked;
+    const paid = cashOn ? getCashDiscountInfo(item.price).finalPrice : item.price;
+
+    if (t3State.cat === 'time') {
+      $('t3TimePaid').value = paid;
+      $('t3TimeTotalH').value = item.unit;
+    } else {
+      $('t3Paid').value = paid;
+      $('t3TotalDays').value = item.unit;
+      $('t3DailyFee').value = POSTED_DAILY_FEE[t3State.cat] || 10000;
+    }
+    updateT3InputVisibility();
     calcTab3();
   }
 
   function calcTab3() {
-    if (t3State.mode === 'legal') {
-      const paid = Math.max(0, parseFloat($('t3LegalPaid').value) || 0);
-      const totalDays = Math.max(1, parseInt($('t3LegalTotalDays').value, 10) || 30);
-      const dailyFee = Math.max(0, parseFloat($('t3LegalDailyFee').value) || 0);
-      const usedDays = Math.max(0, parseInt($('t3LegalUsedDays').value, 10) || 0);
+    const items = DATA[t3State.cat] || DATA.singleRoom;
+    const preset = items.find(x => x.id === t3State.selectedId) || items[0];
+    const cashOn = $('t3CashCheck').checked;
+    const expectedPaid = cashOn ? getCashDiscountInfo(preset.price).finalPrice : preset.price;
+    const isPosted = t3State.policy === 'posted';
+    const isTime = t3State.cat === 'time';
 
-      let refund = 0, deduct = 0, ruleSummary = '';
-      if (usedDays === 0) {
-        refund = paid;
-        deduct = 0;
-        ruleSummary = '학습장소 사용 전: 이미 납부한 교습비등 전액 반환';
-      } else if (totalDays <= 30) {
-        // 1개월 이내
-        deduct = dailyFee * usedDays;
-        refund = Math.max(0, paid - deduct);
-        ruleSummary = `1개월 이내 기준 적용: 납부액(${won(paid)}) - [게시 1일 요금(${won(dailyFee)}) × ${usedDays}일]`;
-      } else {
-        // 1개월 초과 (30일 단위 월 분리)
-        const totalMonths = totalDays / 30;
-        const monthlyPaid = paid / totalMonths;
-        const fullElapsedMonths = Math.floor(usedDays / 30);
-        const daysInCurrentMonth = usedDays % 30;
-        const remainingFullMonths = Math.max(0, totalMonths - fullElapsedMonths - (daysInCurrentMonth > 0 ? 1 : 0));
+    updateT3InputVisibility();
 
-        if (usedDays >= totalDays) {
-          refund = 0;
-          deduct = paid;
-          ruleSummary = '등록 기간 경과로 반환 금액 없음';
+    const hero = $('t3Hero');
+    hero.className = isPosted ? 'result-hero' : 'result-hero green';
+
+    if (!isTime) {
+      // ==================== 기간권 (1인실 · 특실 · 다인실 · 자유석) ====================
+      const paid = Math.max(0, parseFloat($('t3Paid').value) || 0);
+      const totalDays = Math.max(1, parseInt($('t3TotalDays').value, 10) || 1);
+      const usedDays = Math.max(0, parseInt($('t3UsedDays').value, 10) || 0);
+      const clampedUsed = Math.min(usedDays, totalDays);
+      const remDays = Math.max(0, totalDays - clampedUsed);
+      const isEdited = (Math.round(paid) !== Math.round(expectedPaid)) || (totalDays !== preset.unit);
+      const passLabel = isEdited
+        ? `${preset.name} (직접 수정 · ${totalDays}일)`
+        : `${preset.name} (${totalDays}일)`;
+
+      if (isPosted) {
+        // ① 게시 1일 요금 공제 (1일 이용권 금액 기준 — 학원법 시행령 별표 4)
+        const dailyFee = Math.max(0, parseFloat($('t3DailyFee').value) || 0);
+        const dailySrcLabel = POSTED_DAILY_LABELS[t3State.cat] || '1일 이용권 정가';
+        let rawRefund = 0;
+        let ruleSummary = '';
+
+        if (usedDays === 0) {
+          rawRefund = paid;
+          ruleSummary = '학습장소 사용 전: 납부 금액 전액 반환';
+        } else if (totalDays <= 30) {
+          rawRefund = Math.max(0, paid - dailyFee * usedDays);
+          ruleSummary = `1개월 이내 기준: 납부액(${won(paid)}) - [1일 이용권 금액(${won(dailyFee)}) × ${usedDays}일]`;
         } else {
-          const curMonthRefund = daysInCurrentMonth > 0
-            ? Math.max(0, monthlyPaid - dailyFee * daysInCurrentMonth)
-            : 0;
-          const remMonthsRefund = monthlyPaid * remainingFullMonths;
-          refund = curMonthRefund + remMonthsRefund;
-          deduct = paid - refund;
-          ruleSummary = `1개월 초과 기준 적용: 해당 월 반환액(${won(curMonthRefund)}) + 나머지 ${remainingFullMonths.toFixed(1).replace('.0','')}개월 전액(${won(remMonthsRefund)})`;
+          const totalMonths = totalDays / 30;
+          const monthlyPaid = paid / totalMonths;
+          const fullElapsedMonths = Math.floor(usedDays / 30);
+          const daysInCurrentMonth = usedDays % 30;
+          const remainingFullMonths = Math.max(0, totalMonths - fullElapsedMonths - (daysInCurrentMonth > 0 ? 1 : 0));
+
+          if (usedDays >= totalDays) {
+            rawRefund = 0;
+            ruleSummary = '등록 기간 경과로 반환 금액 없음';
+          } else {
+            const curMonthRefund = daysInCurrentMonth > 0
+              ? Math.max(0, monthlyPaid - dailyFee * daysInCurrentMonth)
+              : 0;
+            const remMonthsRefund = monthlyPaid * remainingFullMonths;
+            rawRefund = curMonthRefund + remMonthsRefund;
+            ruleSummary = `1개월 초과 기준 (30일 단위 월 분리): 해당 월 잔여(${won(curMonthRefund)}) + 나머지 ${remainingFullMonths.toFixed(1).replace('.0', '')}개월 전액(${won(remMonthsRefund)})`;
+          }
         }
+
+        const rawRefundInt = Math.floor(rawRefund + 1e-6);
+        const finalRefund = usedDays === 0 ? rawRefundInt : Math.floor(rawRefundInt / 10) * 10;
+        const finalDeduct = Math.max(0, paid - finalRefund);
+
+        $('t3ModeTag').textContent = totalDays <= 30 ? '게시 1일 요금 공제 (1개월 이내)' : '게시 1일 요금 공제 (1개월 초과)';
+        $('t3ModeTag').className = 'badge badge-blue';
+        $('t3HeroLabel').textContent = '최종 환불 금액 (게시 1일 요금 공제)';
+        $('t3RefundAmt').textContent = won(finalRefund);
+        $('t3RefundSub').textContent = `공제 ${won(finalDeduct)} · 1일 이용권 ${won(dailyFee)} 기준 · 사용 ${usedDays}일 / 총 ${totalDays}일`;
+
+        const kvRows = [
+          ['적용 방침 / 사유', '게시 1일 요금 공제 (고객 개인 사정·변심)'],
+          ['선택 이용권', passLabel],
+          ['실제 납부액', cashOn && !isEdited ? `${won(paid)} (현금할인 적용)` : won(paid)],
+          ['게시 1일 요금 (1일 이용권)', `${won(dailyFee)} (${dailySrcLabel})`],
+          ['사용 / 잔여 일수', `${clampedUsed}일 사용 / ${remDays}일 잔여 (총 ${totalDays}일)`],
+          ['총 공제 금액', `-${won(finalDeduct)}`, 'color:var(--red);']
+        ];
+        if (usedDays > 0 && rawRefundInt !== finalRefund) {
+          kvRows.push(['환불액 (절사 전 → 원단위 절사)', `${won(rawRefundInt)} → ${won(finalRefund)}`, 'color:var(--primary-dark);']);
+        }
+        kvRows.push(['최종 환불 금액', won(finalRefund), 'color:var(--primary-dark); font-size:15px;']);
+        renderKv('t3KvList', kvRows);
+
+        $('t3RuleNote').className = 'alert-box alert-blue';
+        $('t3RuleNote').innerHTML = `<strong>① 게시 1일 요금 공제 (1일 이용권 금액 기준 · 별표 4):</strong><br>• <strong>언제 쓰나요?</strong> 고객 개인 사정·단순 변심으로 중도 포기할 때 (기본 원칙)<br>• <strong>계산 내역:</strong> ${ruleSummary}${usedDays > 0 && rawRefundInt !== finalRefund ? ' → 원단위 절사' : ''}`;
+
+        $('t3Script').textContent = [
+          `[모아스터디카페 환불 안내 (게시 1일 요금 공제)]`,
+          `• 적용 기준: 학원법 시행령 별표 4 — 1일 이용권 금액 기준 (${totalDays <= 30 ? '1개월 이내' : '1개월 초과'})`,
+          `• 이용권: ${passLabel} / 납부액: ${won(paid)}`,
+          `• 공제 기준: 1일 요금 ${won(dailyFee)} × 사용 ${usedDays}일 → 공제액 ${won(finalDeduct)}`,
+          `• 최종 환불 금액: ${won(finalRefund)}`
+        ].join('\n');
+
+      } else {
+        // ② 매장 일할 정산 (납부액 ÷ 총 이용기간, 원단위 절사)
+        const rawDaily = paid / totalDays;
+        $('t3DailyDisp').value = fmtUnitRate(rawDaily) + '/일';
+
+        let rawRefund = 0;
+        let rawRefundInt = 0;
+        let finalRefund = 0;
+        if (usedDays === 0) {
+          rawRefund = paid;
+          rawRefundInt = Math.floor(paid + 1e-6);
+          finalRefund = rawRefundInt;
+        } else if (usedDays >= totalDays) {
+          rawRefund = 0;
+          rawRefundInt = 0;
+          finalRefund = 0;
+        } else {
+          rawRefund = (paid * remDays) / totalDays;
+          rawRefundInt = Math.floor(rawRefund + 1e-6);
+          finalRefund = Math.floor(rawRefundInt / 10) * 10;
+        }
+        const finalDeduct = Math.max(0, paid - finalRefund);
+
+        $('t3ModeTag').textContent = '매장 일할 정산 (납부액 ÷ 기간)';
+        $('t3ModeTag').className = 'badge badge-green';
+        $('t3HeroLabel').textContent = '최종 환불 금액 (매장 일할 정산)';
+        $('t3RefundAmt').textContent = won(finalRefund);
+        $('t3RefundSub').textContent = `사용 ${clampedUsed}일 / 잔여 ${remDays}일 · 일 ${fmtUnitRate(rawDaily)} 기준 (원단위 절사)`;
+
+        const kvRows = [
+          ['적용 방침 / 사유', '매장 일할 정산 (매장 사정·격리·고객 우대)'],
+          ['선택 이용권', passLabel],
+          ['실제 납부액', cashOn && !isEdited ? `${won(paid)} (현금할인 적용)` : won(paid)],
+          ['일일 금액 (납부액 ÷ 총 기간)', `${fmtUnitRate(rawDaily)} / 일 (${won(paid)} ÷ ${totalDays}일)`],
+          ['사용 / 잔여 일수', `${clampedUsed}일 사용 / ${remDays}일 잔여 (총 ${totalDays}일)`],
+          ['사용 공제 금액', `-${won(finalDeduct)}`, 'color:var(--red);']
+        ];
+        if (usedDays > 0 && usedDays < totalDays && rawRefundInt !== finalRefund) {
+          kvRows.push(['환불액 (절사 전 → 원단위 절사)', `${won(rawRefundInt)} → ${won(finalRefund)}`, 'color:var(--primary-dark);']);
+        }
+        kvRows.push(['최종 환불 금액', won(finalRefund), 'color:var(--green); font-size:15px;']);
+        renderKv('t3KvList', kvRows);
+
+        $('t3RuleNote').className = 'alert-box alert-green';
+        $('t3RuleNote').innerHTML = `<strong>② 매장 일할 정산 (납부액 ÷ 이용기간):</strong><br>• <strong>언제 쓰나요?</strong> 매장 사정(시설 문제·폐업 등), 감염병 격리, 또는 사장님 재량으로 고객에게 유리하게 환불할 때<br>• <strong>계산 방식:</strong> 1개월=30일 기준으로 일일 금액 산출 후, 최종 환불액 원단위 절사 (예: 65,324원 → 65,320원)`;
+
+        const scriptLines = [
+          `[모아스터디카페 일할 정산 환불 안내]`,
+          `• 이용권: ${passLabel}`,
+          `• 납부 금액: ${won(paid)} (일일 금액 ${fmtUnitRate(rawDaily)})`,
+          `• 이용 현황: ${clampedUsed}일 사용 / ${remDays}일 잔여`,
+          `• 사용 공제: ${won(finalDeduct)}`
+        ];
+        if (usedDays > 0 && usedDays < totalDays && rawRefundInt !== finalRefund) {
+          scriptLines.push(`• 최종 환불 금액: ${won(finalRefund)} (절사 전 ${won(rawRefundInt)} → 원단위 절사)`);
+        } else {
+          scriptLines.push(`• 최종 환불 금액: ${won(finalRefund)} (원단위 절사 적용)`);
+        }
+        $('t3Script').textContent = scriptLines.join('\n');
       }
 
-      const finalRefund = floorUnit(refund);
-      $('t3ModeTag').textContent = totalDays <= 30 ? '법정 1개월 이내' : '법정 1개월 초과';
-      $('t3RefundAmt').textContent = won(finalRefund);
-      $('t3RefundSub').textContent = `공제 금액 ${won(paid - finalRefund)} · 사용 ${usedDays}일 / 총 ${totalDays}일`;
-
-      renderKv('t3KvList', [
-        ['실제 납부액', won(paid)],
-        ['게시 1일 요금', won(dailyFee)],
-        ['사용 일수', `${usedDays}일 (총 ${totalDays}일)`],
-        ['총 공제 금액', `-${won(paid - finalRefund)}`, 'color:var(--red);'],
-        ['최종 환불 금액', won(finalRefund), 'color:var(--green); font-size:15px;']
-      ]);
-      $('t3RuleNote').innerHTML = `<strong>적용 규정 (학원법 시행령 별표 4, 2020.3.31 개정 현행):</strong><br>${ruleSummary}`;
-      $('t3Script').textContent = [
-        `[모아스터디카페 독서실 환불 안내]`,
-        `• 적용 기준: 학원법 시행령 별표 4 (${totalDays <= 30 ? '1개월 이내' : '1개월 초과'})`,
-        `• 실제 납부액: ${won(paid)} / 사용 일수: ${usedDays}일`,
-        `• 공제 금액: ${won(paid - finalRefund)}`,
-        `• 최종 환불 금액: ${won(finalRefund)}`
-      ].join('\n');
-
-    } else if (t3State.mode === 'store') {
-      const paid = Math.max(0, parseFloat($('t3StorePaid').value) || 0);
-      const daily = Math.max(0, parseFloat($('t3StoreDaily').value) || 0);
-      const used = Math.max(0, parseInt($('t3StoreUsed').value, 10) || 0);
-      // PDF page 3 rule: 원단위 절사 (10원 단위 내림)
-      const rawUsedCost = daily * used;
-      const usedCost = Math.floor(rawUsedCost / 10) * 10;
-      const refund = Math.max(0, paid - usedCost);
-
-      $('t3ModeTag').textContent = '매장 일할 정산 (PDF 3p)';
-      $('t3RefundAmt').textContent = won(refund);
-      $('t3RefundSub').textContent = `사용금액 ${won(usedCost)} 공제 (원단위 절사 적용)`;
-
-      renderKv('t3KvList', [
-        ['실제 납부액', won(paid)],
-        ['적용 일기준금', won(daily)],
-        ['사용 일수', `${used}일`],
-        ['사용금액 (절사 전 → 후)', `${won(rawUsedCost)} → ${won(usedCost)}`, 'color:var(--red);'],
-        ['최종 환불 금액', won(refund), 'color:var(--green); font-size:15px;']
-      ]);
-      $('t3RuleNote').innerHTML = `<strong>매장 정산 기준 (PDF 3페이지):</strong> 1개월은 30일 기준이며, 사용일수 정산 후 <strong>원단위 금액은 절사(10원 단위)</strong>합니다. (예: 4,666 × 14일 = 65,324 → 65,320원)`;
-      $('t3Script').textContent = [
-        `[모아스터디카페 일할 정산 환불 안내]`,
-        `• 납부 금액: ${won(paid)}`,
-        `• 사용 공제: ${won(daily)} × ${used}일 = ${won(usedCost)} (원단위 절사)`,
-        `• 최종 환불 금액: ${won(refund)}`
-      ].join('\n');
-
     } else {
+      // ==================== 시간제(자유석) — 선택한 방침에 따라 자동 적용 ====================
       const paid = Math.max(0, parseFloat($('t3TimePaid').value) || 0);
       const totalH = Math.max(1, parseFloat($('t3TimeTotalH').value) || 1);
       const usedH = Math.max(0, parseFloat($('t3TimeUsedH').value) || 0);
-      const method = $('t3TimeMethod').value;
+      const clampedUsedH = Math.min(usedH, totalH);
+      const remH = Math.max(0, Math.round((totalH - clampedUsedH) * 10) / 10);
+      const isEdited = (Math.round(paid) !== Math.round(expectedPaid)) || (totalH !== preset.unit);
+      const passLabel = isEdited
+        ? `${preset.name} (직접 수정 · ${totalH}시간)`
+        : `${preset.name} (유효 ${preset.validDays}일)`;
 
-      const hourlyRate = method === 'singleRate' ? 1250 : (paid / totalH);
-      const deduct = floorUnit(hourlyRate * usedH);
-      const refund = Math.max(0, paid - deduct);
+      if (isPosted) {
+        // ① 게시 1회권 정가 단가 공제 (자유석 2시간 2,500원 = 시간당 1,250원)
+        const hourlyRate = Math.max(0, parseFloat($('t3TimePostedRate').value) || 0);
+        const rawRefund = usedH === 0 ? paid : Math.max(0, paid - hourlyRate * usedH);
+        const rawRefundInt = Math.floor(rawRefund + 1e-6);
+        const finalRefund = usedH === 0 ? rawRefundInt : Math.floor(rawRefundInt / 10) * 10;
+        const finalDeduct = Math.max(0, paid - finalRefund);
 
-      $('t3ModeTag').textContent = '시간제 환불';
-      $('t3RefundAmt').textContent = won(refund);
-      $('t3RefundSub').textContent = `사용 ${usedH}시간 / 총 ${totalH}시간 (잔여 ${Math.max(0, totalH - usedH)}시간)`;
+        $('t3ModeTag').textContent = '시간제 · 1회권 정가 공제';
+        $('t3ModeTag').className = 'badge badge-blue';
+        $('t3HeroLabel').textContent = '최종 환불 금액 (1회권 정가 단가 공제)';
+        $('t3RefundAmt').textContent = won(finalRefund);
+        $('t3RefundSub').textContent = `사용 ${usedH}시간 / 총 ${totalH}시간 · 시간당 ${won(hourlyRate)} 공제`;
 
-      renderKv('t3KvList', [
-        ['실제 납부액', won(paid)],
-        ['적용 시간당 공제 단가', `${won(hourlyRate)} / 시간`],
-        ['사용 / 잔여 시간', `${usedH}시간 사용 / ${Math.max(0, totalH - usedH)}시간 잔여`],
-        ['공제 금액', `-${won(deduct)}`, 'color:var(--red);'],
-        ['최종 환불 금액', won(refund), 'color:var(--green); font-size:15px;']
-      ]);
-      $('t3RuleNote').innerHTML = method === 'singleRate'
-        ? `<strong>1회권 정가 단가 공제:</strong> 자유석 1회권 기본 단가(2시간 2,500원 = 시간당 1,250원) 기준으로 사용 시간을 공제합니다.`
-        : `<strong>구매 단가 비례 공제:</strong> 납부액을 총 충전 시간으로 나눈 시간당 단가로 사용 시간을 공제합니다.`;
-      $('t3Script').textContent = [
-        `[모아스터디카페 시간제 환불 안내]`,
-        `• 납부 금액: ${won(paid)} (총 ${totalH}시간)`,
-        `• 사용 시간: ${usedH}시간 / 공제액: ${won(deduct)}`,
-        `• 최종 환불 금액: ${won(refund)}`
-      ].join('\n');
+        const kvRows = [
+          ['적용 방침 / 사유', '1회권 정가 공제 (고객 개인 사정·변심)'],
+          ['선택 이용권', passLabel],
+          ['실제 납부액', cashOn && !isEdited ? `${won(paid)} (현금할인 적용)` : won(paid)],
+          ['1회권 기준 시간당 공제 단가', `${won(hourlyRate)} / 시간 (자유석 2시간 2,500원 기준)`],
+          ['사용 / 잔여 시간', `${usedH}시간 사용 / ${remH}시간 잔여 (총 ${totalH}시간)`],
+          ['공제 금액', `-${won(finalDeduct)}`, 'color:var(--red);']
+        ];
+        if (usedH > 0 && rawRefundInt !== finalRefund) {
+          kvRows.push(['환불액 (절사 전 → 원단위 절사)', `${won(rawRefundInt)} → ${won(finalRefund)}`, 'color:var(--primary-dark);']);
+        }
+        kvRows.push(['최종 환불 금액', won(finalRefund), 'color:var(--primary-dark); font-size:15px;']);
+        renderKv('t3KvList', kvRows);
+
+        $('t3RuleNote').className = 'alert-box alert-blue';
+        $('t3RuleNote').innerHTML = `<strong>① 시간제 · 1회 이용권 정가 공제:</strong><br>• <strong>언제 쓰나요?</strong> 고객 개인 사정·단순 변심으로 시간제 중도 환불 시<br>• <strong>계산 방식:</strong> 자유석 1회권 정가(2시간 2,500원 = 시간당 ${won(hourlyRate)}) × 사용 시간 공제 후 원단위 절사`;
+
+        $('t3Script').textContent = [
+          `[모아스터디카페 시간제 환불 안내 (1회권 정가 기준)]`,
+          `• 이용권: ${passLabel} / 납부액: ${won(paid)}`,
+          `• 공제 기준: 1회권 시간당 ${won(hourlyRate)} × 사용 ${usedH}시간 = ${won(finalDeduct)}`,
+          `• 최종 환불 금액: ${won(finalRefund)}`
+        ].join('\n');
+
+      } else {
+        // ② 매장 일할(비례) 정산: 실제 납부액 ÷ 총 충전 시간
+        const rawHourly = paid / totalH;
+        $('t3TimeProrateDisp').value = fmtUnitRate(rawHourly) + '/시간';
+
+        let rawRefund = 0;
+        let rawRefundInt = 0;
+        let finalRefund = 0;
+        if (usedH === 0) {
+          rawRefund = paid;
+          rawRefundInt = Math.floor(paid + 1e-6);
+          finalRefund = rawRefundInt;
+        } else if (usedH >= totalH) {
+          rawRefund = 0;
+          rawRefundInt = 0;
+          finalRefund = 0;
+        } else {
+          rawRefund = (paid * (totalH - usedH)) / totalH;
+          rawRefundInt = Math.floor(rawRefund + 1e-6);
+          finalRefund = Math.floor(rawRefundInt / 10) * 10;
+        }
+        const finalDeduct = Math.max(0, paid - finalRefund);
+
+        $('t3ModeTag').textContent = '시간제 · 구매단가 비례 정산';
+        $('t3ModeTag').className = 'badge badge-green';
+        $('t3HeroLabel').textContent = '최종 환불 금액 (구매단가 비례 정산)';
+        $('t3RefundAmt').textContent = won(finalRefund);
+        $('t3RefundSub').textContent = `사용 ${clampedUsedH}시간 / 잔여 ${remH}시간 · 시간당 ${fmtUnitRate(rawHourly)} (원단위 절사)`;
+
+        const kvRows = [
+          ['적용 방침 / 사유', '구매단가 비례 정산 (매장 사정·격리·고객 우대)'],
+          ['선택 이용권', passLabel],
+          ['실제 납부액', cashOn && !isEdited ? `${won(paid)} (현금할인 적용)` : won(paid)],
+          ['시간당 구매 단가 (납부액 ÷ 총 시간)', `${fmtUnitRate(rawHourly)} / 시간 (${won(paid)} ÷ ${totalH}시간)`],
+          ['사용 / 잔여 시간', `${clampedUsedH}시간 사용 / ${remH}시간 잔여 (총 ${totalH}시간)`],
+          ['사용 공제 금액', `-${won(finalDeduct)}`, 'color:var(--red);']
+        ];
+        if (usedH > 0 && usedH < totalH && rawRefundInt !== finalRefund) {
+          kvRows.push(['환불액 (절사 전 → 원단위 절사)', `${won(rawRefundInt)} → ${won(finalRefund)}`, 'color:var(--primary-dark);']);
+        }
+        kvRows.push(['최종 환불 금액', won(finalRefund), 'color:var(--green); font-size:15px;']);
+        renderKv('t3KvList', kvRows);
+
+        $('t3RuleNote').className = 'alert-box alert-green';
+        $('t3RuleNote').innerHTML = `<strong>② 시간제 · 매장 비례 정산 (납부액 ÷ 총 시간):</strong><br>• <strong>언제 쓰나요?</strong> 매장 사정, 감염병 격리, 또는 사장님 재량으로 고객에게 유리하게 환불할 때<br>• <strong>계산 방식:</strong> 실제 납부액 ÷ 총 충전시간으로 사용분 정산 후 최종 환불액 원단위 절사`;
+
+        const scriptLines = [
+          `[모아스터디카페 시간제 비례 정산 환불 안내]`,
+          `• 이용권: ${passLabel}`,
+          `• 납부 금액: ${won(paid)} (시간당 ${fmtUnitRate(rawHourly)})`,
+          `• 이용 현황: ${clampedUsedH}시간 사용 / ${remH}시간 잔여`,
+          `• 사용 공제: ${won(finalDeduct)}`
+        ];
+        if (usedH > 0 && usedH < totalH && rawRefundInt !== finalRefund) {
+          scriptLines.push(`• 최종 환불 금액: ${won(finalRefund)} (절사 전 ${won(rawRefundInt)} → 원단위 절사)`);
+        } else {
+          scriptLines.push(`• 최종 환불 금액: ${won(finalRefund)} (원단위 절사 적용)`);
+        }
+        $('t3Script').textContent = scriptLines.join('\n');
+      }
     }
   }
 
@@ -8485,11 +8789,11 @@
 
     // Default dates
     const today = todayISO();
-    ['t1StartDate', 't2ChangeDate', 't3LegalCancel', 't4PStartDate', 't4TStartDate'].forEach(id => {
+    ['t1StartDate', 't2ChangeDate', 't3CancelDate', 't4PStartDate', 't4TStartDate'].forEach(id => {
       $(id).value = today;
     });
     $('t2StartDate').value = addDays(today, -10);
-    $('t3LegalStart').value = addDays(today, -5);
+    $('t3StartDate').value = addDays(today, -5);
 
     // Tab navigation (desktop + mobile)
     document.querySelectorAll('.nav-tab, .m-tab').forEach(btn => {
@@ -8598,37 +8902,34 @@
     $('t2CopyBtn').addEventListener('click', () => copyText($('t2Script').textContent));
 
     // TAB 3 events
-    populateT3Presets();
-    document.querySelectorAll('[data-t3mode]').forEach(btn => {
+    $('t3PolicyGrid').querySelectorAll('[data-t3policy]').forEach(btn => {
       btn.addEventListener('click', () => {
-        t3State.mode = btn.dataset.t3mode;
-        document.querySelectorAll('[data-t3mode]').forEach(b => b.classList.toggle('active', b === btn));
-        $('t3LegalCard').style.display = t3State.mode === 'legal' ? 'block' : 'none';
-        $('t3StoreCard').style.display = t3State.mode === 'store' ? 'block' : 'none';
-        $('t3TimeCard').style.display = t3State.mode === 'time' ? 'block' : 'none';
+        t3State.policy = btn.dataset.t3policy;
+        $('t3PolicyGrid').querySelectorAll('[data-t3policy]').forEach(b => b.classList.toggle('active', b === btn));
+        renderT3Presets();
         calcTab3();
       });
     });
-    $('t3LegalPreset').addEventListener('change', applyT3LegalPreset);
-    $('t3LegalCash').addEventListener('change', applyT3LegalPreset);
-    ['t3LegalStart', 't3LegalCancel'].forEach(id => {
+    $('t3CatPills').querySelectorAll('.pill-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        t3State.cat = btn.dataset.t3cat;
+        $('t3CatPills').querySelectorAll('.pill-btn').forEach(b => b.classList.toggle('active', b === btn));
+        renderT3Presets();
+        applyT3Preset();
+      });
+    });
+    $('t3CashCheck').addEventListener('change', () => {
+      renderT3Presets();
+      applyT3Preset();
+    });
+    ['t3StartDate', 't3CancelDate'].forEach(id => {
       $(id).addEventListener('change', () => {
-        $('t3LegalUsedDays').value = Math.max(0, diffDays($('t3LegalStart').value, $('t3LegalCancel').value));
+        $('t3UsedDays').value = Math.max(0, diffDays($('t3StartDate').value, $('t3CancelDate').value));
         calcTab3();
       });
     });
-    ['t3LegalPaid', 't3LegalTotalDays', 't3LegalDailyFee', 't3LegalUsedDays'].forEach(id => {
+    ['t3Paid', 't3TotalDays', 't3DailyFee', 't3UsedDays', 't3TimePaid', 't3TimeTotalH', 't3TimePostedRate', 't3TimeUsedH'].forEach(id => {
       $(id).addEventListener('input', calcTab3);
-    });
-    $('t3StorePreset').addEventListener('change', applyT3StorePreset);
-    ['t3StorePaid', 't3StoreDaily', 't3StoreUsed'].forEach(id => {
-      $(id).addEventListener('input', calcTab3);
-    });
-    $('t3TimePreset').addEventListener('change', applyT3TimePreset);
-    $('t3TimeCash').addEventListener('change', applyT3TimePreset);
-    ['t3TimePaid', 't3TimeTotalH', 't3TimeUsedH', 't3TimeMethod'].forEach(id => {
-      $(id).addEventListener('input', calcTab3);
-      $(id).addEventListener('change', calcTab3);
     });
     $('t3CopyBtn').addEventListener('click', () => copyText($('t3Script').textContent));
 
@@ -8688,7 +8989,8 @@
     renderT1Presets();
     calcTab1();
     syncT2PricesFromPreset(true);
-    applyT3LegalPreset();
+    renderT3Presets();
+    applyT3Preset();
     populateT4Period();
     populateT4Time();
     buildPriceModal();
