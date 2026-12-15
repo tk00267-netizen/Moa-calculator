@@ -1,9 +1,17 @@
-// Vercel Serverless Function (v5.0): Web Push Subscription & Auto-VAPID Manager
-// Stores VAPID keys & device push subscriptions securely in Upstash Redis (Zero manual key setup!)
+// Vercel Serverless Function (v5.2): Web Push + Store PIN (2486) + Owner Auth + Staff Roster
+// Stores VAPID keys, device subscriptions (with role: owner|staff), owner PIN, and staff roster in Upstash Redis
+
+const crypto = require('crypto');
 
 const VAPID_REDIS_KEY = 'moa_counter_vapid_v5';
 const SUBS_REDIS_KEY = 'moa_counter_push_subs_v5';
+const OWNER_PIN_REDIS_KEY = 'moa_counter_owner_pin_v52';
+const STAFF_ROSTER_REDIS_KEY = 'moa_counter_staff_roster_v52';
 const VAPID_SUBJECT = 'mailto:moa-counter-app@example.com';
+
+const DEFAULT_APP_PIN = '2486';
+const DEFAULT_OWNER_PIN = '2486';
+const DEFAULT_STAFF_ROSTER = ['사장님', '총무1', '총무2'];
 
 let webpush = null;
 try {
@@ -67,6 +75,34 @@ async function redisSetJson(creds, key, obj) {
   await redisCommand(creds, ['SET', key, JSON.stringify(obj)]);
 }
 
+function getAppPin() {
+  return String(process.env.APP_PIN || DEFAULT_APP_PIN).trim();
+}
+
+async function getOwnerPinInfo(creds) {
+  if (process.env.OWNER_PIN && String(process.env.OWNER_PIN).trim()) {
+    return { pin: String(process.env.OWNER_PIN).trim(), source: 'env', customized: true };
+  }
+  const saved = await redisGetJson(creds, OWNER_PIN_REDIS_KEY);
+  if (saved && saved.pin) {
+    const p = String(saved.pin).trim();
+    return { pin: p, source: 'redis', customized: p !== DEFAULT_OWNER_PIN };
+  }
+  return { pin: DEFAULT_OWNER_PIN, source: 'default', customized: false };
+}
+
+function makeOwnerToken(pin) {
+  return crypto.createHash('sha256').update(`moa-owner-v52:${pin}`).digest('hex').slice(0, 32);
+}
+
+async function getStaffRoster(creds) {
+  const saved = await redisGetJson(creds, STAFF_ROSTER_REDIS_KEY);
+  if (saved && Array.isArray(saved.list) && saved.list.length > 0) {
+    return saved.list;
+  }
+  return [...DEFAULT_STAFF_ROSTER];
+}
+
 async function getOrCreateVapidKeys(creds) {
   if (process.env.VAPID_PUBLIC_KEY && process.env.VAPID_PRIVATE_KEY) {
     return {
@@ -100,19 +136,30 @@ module.exports = async function handler(req, res) {
     return res.status(200).json({
       configured: false,
       webPushAvailable: !!webpush,
+      staffRoster: DEFAULT_STAFF_ROSTER,
       message: 'Upstash Redis not connected.'
     });
   }
 
   try {
     if (req.method === 'GET') {
-      const vapid = await getOrCreateVapidKeys(creds);
-      const subs = (await redisGetJson(creds, SUBS_REDIS_KEY)) || [];
+      const [vapid, subsRaw, ownerPinInfo, staffRoster] = await Promise.all([
+        getOrCreateVapidKeys(creds),
+        redisGetJson(creds, SUBS_REDIS_KEY),
+        getOwnerPinInfo(creds),
+        getStaffRoster(creds)
+      ]);
+      const subs = Array.isArray(subsRaw) ? subsRaw : [];
+      const ownerSubscriberCount = subs.filter(x => x && x.role === 'owner' && x.subscription && x.subscription.endpoint).length;
       return res.status(200).json({
         configured: true,
         webPushAvailable: !!webpush,
         publicKey: vapid ? vapid.publicKey : null,
-        subscriberCount: Array.isArray(subs) ? subs.length : 0
+        subscriberCount: subs.length,
+        ownerSubscriberCount,
+        ownerPinCustomized: ownerPinInfo.customized,
+        ownerPinLockedByEnv: ownerPinInfo.source === 'env',
+        staffRoster
       });
     }
 
@@ -120,6 +167,103 @@ module.exports = async function handler(req, res) {
       let body = req.body;
       if (typeof body === 'string') body = JSON.parse(body);
       const action = (body && body.action) || 'subscribe';
+
+      // 1. Store Access PIN verification (4-digit default 2486)
+      if (action === 'verify_access') {
+        const inputPin = String(body.pin || '').trim();
+        if (inputPin === getAppPin()) {
+          return res.status(200).json({ ok: true });
+        }
+        return res.status(200).json({ ok: false, error: '매장 암호가 올바르지 않습니다.' });
+      }
+
+      // 2. Owner PIN verification (grants ownerToken & upgrades device subscription role to 'owner')
+      if (action === 'verify_owner') {
+        const inputPin = String(body.pin || '').trim();
+        const ownerPinInfo = await getOwnerPinInfo(creds);
+        if (inputPin !== ownerPinInfo.pin) {
+          return res.status(200).json({ ok: false, error: '사장님 인증 암호가 올바르지 않습니다.' });
+        }
+        const ownerToken = makeOwnerToken(ownerPinInfo.pin);
+        const deviceId = String(body.deviceId || '').slice(0, 64);
+        let subs = (await redisGetJson(creds, SUBS_REDIS_KEY)) || [];
+        if (Array.isArray(subs) && deviceId) {
+          let changed = false;
+          subs = subs.map(x => {
+            if (x && x.deviceId === deviceId) {
+              changed = true;
+              return { ...x, role: 'owner', author: String(body.author || x.author || '').slice(0, 20), updatedAt: Date.now() };
+            }
+            return x;
+          });
+          if (changed) await redisSetJson(creds, SUBS_REDIS_KEY, subs);
+        }
+        const ownerSubscriberCount = Array.isArray(subs)
+          ? subs.filter(x => x && x.role === 'owner' && x.subscription && x.subscription.endpoint).length
+          : 0;
+        return res.status(200).json({
+          ok: true,
+          ownerToken,
+          ownerPinCustomized: ownerPinInfo.customized,
+          ownerPinLockedByEnv: ownerPinInfo.source === 'env',
+          ownerSubscriberCount
+        });
+      }
+
+      // 3. Revoke Owner Mode on this device
+      if (action === 'revoke_owner') {
+        const deviceId = String(body.deviceId || '').slice(0, 64);
+        let subs = (await redisGetJson(creds, SUBS_REDIS_KEY)) || [];
+        if (Array.isArray(subs) && deviceId) {
+          subs = subs.map(x => (x && x.deviceId === deviceId ? { ...x, role: 'staff', updatedAt: Date.now() } : x));
+          await redisSetJson(creds, SUBS_REDIS_KEY, subs);
+        }
+        return res.status(200).json({ ok: true });
+      }
+
+      // 4. Change Owner PIN (only authenticated owner; stored in Redis unless locked by Vercel env)
+      if (action === 'change_owner_pin') {
+        const ownerPinInfo = await getOwnerPinInfo(creds);
+        if (ownerPinInfo.source === 'env') {
+          return res.status(200).json({
+            ok: false,
+            error: 'Vercel 환경변수(OWNER_PIN)로 고정되어 있습니다. Vercel 설정에서 변경해 주세요.'
+          });
+        }
+        const validToken = makeOwnerToken(ownerPinInfo.pin);
+        const passedToken = String(body.ownerToken || '');
+        const passedCurrentPin = String(body.currentPin || '').trim();
+        if (passedToken !== validToken && passedCurrentPin !== ownerPinInfo.pin) {
+          return res.status(200).json({ ok: false, error: '현재 사장님 인증이 필요합니다.' });
+        }
+        const newPin = String(body.newPin || '').trim();
+        if (!/^\d{4,8}$/.test(newPin)) {
+          return res.status(200).json({ ok: false, error: '새 암호는 숫자 4~8자리로 입력해 주세요.' });
+        }
+        await redisSetJson(creds, OWNER_PIN_REDIS_KEY, { pin: newPin, updatedAt: Date.now() });
+        return res.status(200).json({
+          ok: true,
+          ownerToken: makeOwnerToken(newPin),
+          ownerPinCustomized: newPin !== DEFAULT_OWNER_PIN
+        });
+      }
+
+      // 5. Save Staff Roster (shared selectable worker buttons across all devices)
+      if (action === 'save_roster') {
+        const rawList = Array.isArray(body.list) ? body.list : [];
+        const cleaned = [];
+        for (const item of rawList) {
+          const name = String(item || '').trim().slice(0, 12);
+          if (name && !cleaned.includes(name) && cleaned.length < 12) {
+            cleaned.push(name);
+          }
+        }
+        if (!cleaned.length) cleaned.push(...DEFAULT_STAFF_ROSTER);
+        await redisSetJson(creds, STAFF_ROSTER_REDIS_KEY, { list: cleaned, updatedAt: Date.now() });
+        return res.status(200).json({ ok: true, staffRoster: cleaned });
+      }
+
+      // 6. Push Subscription Management
       let subs = (await redisGetJson(creds, SUBS_REDIS_KEY)) || [];
       if (!Array.isArray(subs)) subs = [];
 
@@ -130,16 +274,24 @@ module.exports = async function handler(req, res) {
         }
         const deviceId = String(body.deviceId || '').slice(0, 64) || ('dev_' + Date.now());
         const author = String(body.author || '').slice(0, 20);
-        // Replace existing entry for same endpoint or same deviceId
+
+        // Verify ownerToken if device claims role === 'owner'
+        const ownerPinInfo = await getOwnerPinInfo(creds);
+        const validToken = makeOwnerToken(ownerPinInfo.pin);
+        const isValidOwner = body.role === 'owner' && String(body.ownerToken || '') === validToken;
+        const role = isValidOwner ? 'owner' : 'staff';
+
         subs = subs.filter(x => x && x.subscription && x.subscription.endpoint !== sub.endpoint && x.deviceId !== deviceId);
         subs.push({
           deviceId,
           author,
+          role,
           subscription: sub,
           updatedAt: Date.now()
         });
         await redisSetJson(creds, SUBS_REDIS_KEY, subs);
-        return res.status(200).json({ ok: true, subscriberCount: subs.length });
+        const ownerSubscriberCount = subs.filter(x => x && x.role === 'owner').length;
+        return res.status(200).json({ ok: true, role, subscriberCount: subs.length, ownerSubscriberCount });
       }
 
       if (action === 'unsubscribe') {
@@ -171,13 +323,25 @@ module.exports = async function handler(req, res) {
         if (!target || !target.subscription) {
           return res.status(404).json({ ok: false, error: '먼저 [휴대폰 알림 켜기]를 눌러주세요.' });
         }
-        const payload = JSON.stringify({
-          title: '🔔 모아스터디카페 알림 테스트',
-          body: '휴대폰 알림 팝업이 정상 작동합니다! 이제 새 메신저 글·채팅이 오면 바로 알려드려요.',
-          tab: 'chat',
-          url: '/?open=feed&tab=chat',
-          tag: 'moa-test-' + Date.now()
-        });
+        const isInvTest = body.testType === 'inv';
+        const payload = JSON.stringify(
+          isInvTest
+            ? {
+                title: '📦 [사장님 재고 알림 테스트]',
+                body: '재고가 부족하거나 품절되면 이 기기로 바로 알림 팝업이 도착합니다!',
+                open: 'inv',
+                url: '/?open=inv',
+                tag: 'moa-inv-test-' + Date.now()
+              }
+            : {
+                title: '🔔 모아스터디카페 알림 테스트',
+                body: '휴대폰 알림 팝업이 정상 작동합니다! 이제 새 메신저 글·채팅이 오면 바로 알려드려요.',
+                open: 'feed',
+                tab: 'chat',
+                url: '/?open=feed&tab=chat',
+                tag: 'moa-test-' + Date.now()
+              }
+        );
         await webpush.sendNotification(target.subscription, payload, { TTL: 60, urgency: 'high' });
         return res.status(200).json({ ok: true, sent: 1 });
       }

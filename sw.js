@@ -1,4 +1,4 @@
-const CACHE_NAME = 'moa-counter-pwa-v5-icon';
+const CACHE_NAME = 'moa-counter-pwa-v5.3';
 const ASSETS = [
   '/',
   '/index.html',
@@ -44,11 +44,12 @@ self.addEventListener('fetch', (event) => {
   );
 });
 
-// Real Web Push handler (colorful rounded app icon + transparent speech-bubble badge!)
+// Real Web Push handler (supports Messenger + Owner Inventory Alerts)
 self.addEventListener('push', (event) => {
   let payload = {
     title: '💬 모아스터디카페 새 알림',
-    body: '새로운 메신저 소식이 도착했습니다.',
+    body: '새로운 소식이 도착했습니다.',
+    open: 'feed',
     tab: 'posts',
     url: '/?open=feed&tab=posts',
     tag: 'moa-msg'
@@ -67,16 +68,22 @@ self.addEventListener('push', (event) => {
     } catch (e2) {}
   }
 
+  const openTarget = payload.open === 'inv' ? 'inv' : 'feed';
+  const defaultUrl = openTarget === 'inv'
+    ? '/?open=inv'
+    : `/?open=feed&tab=${payload.tab || 'posts'}`;
+
   const options = {
     body: payload.body,
     icon: '/notif-icon-192.png',
     badge: '/badge-96.png',
     vibrate: [180, 70, 180],
-    tag: payload.tag || 'moa-msg',
+    tag: payload.tag || (openTarget === 'inv' ? 'moa-inv' : 'moa-msg'),
     renotify: true,
     requireInteraction: false,
     data: {
-      url: payload.url || `/?open=feed&tab=${payload.tab || 'posts'}`,
+      open: openTarget,
+      url: payload.url || defaultUrl,
       tab: payload.tab || 'posts'
     }
   };
@@ -86,18 +93,23 @@ self.addEventListener('push', (event) => {
   );
 });
 
-// Tap notification popup -> focus existing app window or open straight into Messenger
+// Tap notification popup -> open Inventory or Messenger directly
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
   const data = event.notification.data || {};
-  const targetUrl = data.url || '/?open=feed&tab=posts';
+  const openTarget = data.open === 'inv' ? 'inv' : 'feed';
+  const targetUrl = data.url || (openTarget === 'inv' ? '/?open=inv' : '/?open=feed&tab=posts');
   const targetTab = data.tab || 'posts';
 
   event.waitUntil(
     clients.matchAll({ type: 'window', includeUncontrolled: true }).then((windowClients) => {
       for (const client of windowClients) {
         if (client.url && 'focus' in client) {
-          client.postMessage({ type: 'OPEN_FEED', tab: targetTab });
+          if (openTarget === 'inv') {
+            client.postMessage({ type: 'OPEN_INV' });
+          } else {
+            client.postMessage({ type: 'OPEN_FEED', tab: targetTab });
+          }
           return client.focus();
         }
       }

@@ -1,5 +1,5 @@
-// Vercel Serverless Function (v5.0): Real-time Cloud Sync for Handover Posts & Staff Chat + Web Push Dispatch
-// Automatic 60-day KST retention cleanup + sends real phone push popup to other subscribed devices on new message
+// Vercel Serverless Function (v5.2): Real-time Conflict-Free Merge Sync for Handover Posts & Staff Chat + Web Push
+// Automatic 60-day KST retention cleanup + merges concurrent posts/comments/chats/readBy/reactions safely
 
 const FEED_REDIS_KEY = 'moa_counter_feed_v5';
 const VAPID_REDIS_KEY = 'moa_counter_vapid_v5';
@@ -95,6 +95,104 @@ async function redisGetJson(creds, key) {
   }
 }
 
+function mergeComments(remoteCmts, incomingCmts, deletedCommentSet) {
+  const map = new Map();
+  for (const c of (Array.isArray(remoteCmts) ? remoteCmts : [])) {
+    if (c && c.id && !deletedCommentSet.has(c.id)) map.set(c.id, c);
+  }
+  for (const c of (Array.isArray(incomingCmts) ? incomingCmts : [])) {
+    if (c && c.id && !deletedCommentSet.has(c.id)) map.set(c.id, c);
+  }
+  return Array.from(map.values()).sort((a, b) => (Number(a.createdAt) || 0) - (Number(b.createdAt) || 0));
+}
+
+function mergePosts(remotePosts, incomingPosts, deletedPostSet, deletedCommentSet, meta) {
+  const map = new Map();
+  for (const p of (Array.isArray(remotePosts) ? remotePosts : [])) {
+    if (p && p.id && !deletedPostSet.has(p.id)) map.set(p.id, p);
+  }
+  const actor = String((meta && meta.actor) || '').trim();
+  const touchedPostId = String((meta && meta.touchedPostId) || '');
+
+  for (const inc of (Array.isArray(incomingPosts) ? incomingPosts : [])) {
+    if (!inc || !inc.id || deletedPostSet.has(inc.id)) continue;
+    const rem = map.get(inc.id);
+    if (!rem) {
+      map.set(inc.id, {
+        ...inc,
+        comments: mergeComments([], inc.comments, deletedCommentSet)
+      });
+      continue;
+    }
+    const remTs = Number(rem.updatedAt || rem.createdAt) || 0;
+    const incTs = Number(inc.updatedAt || inc.createdAt) || 0;
+    const base = incTs >= remTs ? { ...rem, ...inc } : { ...inc, ...rem };
+
+    // Always merge comments cleanly from both sides
+    base.comments = mergeComments(rem.comments, inc.comments, deletedCommentSet);
+
+    // Merge acks cleanly (preserve other users' acks, honor actor's toggle if touched)
+    const remAcks = Array.isArray(rem.acks) ? rem.acks : [];
+    const incAcks = Array.isArray(inc.acks) ? inc.acks : [];
+    const ackSet = new Set([...remAcks, ...incAcks]);
+    if (actor && touchedPostId === inc.id) {
+      if (incAcks.includes(actor)) ackSet.add(actor);
+      else ackSet.delete(actor);
+    }
+    base.acks = Array.from(ackSet).filter(Boolean);
+
+    map.set(inc.id, base);
+  }
+
+  return Array.from(map.values()).sort((a, b) => (Number(b.createdAt) || 0) - (Number(a.createdAt) || 0));
+}
+
+function mergeChats(remoteChats, incomingChats, deletedChatSet, meta) {
+  const map = new Map();
+  for (const c of (Array.isArray(remoteChats) ? remoteChats : [])) {
+    if (c && c.id && !deletedChatSet.has(c.id)) map.set(c.id, c);
+  }
+  const actor = String((meta && meta.actor) || '').trim();
+  const touchedChatId = String((meta && meta.touchedChatId) || '');
+
+  for (const inc of (Array.isArray(incomingChats) ? incomingChats : [])) {
+    if (!inc || !inc.id || deletedChatSet.has(inc.id)) continue;
+    const rem = map.get(inc.id);
+    if (!rem) {
+      map.set(inc.id, inc);
+      continue;
+    }
+    const merged = { ...rem, ...inc };
+
+    // Union readBy so concurrent readers never erase each other
+    const remRead = Array.isArray(rem.readBy) ? rem.readBy : (rem.author && rem.author !== '시스템' ? [rem.author] : []);
+    const incRead = Array.isArray(inc.readBy) ? inc.readBy : (inc.author && inc.author !== '시스템' ? [inc.author] : []);
+    merged.readBy = Array.from(new Set([...remRead, ...incRead])).filter(n => n && (n !== '총무' || merged.author === '총무'));
+
+    // Merge reactions per emoji cleanly
+    const remReacts = (rem.reactions && typeof rem.reactions === 'object') ? rem.reactions : {};
+    const incReacts = (inc.reactions && typeof inc.reactions === 'object') ? inc.reactions : {};
+    const allEmojis = new Set([...Object.keys(remReacts), ...Object.keys(incReacts)]);
+    const mergedReacts = {};
+    for (const em of allEmojis) {
+      const rArr = Array.isArray(remReacts[em]) ? remReacts[em] : [];
+      const iArr = Array.isArray(incReacts[em]) ? incReacts[em] : [];
+      const uSet = new Set([...rArr, ...iArr]);
+      if (actor && touchedChatId === inc.id) {
+        if (iArr.includes(actor)) uSet.add(actor);
+        else uSet.delete(actor);
+      }
+      const finalArr = Array.from(uSet).filter(n => n && (n !== '총무' || merged.author === '총무'));
+      if (finalArr.length > 0) mergedReacts[em] = finalArr;
+    }
+    merged.reactions = mergedReacts;
+
+    map.set(inc.id, merged);
+  }
+
+  return Array.from(map.values()).sort((a, b) => (Number(a.createdAt) || 0) - (Number(b.createdAt) || 0));
+}
+
 async function dispatchWebPush(creds, notifyEvent) {
   if (!webpush || !notifyEvent || typeof notifyEvent !== 'object') {
     return { sent: 0, total: 0 };
@@ -121,6 +219,7 @@ async function dispatchWebPush(creds, notifyEvent) {
     const payload = JSON.stringify({
       title: String(notifyEvent.title || '💬 모아스터디카페 새 메신저').slice(0, 80),
       body: String(notifyEvent.body || '새로운 내용이 등록되었습니다.').slice(0, 140),
+      open: 'feed',
       tab,
       url: `/?open=feed&tab=${tab}`,
       tag: `moa-${tab}-${Date.now()}`
@@ -198,12 +297,46 @@ module.exports = async function handler(req, res) {
       if (!body || !Array.isArray(body.posts)) {
         return res.status(400).json({ configured: true, ok: false, error: 'Invalid payload' });
       }
-      const pRes = pruneExpiredItems(body.posts);
-      const cRes = pruneExpiredItems(Array.isArray(body.chats) ? body.chats : []);
+
+      const existing = (await redisGetJson(creds, FEED_REDIS_KEY)) || {};
+      const deletedPostIds = Array.from(new Set([
+        ...(Array.isArray(existing.deletedPostIds) ? existing.deletedPostIds : []),
+        ...(Array.isArray(body.deletedPostIds) ? body.deletedPostIds : [])
+      ])).slice(-200);
+      const deletedChatIds = Array.from(new Set([
+        ...(Array.isArray(existing.deletedChatIds) ? existing.deletedChatIds : []),
+        ...(Array.isArray(body.deletedChatIds) ? body.deletedChatIds : [])
+      ])).slice(-300);
+      const deletedCommentIds = Array.from(new Set([
+        ...(Array.isArray(existing.deletedCommentIds) ? existing.deletedCommentIds : []),
+        ...(Array.isArray(body.deletedCommentIds) ? body.deletedCommentIds : [])
+      ])).slice(-300);
+
+      const mergedPostsRaw = mergePosts(
+        existing.posts,
+        body.posts,
+        new Set(deletedPostIds),
+        new Set(deletedCommentIds),
+        body.mergeMeta
+      );
+      const mergedChatsRaw = mergeChats(
+        existing.chats,
+        body.chats,
+        new Set(deletedChatIds),
+        body.mergeMeta
+      );
+
+      const pRes = pruneExpiredItems(mergedPostsRaw);
+      const cRes = pruneExpiredItems(mergedChatsRaw);
+      const nowTs = Math.max(Number(existing.updatedAt) || 0, Number(body.updatedAt) || 0, Date.now());
+
       const payload = {
         posts: pRes.cleaned,
         chats: cRes.cleaned,
-        updatedAt: Number(body.updatedAt) || Date.now()
+        deletedPostIds,
+        deletedChatIds,
+        deletedCommentIds,
+        updatedAt: nowTs
       };
       await redisCommand(creds, ['SET', FEED_REDIS_KEY, JSON.stringify(payload)]);
 
@@ -219,7 +352,8 @@ module.exports = async function handler(req, res) {
         prunedChats: cRes.removed,
         pushSent: pushResult.sent,
         pushTargets: pushResult.total,
-        updatedAt: payload.updatedAt
+        updatedAt: payload.updatedAt,
+        data: payload
       });
     }
 

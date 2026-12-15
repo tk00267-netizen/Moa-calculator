@@ -1,10 +1,9 @@
-// Vercel Serverless Function: Real-time Cloud Sync for MOA Blacklist & Notes
+// Vercel Serverless Function (v5.2): Conflict-Free Merge Sync for MOA Blacklist & Notes
 // Zero external npm dependencies (uses Node.js built-in fetch + Upstash Redis REST API)
 
 const REDIS_KEY = 'moa_counter_blacklist_v3';
 
 function getRedisCredentials() {
-  // 1. Standard Vercel Marketplace (Upstash Redis) & Vercel KV env vars
   const directPairs = [
     ['UPSTASH_REDIS_REST_URL', 'UPSTASH_REDIS_REST_TOKEN'],
     ['KV_REST_API_URL', 'KV_REST_API_TOKEN'],
@@ -15,9 +14,7 @@ function getRedisCredentials() {
       return { url: process.env[uKey], token: process.env[tKey] };
     }
   }
-  // 2. Custom prefix fallback (e.g., MOA_KV_REST_API_URL / MOA_KV_REST_API_TOKEN)
-  const keys = Object.keys(process.env);
-  for (const k of keys) {
+  for (const k of Object.keys(process.env)) {
     if (k.endsWith('_REST_URL') || k.endsWith('_REST_API_URL')) {
       const prefix = k.replace(/_REST_API_URL$|_REST_URL$/, '');
       const tokenKey = process.env[`${prefix}_REST_TOKEN`]
@@ -47,13 +44,42 @@ async function redisCommand(creds, commandArray) {
   return response.json();
 }
 
+async function redisGetJson(creds, key) {
+  const res = await redisCommand(creds, ['GET', key]);
+  if (!res || !res.result) return null;
+  try {
+    return typeof res.result === 'string' ? JSON.parse(res.result) : res.result;
+  } catch (e) {
+    return null;
+  }
+}
+
+function mergeMembers(remoteMembers, incomingMembers, deletedSet) {
+  const map = new Map();
+  for (const m of (Array.isArray(remoteMembers) ? remoteMembers : [])) {
+    if (m && m.id && !deletedSet.has(m.id)) map.set(m.id, m);
+  }
+  for (const m of (Array.isArray(incomingMembers) ? incomingMembers : [])) {
+    if (!m || !m.id || deletedSet.has(m.id)) continue;
+    const existing = map.get(m.id);
+    if (!existing) {
+      map.set(m.id, m);
+    } else {
+      const exTs = Number(existing.updatedAt) || 0;
+      const inTs = Number(m.updatedAt) || 0;
+      if (inTs >= exTs) {
+        map.set(m.id, m);
+      }
+    }
+  }
+  return Array.from(map.values());
+}
+
 module.exports = async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
   res.setHeader('Content-Type', 'application/json; charset=utf-8');
 
-  if (req.method === 'OPTIONS') {
-    return res.status(200).end();
-  }
+  if (req.method === 'OPTIONS') return res.status(200).end();
 
   const creds = getRedisCredentials();
   if (!creds) {
@@ -65,45 +91,61 @@ module.exports = async function handler(req, res) {
 
   try {
     if (req.method === 'GET') {
-      const data = await redisCommand(creds, ['GET', REDIS_KEY]);
-      if (!data || !data.result) {
-        return res.status(200).json({
-          configured: true,
-          empty: true,
-          data: null
-        });
+      const parsed = await redisGetJson(creds, REDIS_KEY);
+      if (!parsed) {
+        return res.status(200).json({ configured: true, empty: true, data: null });
       }
-      let parsed = null;
-      try {
-        parsed = typeof data.result === 'string' ? JSON.parse(data.result) : data.result;
-      } catch (e) {
-        parsed = null;
-      }
-      return res.status(200).json({
-        configured: true,
-        empty: !parsed,
-        data: parsed
-      });
+      return res.status(200).json({ configured: true, empty: false, data: parsed });
     }
 
     if (req.method === 'POST') {
       let body = req.body;
-      if (typeof body === 'string') {
-        body = JSON.parse(body);
-      }
+      if (typeof body === 'string') body = JSON.parse(body);
       if (!body || !Array.isArray(body.members)) {
         return res.status(400).json({ configured: true, ok: false, error: 'Invalid payload' });
       }
-      const payload = {
-        members: body.members,
-        notes: typeof body.notes === 'string' ? body.notes : '',
-        updatedAt: Number(body.updatedAt) || Date.now()
-      };
+
+      const existing = (await redisGetJson(creds, REDIS_KEY)) || {};
+      let payload;
+
+      if (body.forceReplace === true) {
+        payload = {
+          members: body.members,
+          notes: typeof body.notes === 'string' ? body.notes : '',
+          notesUpdatedAt: Number(body.notesUpdatedAt) || Date.now(),
+          deletedIds: [],
+          updatedAt: Math.max(Number(existing.updatedAt) || 0, Number(body.updatedAt) || 0, Date.now())
+        };
+      } else {
+        const mergedDeleted = Array.from(new Set([
+          ...(Array.isArray(existing.deletedIds) ? existing.deletedIds : []),
+          ...(Array.isArray(body.deletedIds) ? body.deletedIds : [])
+        ])).slice(-200);
+        const deletedSet = new Set(mergedDeleted);
+
+        const mergedMembers = mergeMembers(existing.members, body.members, deletedSet);
+        const exNotesTs = Number(existing.notesUpdatedAt) || 0;
+        const inNotesTs = Number(body.notesUpdatedAt) || 0;
+        const finalNotes = (inNotesTs >= exNotesTs && typeof body.notes === 'string')
+          ? body.notes
+          : (typeof existing.notes === 'string' ? existing.notes : (typeof body.notes === 'string' ? body.notes : ''));
+        const finalNotesTs = Math.max(exNotesTs, inNotesTs);
+
+        payload = {
+          members: mergedMembers,
+          notes: finalNotes,
+          notesUpdatedAt: finalNotesTs,
+          deletedIds: mergedDeleted,
+          updatedAt: Math.max(Number(existing.updatedAt) || 0, Number(body.updatedAt) || 0, Date.now())
+        };
+      }
+
       await redisCommand(creds, ['SET', REDIS_KEY, JSON.stringify(payload)]);
       return res.status(200).json({
         configured: true,
         ok: true,
-        updatedAt: payload.updatedAt
+        updatedAt: payload.updatedAt,
+        data: payload
       });
     }
 

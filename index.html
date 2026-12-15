@@ -2514,27 +2514,455 @@
       }
     }
 
+  
+    /* ============================================================
+       v5.2 Store PIN Lock, Settings Modal, Staff Roster & Single-Pass Time Calc
+       ============================================================ */
+    .pin-lock-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: linear-gradient(155deg, #0f172a 0%, #1e3a8a 60%, #1d4ed8 100%);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+    .pin-lock-overlay.open { display: flex; }
+    .pin-lock-card {
+      width: 100%;
+      max-width: 340px;
+      background: #ffffff;
+      border-radius: 20px;
+      padding: 24px 20px 20px;
+      text-align: center;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.42);
+    }
+    .pin-lock-logo {
+      width: 52px;
+      height: 52px;
+      border-radius: 15px;
+      margin: 0 auto 10px;
+      background: linear-gradient(135deg, #0f172a 0%, #1d4ed8 100%);
+      color: #fff;
+      font-size: 16px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 6px 16px rgba(29, 78, 216, 0.3);
+    }
+    .pin-dots {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      margin: 16px 0 8px;
+    }
+    .pin-dot {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      border: 2px solid #cbd5e1;
+      background: #f8fafc;
+      transition: all 0.12s ease;
+    }
+    .pin-dot.filled {
+      background: #1d4ed8;
+      border-color: #1d4ed8;
+      transform: scale(1.1);
+    }
+    .pin-dot.err {
+      background: #ef4444;
+      border-color: #ef4444;
+    }
+    .pin-err-msg {
+      min-height: 18px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--red);
+      margin-bottom: 10px;
+    }
+    .pin-keypad {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 4px;
+    }
+    .pin-key {
+      min-height: 50px;
+      border-radius: 12px;
+      border: 1.5px solid #e2e8f0;
+      background: #f8fafc;
+      color: var(--navy);
+      font-size: 20px;
+      font-weight: 800;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: all 0.1s ease;
+    }
+    .pin-key:active { background: #dbeafe; transform: scale(0.96); }
+    .pin-key.fn { font-size: 14px; font-weight: 800; color: var(--slate); background: #f1f5f9; }
+    .pin-key.ok { background: var(--primary); border-color: var(--primary); color: #fff; font-size: 15px; }
+
+    /* Compact Header Settings Button & Owner Crown Indicator */
+    .hdr-settings-btn {
+      position: relative;
+      background: rgba(255,255,255,0.18);
+      border-color: rgba(255,255,255,0.34);
+    }
+    .hdr-settings-btn.is-owner {
+      background: rgba(250, 204, 21, 0.25);
+      border-color: rgba(253, 224, 71, 0.65);
+      color: #fef08a;
+    }
+    .owner-crown-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      background: #fef3c7;
+      color: #92400e;
+      border: 1px solid #fcd34d;
+      border-radius: 999px;
+      padding: 2px 8px;
+      font-size: 11px;
+      font-weight: 900;
+    }
+
+    /* Settings Modal Sections */
+    .settings-group {
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+      background: #f8fafc;
+    }
+    .settings-group.owner-on {
+      border-color: #fcd34d;
+      background: #fffbeb;
+    }
+    .settings-group-title {
+      font-size: 13px;
+      font-weight: 900;
+      color: var(--navy);
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .settings-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* Selectable Staff Roster Modal */
+    .roster-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(126px, 1fr));
+      gap: 8px;
+      margin: 10px 0 12px;
+    }
+    .roster-chip-wrap {
+      position: relative;
+      display: flex;
+      align-items: stretch;
+    }
+    .roster-pick-btn {
+      flex: 1;
+      min-height: 44px;
+      padding: 8px 28px 8px 12px;
+      border-radius: 11px;
+      border: 1.5px solid #cbd5e1;
+      background: #fff;
+      color: var(--navy);
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.12s ease;
+    }
+    .roster-pick-btn:hover { border-color: var(--primary); background: var(--primary-soft); }
+    .roster-pick-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+      box-shadow: 0 3px 10px rgba(37, 99, 235, 0.25);
+    }
+    .roster-del-btn {
+      position: absolute;
+      right: 6px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(15, 23, 42, 0.08);
+      color: var(--slate);
+      font-size: 13px;
+      font-weight: 900;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .roster-pick-btn.active + .roster-del-btn {
+      background: rgba(255, 255, 255, 0.24);
+      color: #fff;
+    }
+    .roster-del-btn:hover { background: #ef4444; color: #fff; }
+
+    /* Tab 3 Single-Pass Time Calculator Highlight Strip */
+    .t3-time-summary-box {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      background: #eff6ff;
+      border: 1.5px solid #bfdbfe;
+      border-radius: 11px;
+      padding: 10px;
+      margin: 10px 0 12px;
+      text-align: center;
+    }
+    .t3-ts-lbl { font-size: 11px; font-weight: 700; color: #475569; }
+    .t3-ts-val { font-size: 16px; font-weight: 900; color: var(--navy); margin-top: 2px; }
+    .t3-ts-val.remain { color: var(--primary-dark); }
+    .t3-quick-time-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: -2px;
+      margin-bottom: 10px;
+    }
+
+    /* Owner Alert Banner inside Inventory Modal */
+    .inv-owner-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1.5px solid #bfdbfe;
+      background: #eff6ff;
+      color: #1e3a8a;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+    .inv-owner-bar.is-owner {
+      border-color: #fcd34d;
+      background: #fffbeb;
+      color: #92400e;
+    }
+
+    @media (max-width: 860px) {
+      .t3-time-summary-box { grid-template-columns: repeat(3, 1fr); gap: 5px; padding: 8px 6px; }
+      .t3-ts-val { font-size: 14px; }
+      .hdr-btn { padding: 6px 9px; }
+    }
+
+  
+    /* ============================================================
+       v5.3 Header AI Counter Assistant Button, AI Chat Modal & Time Pass Calc
+       ============================================================ */
+    .hdr-ai-btn {
+      background: rgba(168, 85, 247, 0.28);
+      border-color: rgba(216, 180, 254, 0.58);
+      color: #f3e8ff;
+    }
+    .hdr-ai-btn:hover { background: rgba(168, 85, 247, 0.42); }
+
+    .ai-modal-card {
+      max-width: 720px;
+      display: flex;
+      flex-direction: column;
+      max-height: 88vh;
+    }
+    .ai-modal-head {
+      background: linear-gradient(135deg, #1e1b4b 0%, #4c1d95 60%, #6d28d9 100%);
+      color: #fff;
+      padding: 13px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      flex-shrink: 0;
+    }
+    .ai-privacy-bar {
+      background: #faf5ff;
+      border-bottom: 1px solid #e9d5ff;
+      color: #581c87;
+      padding: 7px 14px;
+      font-size: 11.5px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      flex-shrink: 0;
+    }
+    .ai-quick-wrap {
+      background: #ffffff;
+      border-bottom: 1px solid var(--border);
+      padding: 8px 12px;
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      flex-shrink: 0;
+    }
+    .ai-quick-chip {
+      border: 1px solid #d8b4fe;
+      background: #faf5ff;
+      color: #5b21b6;
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.12s ease;
+    }
+    .ai-quick-chip:hover {
+      background: #ede9fe;
+      border-color: #a855f7;
+    }
+    .ai-chat-body {
+      flex: 1;
+      min-height: 300px;
+      max-height: 55vh;
+      overflow-y: auto;
+      padding: 14px;
+      background: #f1f5f9;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .ai-msg {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      max-width: 90%;
+    }
+    .ai-msg.user {
+      align-self: flex-end;
+      align-items: flex-end;
+    }
+    .ai-msg-role {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--muted);
+      margin: 0 0 3px 4px;
+    }
+    .ai-bubble {
+      background: #ffffff;
+      color: var(--navy);
+      border: 1px solid #e2e8f0;
+      border-radius: 14px 14px 14px 4px;
+      padding: 10px 13px;
+      font-size: 13.5px;
+      line-height: 1.6;
+      white-space: pre-wrap;
+      word-break: break-word;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.06);
+    }
+    .ai-msg.user .ai-bubble {
+      background: #4f46e5;
+      color: #ffffff;
+      border-color: #4f46e5;
+      border-radius: 14px 14px 4px 14px;
+    }
+    .ai-bubble.loading {
+      color: #6d28d9;
+      background: #faf5ff;
+      border-color: #d8b4fe;
+      font-weight: 700;
+    }
+    .ai-bubble.error {
+      color: #991b1b;
+      background: #fef2f2;
+      border-color: #fca5a5;
+    }
+    .ai-msg-actions {
+      display: flex;
+      gap: 6px;
+      margin-top: 4px;
+    }
+    .ai-input-bar {
+      background: #fff;
+      border-top: 1px solid #cbd5e1;
+      padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
+      flex-shrink: 0;
+    }
+    .t3-hm-pair {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    @media (max-width: 860px) {
+      .ai-modal-card {
+        margin: 0;
+        max-height: 94vh;
+        border-radius: 16px 16px 0 0;
+      }
+      #aiModal.open { align-items: flex-end; padding: 0; }
+      .ai-chat-body { max-height: 56vh; }
+      .header-actions { gap: 4px; }
+      .hdr-btn { padding: 6px 8px; font-size: 12px; }
+    }
+
   </style>
 </head>
 <body>
 
-  <!-- Header -->
+  <!-- Store Access PIN Lock Overlay (4-digit default: 2486) -->
+  <div id="pinLockOverlay" class="pin-lock-overlay" role="dialog" aria-modal="true" aria-label="매장 관계자 암호 입력">
+    <div class="pin-lock-card">
+      <div class="pin-lock-logo">MOA</div>
+      <h2 style="margin:0 0 4px; font-size:17px; font-weight:900; color:var(--navy);">모아스터디카페 카운터</h2>
+      <div style="font-size:12.5px; color:var(--muted); font-weight:600;">외부 접속 보호 · 매장 암호 4자리를 입력하세요</div>
+      <div class="pin-dots" id="pinDots">
+        <span class="pin-dot"></span>
+        <span class="pin-dot"></span>
+        <span class="pin-dot"></span>
+        <span class="pin-dot"></span>
+      </div>
+      <div class="pin-err-msg" id="pinErrMsg"></div>
+      <div class="pin-keypad" id="pinKeypad">
+        <button type="button" class="pin-key" data-pinkey="1">1</button>
+        <button type="button" class="pin-key" data-pinkey="2">2</button>
+        <button type="button" class="pin-key" data-pinkey="3">3</button>
+        <button type="button" class="pin-key" data-pinkey="4">4</button>
+        <button type="button" class="pin-key" data-pinkey="5">5</button>
+        <button type="button" class="pin-key" data-pinkey="6">6</button>
+        <button type="button" class="pin-key" data-pinkey="7">7</button>
+        <button type="button" class="pin-key" data-pinkey="8">8</button>
+        <button type="button" class="pin-key" data-pinkey="9">9</button>
+        <button type="button" class="pin-key fn" data-pinkey="clear">지우기</button>
+        <button type="button" class="pin-key" data-pinkey="0">0</button>
+        <button type="button" class="pin-key fn" data-pinkey="back">⌫</button>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- Header (Clean 4-button Mobile & PC layout) -->
   <header class="app-header">
     <div class="header-inner">
       <div class="brand">
         <div class="brand-badge">MOA</div>
         <div>
           <div class="brand-title">모아스터디카페 계산기</div>
-          <div class="brand-sub">요금 · 좌석변경 · 환불 · 연장 · 경고 · 시험 D-Day (v5.0)</div>
+          <div class="brand-sub">요금 · 좌석변경 · 환불 · 연장 · 경고 · 시험 D-Day · AI상담 (v5.3)</div>
         </div>
       </div>
       <div class="header-actions">
-        <select id="roundUnit" class="hdr-select" title="원단위 절사 기준">
-          <option value="10">10원 절사</option>
-          <option value="100">100원 절사</option>
-          <option value="1000">1,000원 절사</option>
-          <option value="1">절사 없음</option>
-        </select>
         <button type="button" class="hdr-btn hdr-inv-btn" id="btnOpenInvModal" title="비품 · 소모품 재고 알림판 (사장님·총무 공유)">
           <span>📦</span><span class="hdr-msg-lbl">재고</span>
           <span class="msg-unread-badge inv-badge" id="hdrInvBadge" style="display:none;">0</span>
@@ -2543,9 +2971,15 @@
           <span>💬</span><span class="hdr-msg-lbl">메신저</span>
           <span class="msg-unread-badge" id="hdrFeedBadge" style="display:none;">0</span>
         </button>
-        <button type="button" class="hdr-btn" id="btnOpenReleaseModal" title="업데이트 내역 보기">🆕 v5.0</button>
-        <button type="button" class="hdr-btn" id="btnOpenPriceModal">📋 요금표</button>
-        <button type="button" class="hdr-btn" id="btnHeaderInstall">📲 앱 설치</button>
+        <button type="button" class="hdr-btn hdr-ai-btn" id="btnOpenAiModal" title="모아스터디카페 전담 AI 카운터 상담">
+          <span>🤖</span><span class="hdr-msg-lbl">AI상담</span>
+        </button>
+        <button type="button" class="hdr-btn" id="btnOpenPriceModal" title="전체 요금표 및 현금할인표">
+          <span>📋</span><span class="hdr-msg-lbl">요금표</span>
+        </button>
+        <button type="button" class="hdr-btn hdr-settings-btn" id="btnOpenSettingsModal" title="설정 · 사장님 인증 · 근무자 선택 · 절사 기준 · 앱 설치">
+          <span id="hdrSettingsIcon">⚙️</span><span class="hdr-msg-lbl" id="hdrSettingsLbl">설정</span>
+        </button>
       </div>
     </div>
   </header>
@@ -2799,7 +3233,7 @@
             <span class="badge badge-blue">기본 · 가장 많이 사용</span>
           </div>
           <div class="t3-policy-reason">📌 적용 사유: 고객 개인 사정 · 단순 변심 중도 환불 시 (학원법 시행령 별표 4)</div>
-          <div class="t3-policy-formula">• 기간권: 좌석별 1일 이용권 정가 공제 &nbsp;|&nbsp; 시간제: 1회권 시간당 정가(1,250원) 공제</div>
+          <div class="t3-policy-formula">• 기간권: 1일 이용권 정가 공제 &nbsp;|&nbsp; 시간제·1회권: 1회권 시간당 정가 공제</div>
         </button>
 
         <button type="button" class="t3-policy-card" data-t3policy="prorate">
@@ -2808,7 +3242,7 @@
             <span class="badge badge-green">매장 사정 · 고객 우대</span>
           </div>
           <div class="t3-policy-reason">📌 적용 사유: 매장 사정(시설 문제·폐업) · 감염병 격리 · 사장님 재량(고객 우대) 시</div>
-          <div class="t3-policy-formula">• 기간권: 납부액 ÷ 총 기간(1개월=30일) &nbsp;|&nbsp; 시간제: 납부액 ÷ 총 충전시간 비례 정산</div>
+          <div class="t3-policy-formula">• 기간권: 납부액 ÷ 총 기간(30일) &nbsp;|&nbsp; 시간제·1회권: 납부액 ÷ 총 시간 비례 정산</div>
         </button>
       </div>
 
@@ -2826,6 +3260,13 @@
               <button type="button" class="pill-btn" data-t3cat="multiRoom">고정석 다인실</button>
               <button type="button" class="pill-btn" data-t3cat="freePeriod">기간제(자유석)</button>
               <button type="button" class="pill-btn" data-t3cat="time">시간제(자유석)</button>
+              <button type="button" class="pill-btn" data-t3cat="single">1회 이용권</button>
+            </div>
+            <!-- Seat sub-filter (only shown when 1회 이용권 is selected) -->
+            <div class="pill-row" id="t3SingleSeatPills" style="display:none; margin-top:-4px; margin-bottom:10px;">
+              <button type="button" class="feed-fpill active" data-t3sseat="자유석">자유석 (2~12시간)</button>
+              <button type="button" class="feed-fpill" data-t3sseat="1인실">1인실 (2~8시간)</button>
+              <button type="button" class="feed-fpill" data-t3sseat="특실">특실 (2~8시간)</button>
             </div>
             <div class="preset-grid" id="t3PresetGrid"></div>
           </div>
@@ -2882,7 +3323,7 @@
               </div>
             </div>
 
-            <!-- Time Pass Inputs -->
+            <!-- Time Pass Inputs (Cumulative Prior Usage/Remaining + Today Check-in/Current Time) -->
             <div id="t3TimeInputs" style="display:none;">
               <div class="form-row-3">
                 <div class="field">
@@ -2902,16 +3343,143 @@
                   <input type="text" id="t3TimeProrateDisp" class="input" readonly value="850원/시간" style="background:#f8fafc; color:var(--primary-dark);">
                 </div>
               </div>
-              <div class="form-row">
-                <div class="field">
-                  <label for="t3TimeUsedH">사용한 시간 (시간)</label>
-                  <input type="number" id="t3TimeUsedH" class="input" min="0" step="0.5" value="20">
+
+              <!-- Prior Usage vs Remaining Before Check-in Toggle -->
+              <div class="seg-bar" style="margin:6px 0 10px;" id="t3TimeBaseModeBar">
+                <button type="button" class="seg-btn active" data-t3tbase="used">기존 사용 시간 입력</button>
+                <button type="button" class="seg-btn" data-t3tbase="remain">입실 전 남은 시간 입력</button>
+              </div>
+
+              <div class="t3-hm-pair" style="margin-bottom:8px;">
+                <div class="field" style="margin-bottom:0;">
+                  <label for="t3TimeBaseH" id="t3TimeBaseHLabel">기존 사용 시간 (시간)</label>
+                  <input type="number" id="t3TimeBaseH" class="input" min="0" value="20">
                 </div>
-                <div class="field" style="display:flex; align-items:flex-end;">
+                <div class="field" style="margin-bottom:0;">
+                  <label for="t3TimeBaseM" id="t3TimeBaseMLabel">기존 사용 분 (분)</label>
+                  <input type="number" id="t3TimeBaseM" class="input" min="0" max="59" value="0">
+                </div>
+              </div>
+
+              <!-- Today Check-in & Current/Checkout Time Calculator -->
+              <label class="check-box amber" style="margin:10px 0 8px;">
+                <input type="checkbox" id="t3TimeSessionOn" checked>
+                <div>
+                  <div class="check-box-title">⏱️ 오늘 입실 시간 함께 합산 (입실 · 현재 시각 계산)</div>
+                  <div class="check-box-sub">체크 시 오늘 입실 시각~현재 시각을 기존 사용 시간에 자동 합산합니다. (자정 넘어감 지원)</div>
+                </div>
+              </label>
+
+              <div id="t3TimeSessionBox">
+                <div class="form-row">
+                  <div class="field">
+                    <label for="t3TimeCheckIn">오늘 입실 시각</label>
+                    <input type="time" id="t3TimeCheckIn" class="input" value="21:00">
+                  </div>
+                  <div class="field">
+                    <label for="t3TimeCheckOut">현재 / 퇴실 시각</label>
+                    <input type="time" id="t3TimeCheckOut" class="input" value="23:00">
+                  </div>
+                </div>
+                <div class="t3-quick-time-row">
+                  <button type="button" class="btn btn-outline btn-sm" id="t3TimeBtnNow">⏱️ 현재 시각 넣기</button>
+                  <button type="button" class="btn btn-outline btn-sm" id="t3TimeBtnClose1am">🌙 새벽 1시 마감 (01:00)</button>
+                  <span style="font-size:11px; color:var(--muted); align-self:center;">* 자정(00:00) 경과 자동 계산</span>
+                </div>
+              </div>
+
+              <!-- Live 3-Column Summary Strip -->
+              <div class="t3-time-summary-box">
+                <div>
+                  <div class="t3-ts-lbl">오늘 이용 시간</div>
+                  <div class="t3-ts-val" id="t3TimeTodayDisp">2시간</div>
+                </div>
+                <div>
+                  <div class="t3-ts-lbl">총 누적 이용 시간</div>
+                  <div class="t3-ts-val" id="t3TimeTotalUsedDisp">22시간</div>
+                </div>
+                <div>
+                  <div class="t3-ts-lbl">최종 남은 시간</div>
+                  <div class="t3-ts-val remain" id="t3TimeFinalRemDisp">78시간</div>
+                </div>
+              </div>
+
+              <div class="form-row">
+                <div class="field" style="margin-bottom:0;">
+                  <label for="t3TimeRoundMode">사용 시간 공제 단위</label>
+                  <select id="t3TimeRoundMode" class="select">
+                    <option value="exact">분 단위 정확 계산 (예: 22시간 27분 그대로)</option>
+                    <option value="ceil30">30분 단위 올림 공제 (예: 22시간 27분 → 22시간 30분)</option>
+                    <option value="ceil60">1시간 단위 올림 공제 (예: 22시간 27분 → 23시간)</option>
+                  </select>
+                </div>
+                <div class="field" style="display:flex; align-items:flex-end; margin-bottom:0;">
                   <div class="alert-box alert-blue" id="t3TimeRateHint" style="margin:0; width:100%; padding:8px 10px; font-size:11.5px;">
                     자유석 1회권(2시간 2,500원) 기준 시간당 <strong>1,250원</strong> 공제
                   </div>
                 </div>
+              </div>
+            </div>
+
+            <!-- Single-Pass Inputs (Start Time & Current/Closing Time Remaining Calculator + Refund) -->
+            <div id="t3SingleInputs" style="display:none;">
+              <div class="form-row">
+                <div class="field">
+                  <label for="t3SingleStartTime">결제(시작) 시각</label>
+                  <input type="time" id="t3SingleStartTime" class="input" value="22:33">
+                </div>
+                <div class="field">
+                  <label for="t3SingleEndTime">현재 / 종료(마감) 시각</label>
+                  <input type="time" id="t3SingleEndTime" class="input" value="01:00">
+                </div>
+              </div>
+              <div class="t3-quick-time-row">
+                <button type="button" class="btn btn-outline btn-sm" id="t3BtnNowTime">⏱️ 현재 시각 넣기</button>
+                <button type="button" class="btn btn-outline btn-sm" id="t3BtnClose1am">🌙 새벽 1시 마감 (01:00)</button>
+                <span style="font-size:11px; color:var(--muted); align-self:center;">* 자정(00:00)이 넘어가도 자동 계산됩니다</span>
+              </div>
+
+              <!-- Live Used / Remaining / Original End Time Display -->
+              <div class="t3-time-summary-box">
+                <div>
+                  <div class="t3-ts-lbl">실제 사용 시간</div>
+                  <div class="t3-ts-val" id="t3SingleUsedDisp">2시간 27분</div>
+                </div>
+                <div>
+                  <div class="t3-ts-lbl">남은 시간</div>
+                  <div class="t3-ts-val remain" id="t3SingleRemDisp">6시간 33분</div>
+                </div>
+                <div>
+                  <div class="t3-ts-lbl">원래 종료 시각</div>
+                  <div class="t3-ts-val" id="t3SingleOrigEndDisp">오전 07:33</div>
+                </div>
+              </div>
+
+              <div class="form-row-3">
+                <div class="field">
+                  <label for="t3SinglePaid">실제 납부액 (원)</label>
+                  <input type="number" id="t3SinglePaid" class="input" step="500" value="7500">
+                </div>
+                <div class="field">
+                  <label for="t3SingleTotalH">이용권 총 시간 (시간)</label>
+                  <input type="number" id="t3SingleTotalH" class="input" min="1" value="9">
+                </div>
+                <div class="field" id="t3SinglePostedWrap">
+                  <label for="t3SinglePostedRate">1회권 기준 시간당 공제 (원)</label>
+                  <input type="number" id="t3SinglePostedRate" class="input" step="50" value="1250">
+                </div>
+                <div class="field" id="t3SingleProrateWrap" style="display:none;">
+                  <label for="t3SingleProrateDisp">시간당 구매 단가 (자동)</label>
+                  <input type="text" id="t3SingleProrateDisp" class="input" readonly value="833.3원/시간" style="background:#f8fafc; color:var(--primary-dark);">
+                </div>
+              </div>
+              <div class="field" style="margin-bottom:0;">
+                <label for="t3SingleRoundMode">사용 시간 공제 단위</label>
+                <select id="t3SingleRoundMode" class="select">
+                  <option value="exact">분 단위 정확 계산 (예: 2시간 27분 그대로 적용)</option>
+                  <option value="ceil30">30분 단위 올림 공제 (예: 2시간 27분 → 2시간 30분)</option>
+                  <option value="ceil60">1시간 단위 올림 공제 (예: 2시간 27분 → 3시간)</option>
+                </select>
               </div>
             </div>
           </div>
@@ -3443,14 +4011,38 @@
   <div id="releaseModal" class="modal-backdrop">
     <div class="modal-card" style="max-width:560px;">
       <div class="modal-head">
-        <h3>🆕 모아스터디카페 앱 업데이트 안내 (v5.0)</h3>
+        <h3>🆕 모아스터디카페 앱 업데이트 안내 (v5.3)</h3>
         <button type="button" class="modal-close" data-close-modal="releaseModal">×</button>
       </div>
       <div class="modal-body">
         <div class="rn-version-block latest">
           <div class="rn-ver-head">
-            <span class="rn-ver-title">✨ v5.0 총무 인수인계 메신저 · 댓글 · 사진 · 직원 채팅방</span>
+            <span class="rn-ver-title">✨ v5.3 AI 카운터 상담 · 시간제(100시간권 등) 입실 시각 누적 계산</span>
             <span class="badge badge-blue">최신 버전</span>
+          </div>
+          <ul class="rn-list">
+            <li><strong>🤖 상단 헤더 [🤖 AI상담] 추가:</strong> 모아스터디카페 공식 요금표·현금할인·환불 규정·경고 기준을 숙지한 전용 AI가 카운터 현장 상황(진상·항의·마감 초기화·경고 멘트·복잡한 정산)에 맞는 대응법과 <strong>복사 가능한 고객 안내 멘트</strong>를 바로 알려줍니다.</li>
+            <li><strong>⏱️ 시간제(100시간권 등) 입실·현재 시각 누적 계산:</strong> <code>3. 환불 계산 → 시간제(자유석)</code>에서 기존 사용 시간(또는 입실 전 남은 시간)에 <strong>오늘 입실 시각 ~ 현재 시각</strong>을 자동 합산해 <strong>오늘 이용 시간 · 총 누적 이용 시간 · 최종 남은 시간 · 환불액</strong>을 한 번에 계산합니다.</li>
+          </ul>
+        </div>
+
+        <div class="rn-version-block">
+          <div class="rn-ver-head">
+            <span class="rn-ver-title">📌 v5.2 사장님 재고 푸시 · 보안 강화 · 1회권 시간 계산 · UI 정리</span>
+            <span class="badge badge-slate">적용 완료</span>
+          </div>
+          <ul class="rn-list">
+            <li><strong>👑 사장님 추가 인증 & 재고 부족 전용 푸시 알림:</strong> <strong>⚙️ 설정 → 사장님 인증</strong>을 완료한 기기에는 직원이 재고를 <code>주문필요</code>·<code>품절</code>로 변경할 때 휴대폰 팝업 알림이 자동으로 전송됩니다. (알림 터치 시 재고판 바로 열림)</li>
+            <li><strong>🔒 매장 암호 보호 & 동시 수정 안전 병합:</strong> 외부 접속을 막는 4자리 암호 잠금과, 경고 명단 <code>전체 삭제</code>·<code>초기화</code> 사장님 보호, 여러 기기 동시 수정 시 덮어쓰기 방지 서버 병합을 적용했습니다.</li>
+            <li><strong>⏱️ 3번 환불 계산기 — 1회 이용권 남은 시간 & 환불 계산:</strong> 9시간권 등 1회 이용권의 <strong>결제 시각</strong>과 <strong>현재/마감 시각(01:00)</strong>을 입력하면 자정을 넘겨도 <strong>실제 사용 시간 · 남은 시간 · 원래 종료 시각 · 환불액</strong>을 한 번에 계산합니다.</li>
+            <li><strong>👤 근무자 이름 선택형 고정 & 상단 헤더 정리:</strong> 이름 오타를 막는 버튼 선택형 근무자 프로필을 추가하고, 상단 헤더를 <code>재고 · 메신저 · 요금표 · 설정</code> 4개 버튼으로 깔끔하게 정리했습니다.</li>
+          </ul>
+        </div>
+
+        <div class="rn-version-block">
+          <div class="rn-ver-head">
+            <span class="rn-ver-title">📌 v5.0 ~ v5.1 메신저 · 이모티콘 공감 · 읽음 확인 · 재고 알림판</span>
+            <span class="badge badge-slate">적용 완료</span>
           </div>
           <ul class="rn-list">
             <li><strong>💬 상단 메신저 아이콘 & 빨간 숫자 알림(1):</strong> 새 인수인계·댓글·채팅이 올라오면 상단 <strong>💬 메신저</strong> 버튼에 빨간 숫자 배지가 뜨고, 어느 탭에서든 바로 확인할 수 있습니다.</li>
@@ -3672,8 +4264,12 @@
           </div>
         </div>
 
-        <div class="alert-box alert-blue" style="margin-top:0; margin-bottom:10px; font-size:12px;">
-          💡 <strong>사용법:</strong> 총무가 <strong>[주문필요]</strong> 또는 <strong>[품절]</strong>을 누르면 사장님·총무 폰 상단 <strong>📦 재고</strong>에 알림 숫자가 뜹니다. 사장님이 주문 후 <strong>[발주완료]</strong>를 누르면 알림이 꺼지고, 물품 도착 시 <strong>[충분]</strong>으로 바꿔주세요.
+        <div class="inv-owner-bar" id="invOwnerBar">
+          <span id="invOwnerBarText">📢 [주문필요]·[품절] 처리 시 사장님 인증 기기로 푸시 알림이 자동 전송됩니다.</span>
+          <div style="display:flex; gap:5px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-amber btn-sm" id="invBtnNotifyOwner" style="min-height:30px; padding:4px 10px; font-size:11.5px;">📢 사장님께 부족 재고 알림</button>
+            <button type="button" class="btn btn-outline btn-sm" id="invBtnOwnerAuthQuick" style="min-height:30px; padding:4px 9px; font-size:11.5px;">👑 사장님 인증</button>
+          </div>
         </div>
 
         <div class="inv-grid" id="invListContainer"></div>
@@ -3710,6 +4306,168 @@
         <div style="display:flex; gap:8px; margin-top:12px;">
           <button type="button" class="btn btn-primary" style="flex:1;" id="ieBtnSave">💾 저장 및 전체 기기 동기화</button>
           <button type="button" class="btn btn-danger-outline" id="ieBtnDelete" style="display:none;">삭제</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- Modal 11: Settings & Owner Mode Hub (v5.2) -->
+  <div id="settingsModal" class="modal-backdrop">
+    <div class="modal-card" style="max-width:500px;">
+      <div class="modal-head">
+        <h3>⚙️ 앱 설정 · 사장님 인증</h3>
+        <button type="button" class="modal-close" data-close-modal="settingsModal">×</button>
+      </div>
+      <div class="modal-body">
+        <!-- 1. Current Worker Profile -->
+        <div class="settings-group">
+          <div class="settings-group-title">
+            <span>👤 현재 근무자 프로필</span>
+            <span class="badge badge-blue" id="stAuthorBadge">미설정</span>
+          </div>
+          <div class="settings-row">
+            <div style="font-size:12px; color:var(--muted);">채팅·읽음 확인·재고 처리자 표시에 사용됩니다.</div>
+            <button type="button" class="btn btn-primary btn-sm" id="btnSettingsPickAuthor">👤 근무자 선택 · 편집</button>
+          </div>
+        </div>
+
+        <!-- 2. Owner Auth & Inventory Push Alerts -->
+        <div class="settings-group" id="stOwnerGroup">
+          <div class="settings-group-title">
+            <span>👑 사장님 계정 추가 인증 (재고 부족 알림)</span>
+            <span class="badge badge-slate" id="stOwnerStatusBadge">일반 근무자 모드</span>
+          </div>
+          <div id="stOwnerDesc" style="font-size:12px; color:var(--slate); line-height:1.5; margin-bottom:10px;">
+            사장님 기기에서 인증하면 직원이 <strong>[주문필요]·[품절]</strong> 등록 시 이 기기로만 휴대폰 알림 팝업이 전송되며, 경고 명단 <strong>전체 삭제</strong> 권한이 열립니다.
+          </div>
+          <div id="stOwnerPushHint" class="alert-box alert-amber" style="display:none; margin-top:0; margin-bottom:10px; font-size:11.5px;"></div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-amber btn-sm" id="btnSettingsOwnerAuth">👑 사장님 인증하기</button>
+            <button type="button" class="btn btn-primary btn-sm" id="btnSettingsOwnerEnablePush" style="display:none;">🔔 이 기기 푸시 켜기</button>
+            <button type="button" class="btn btn-outline btn-sm" id="btnSettingsOwnerTestInv" style="display:none;">📨 재고 알림 테스트</button>
+            <button type="button" class="btn btn-outline btn-sm" id="btnSettingsOwnerChangePin" style="display:none;">🔑 사장님 PIN 변경</button>
+            <button type="button" class="btn btn-danger-outline btn-sm" id="btnSettingsOwnerRevoke" style="display:none;">사장님 모드 해제</button>
+          </div>
+        </div>
+
+        <!-- 3. Rounding Unit -->
+        <div class="settings-group">
+          <div class="settings-group-title">
+            <span>🧮 금액 절사 기준</span>
+            <span class="badge badge-slate">기본 10원 절사</span>
+          </div>
+          <div class="settings-row">
+            <div style="font-size:12px; color:var(--muted);">비표준 요금·좌석 변경·법정 환불 계산 시 적용</div>
+            <select id="roundUnit" class="select" style="width:140px; min-height:36px; font-size:13px; padding:4px 8px;">
+              <option value="10">10원 절사</option>
+              <option value="100">100원 절사</option>
+              <option value="1000">1,000원 절사</option>
+              <option value="1">절사 없음</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- 4. App Tools & Lock -->
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:4px;">
+          <button type="button" class="btn btn-outline btn-sm" id="btnHeaderInstall">📲 앱 설치 안내</button>
+          <button type="button" class="btn btn-outline btn-sm" id="btnOpenReleaseModal">🆕 업데이트 내역 (v5.3)</button>
+          <button type="button" class="btn btn-danger-outline btn-sm" id="btnLockApp" style="grid-column:1/-1;">🔒 매장 화면 잠금 (암호 다시 입력)</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 12: Selectable Staff Roster Profile Picker (v5.2) -->
+  <div id="authorModal" class="modal-backdrop" style="z-index:160;">
+    <div class="modal-card" style="max-width:460px;">
+      <div class="modal-head">
+        <h3>👤 근무자 이름 선택 (고정 프로필)</h3>
+        <button type="button" class="modal-close" id="btnCloseAuthorModal">×</button>
+      </div>
+      <div class="modal-body">
+        <div style="font-size:12.5px; color:var(--slate); line-height:1.5;">
+          본인 이름을 버튼으로 선택하면 오타·띄어쓰기 없이 채팅 말풍선과 <strong>읽음 확인</strong>이 정확하게 표시됩니다. (목록은 모든 기기에 자동 공유)
+        </div>
+
+        <div class="roster-grid" id="authorRosterGrid"></div>
+
+        <div style="display:flex; gap:6px; margin-top:6px;">
+          <input type="text" id="authorAddInput" class="input" maxlength="12" style="min-height:38px; font-size:14px;" placeholder="새 근무자 이름 추가 (예: 홍길동)">
+          <button type="button" class="btn btn-primary btn-sm" id="btnAuthorAdd" style="white-space:nowrap;">+ 목록 추가</button>
+        </div>
+
+        <div style="margin-top:14px; padding-top:12px; border-top:1px solid var(--border); display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+          <span style="font-size:12px; color:var(--muted); font-weight:700;" id="authorOwnerQuickStatus">👑 사장님 기기인가요?</span>
+          <button type="button" class="btn btn-amber btn-sm" id="btnAuthorOpenOwnerAuth" style="min-height:32px; padding:4px 10px;">👑 사장님 인증</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 13: Owner PIN Verification Modal (v5.2) -->
+  <div id="ownerPinModal" class="modal-backdrop" style="z-index:180;">
+    <div class="modal-card" style="max-width:380px;">
+      <div class="modal-head" style="background:linear-gradient(135deg, #78350f 0%, #b45309 100%);">
+        <h3>👑 사장님 추가 인증</h3>
+        <button type="button" class="modal-close" id="btnCloseOwnerPinModal">×</button>
+      </div>
+      <div class="modal-body">
+        <div style="font-size:12.5px; color:var(--slate); line-height:1.55; margin-bottom:12px;">
+          사장님 전용 PIN을 입력하면 이 기기가 <strong>사장님 기기</strong>로 등록되어 재고 부족·품절 시 푸시 알림을 받을 수 있습니다.<br>
+          <span style="font-size:11.5px; color:var(--muted);" id="ownerPinHintText">※ 최초 기본값은 매장 암호와 동일하며, 인증 후 [⚙️ 설정 → 사장님 PIN 변경]에서 사장님만 아는 번호로 바꿀 수 있습니다.</span>
+        </div>
+        <div class="field">
+          <label for="ownerPinInput">사장님 인증 암호 (숫자 4~8자리)</label>
+          <input type="password" inputmode="numeric" id="ownerPinInput" class="input" maxlength="8" placeholder="사장님 암호 입력">
+        </div>
+        <div id="ownerPinErr" style="min-height:18px; font-size:12px; font-weight:700; color:var(--red); margin-bottom:8px;"></div>
+        <button type="button" class="btn btn-amber btn-full" id="btnSubmitOwnerPin">👑 사장님 인증 완료</button>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- Modal 14: MOA Dedicated AI Counter Assistant (v5.3) -->
+  <div id="aiModal" class="modal-backdrop">
+    <div class="modal-card ai-modal-card">
+      <div class="ai-modal-head">
+        <div class="feed-head-left">
+          <h3 style="margin:0; font-size:15px; font-weight:900;">🤖 모아 카운터 AI 상담</h3>
+          <span class="bl-save-pill sync-busy" id="aiStatusPill" style="font-size:11px;">⏳ 연결 확인 중</span>
+        </div>
+        <div class="feed-head-right">
+          <button type="button" class="feed-author-btn" id="aiBtnClear" title="대화 내용 초기화">🗑️ 초기화</button>
+          <button type="button" class="modal-close" data-close-modal="aiModal">×</button>
+        </div>
+      </div>
+
+      <div class="ai-privacy-bar">
+        <span>🔒 회원 실명·전화번호 등 개인정보는 빼고 상황만 입력해 주세요.</span>
+        <span style="font-size:10.5px; opacity:0.85;">모아 요금표·환불·경고 규정 반영</span>
+      </div>
+
+      <div class="ai-quick-wrap" id="aiQuickChips">
+        <button type="button" class="ai-quick-chip" data-aiprompt="밤 10시 반쯤 9시간권을 결제한 손님이 새벽 1시 마감으로 초기화됐다며 환불이나 복구를 요청하고 있어요. 어떻게 대응하고 어떤 멘트로 안내하면 좋을까요?">🌙 1시 마감 초기화 응대</button>
+        <button type="button" class="ai-quick-chip" data-aiprompt="1인실에 학생 2명이 같이 들어가서 떠드는 걸 적발했습니다. 기분 상하지 않으면서도 단호하게 2차 경고를 안내하는 카운터 멘트를 작성해 주세요.">🔇 1인실 2인 입실 경고 멘트</button>
+        <button type="button" class="ai-quick-chip" data-aiprompt="1인실 1개월권(15만원)을 10일 쓰고 단순 변심으로 환불 요청하는데, 왜 일할(10만원)이 아니라 1일권 공제(5만원)인지 항의하고 있습니다. 차분하게 설명할 멘트를 알려주세요.">💸 중도 환불 기준 항의 설명</button>
+        <button type="button" class="ai-quick-chip" data-aiprompt="1인실 2개월권(현금 결제)을 20일 사용 후 특실로 업그레이드하고 싶다고 문의가 왔습니다. 차액 계산 방식과 고객 안내 멘트를 정리해 주세요.">🔄 좌석 변경 · 현금가 안내</button>
+      </div>
+
+      <div id="aiSetupGuide" class="alert-box alert-amber" style="display:none; margin:10px 14px 0; font-size:12px;">
+        <strong>🔑 무료 AI 상담 연결 방법 (1분 · 무료)</strong><br>
+        1. <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" style="color:#92400e; font-weight:900; text-decoration:underline;">Google AI Studio (aistudio.google.com)</a> 로그인 → <strong>API 키 만들기</strong> 클릭 후 복사<br>
+        2. <strong>Vercel</strong> → 프로젝트 → <strong>Settings → Environment Variables</strong><br>
+        3. Key에 <code>GEMINI_API_KEY</code>, Value에 복사한 키 붙여넣기 → <strong>Save</strong><br>
+        4. <strong>Deployments → 최신 배포 ⋯ → Redeploy</strong> 한 번 하면 바로 작동합니다!
+      </div>
+
+      <div class="ai-chat-body" id="aiMessagesArea"></div>
+
+      <div class="ai-input-bar">
+        <div class="chat-input-row">
+          <textarea id="aiInputText" class="chat-textarea" rows="1" placeholder="예: 100시간권 고객이 20시간 쓰고 환불해달라는데 어떻게 안내할까?"></textarea>
+          <button type="button" class="btn btn-primary btn-sm" id="aiBtnSend" style="min-height:40px; padding:0 15px; background:#6d28d9;">질문</button>
         </div>
       </div>
     </div>
@@ -4365,7 +5123,7 @@
   }
 
   // =========================================================
-  // 5. TAB 3: 독서실 환불 계산기 (게시 1일 요금 공제 / 매장 일할 정산 2대 방침 + 시간제 통합)
+  // 5. TAB 3: 독서실 환불 계산기 (2대 방침 + 1회 이용권 시작/종료 시각 남은시간 계산 포함)
   // =========================================================
   const POSTED_DAILY_LABELS = {
     vip: '특실 1일권 정가',
@@ -4374,9 +5132,18 @@
     freePeriod: '자유석 12시간 1회권 정가'
   };
 
+  // 1회권 2시간 기본 정가 기준 시간당 단가 (자유석 2,500÷2=1,250 / 1인실 3,000÷2=1,500 / 특실 4,000÷2=2,000)
+  const SINGLE_BASE_HOURLY = {
+    '자유석': 1250,
+    '1인실': 1500,
+    '특실': 2000
+  };
+
   const t3State = {
-    policy: 'posted',     // 'posted' (게시 1일 요금 공제) | 'prorate' (매장 일할 정산)
-    cat: 'singleRoom',    // 'singleRoom' | 'vip' | 'multiRoom' | 'freePeriod' | 'time'
+    policy: 'posted',       // 'posted' | 'prorate'
+    cat: 'singleRoom',      // 'singleRoom' | 'vip' | 'multiRoom' | 'freePeriod' | 'time' | 'single'
+    singleSeat: '자유석',
+    timeBaseMode: 'used',   // 'used' (기존 사용 시간) | 'remain' (입실 전 남은 시간)
     selectedId: '1r_30'
   };
 
@@ -4391,28 +5158,73 @@
     }) + '원';
   }
 
+  function parseHMToMin(hmStr) {
+    if (!hmStr || !hmStr.includes(':')) return 0;
+    const [h, m] = hmStr.split(':').map(Number);
+    if (isNaN(h) || isNaN(m)) return 0;
+    return h * 60 + m;
+  }
+
+  function fmtDurationHM(totalMin) {
+    const mins = Math.max(0, Math.round(totalMin));
+    const h = Math.floor(mins / 60);
+    const m = mins % 60;
+    if (h > 0 && m > 0) return `${h}시간 ${m}분`;
+    if (h > 0) return `${h}시간`;
+    return `${m}분`;
+  }
+
+  function fmtClockKor(totalMinMod) {
+    const mNorm = ((Math.round(totalMinMod) % 1440) + 1440) % 1440;
+    const h24 = Math.floor(mNorm / 60);
+    const mm = mNorm % 60;
+    const ampm = h24 < 12 ? '오전' : '오후';
+    const h12 = h24 % 12 === 0 ? 12 : h24 % 12;
+    return `${ampm} ${String(h12).padStart(2, '0')}:${String(mm).padStart(2, '0')}`;
+  }
+
+  function getT3Items() {
+    if (t3State.cat === 'single') {
+      return DATA.single.filter(x => x.seat === t3State.singleSeat);
+    }
+    return DATA[t3State.cat] || DATA.singleRoom;
+  }
+
   function renderT3Presets() {
-    const items = DATA[t3State.cat] || DATA.singleRoom;
+    const items = getT3Items();
     const cashOn = $('t3CashCheck').checked;
     const isTime = t3State.cat === 'time';
+    const isSingle = t3State.cat === 'single';
     const isPosted = t3State.policy === 'posted';
 
+    $('t3SingleSeatPills').style.display = isSingle ? 'flex' : 'none';
+
     if (!items.some(x => x.id === t3State.selectedId)) {
-      const defItem = isTime
-        ? (items.find(x => x.id === 't_100') || items[0])
-        : (items.find(x => x.unit === 30) || items[0]);
+      let defItem = items[0];
+      if (isTime) defItem = items.find(x => x.id === 't_100') || items[0];
+      else if (isSingle) defItem = items.find(x => x.id === 's_fr_9') || items[items.length - 1] || items[0];
+      else defItem = items.find(x => x.unit === 30) || items[0];
       t3State.selectedId = defItem.id;
     }
 
     $('t3CardPolicyBadge').textContent = isPosted
-      ? (isTime ? '1회권 시간당 정가 공제' : '1일 이용권 금액 기준')
-      : (isTime ? '시간당 구매단가 비례 정산' : '납부액 ÷ 이용기간 일할 정산');
+      ? ((isTime || isSingle) ? '1회권 시간당 정가 공제' : '1일 이용권 금액 기준')
+      : ((isTime || isSingle) ? '시간당 구매단가 비례 정산' : '납부액 ÷ 이용기간 일할 정산');
     $('t3CardPolicyBadge').className = isPosted ? 'badge badge-blue' : 'badge badge-green';
 
     $('t3PresetGrid').innerHTML = items.map(item => {
-      const displayPrice = cashOn ? getCashDiscountInfo(item.price).finalPrice : item.price;
+      const displayPrice = (cashOn && !isSingle) ? getCashDiscountInfo(item.price).finalPrice : item.price;
       let metaStr = '';
-      if (isTime) {
+      if (isSingle) {
+        if (isPosted) {
+          const baseH = SINGLE_BASE_HOURLY[item.seat] || 1250;
+          metaStr = `${item.unit}시간 · 시간당 ${won(baseH)} 공제`;
+        } else {
+          const hr = displayPrice / item.unit;
+          const exact = Math.abs(hr - Math.round(hr)) < 0.05;
+          metaStr = `${item.unit}시간 · 시간당 ${exact ? '' : '약 '}${won(Math.round(hr))}`;
+        }
+      } else if (isTime) {
         if (isPosted) {
           metaStr = `유효 ${item.validDays}일 · 시간당 1,250원 공제`;
         } else {
@@ -4452,12 +5264,20 @@
 
   function updateT3InputVisibility() {
     const isTime = t3State.cat === 'time';
+    const isSingle = t3State.cat === 'single';
     const isPosted = t3State.policy === 'posted';
 
-    $('t3PeriodInputs').style.display = isTime ? 'none' : 'block';
+    $('t3PeriodInputs').style.display = (!isTime && !isSingle) ? 'block' : 'none';
     $('t3TimeInputs').style.display = isTime ? 'block' : 'none';
+    $('t3SingleInputs').style.display = isSingle ? 'block' : 'none';
+    $('t3CashCheck').closest('label').style.display = isSingle ? 'none' : 'flex';
 
-    if (isTime) {
+    if (isSingle) {
+      $('t3InputCardTitle').textContent = '1회 이용권 시작·종료 시각 및 남은 시간 계산';
+      $('t3InputCardBadge').textContent = isPosted ? '1회권 정가 단가 공제 · 원단위 절사' : '구매단가 비례 정산 · 원단위 절사';
+      $('t3SinglePostedWrap').style.display = isPosted ? 'block' : 'none';
+      $('t3SingleProrateWrap').style.display = isPosted ? 'none' : 'block';
+    } else if (isTime) {
       $('t3InputCardTitle').textContent = '시간제 이용 내역 및 결제액 입력';
       $('t3InputCardBadge').textContent = isPosted ? '1회권 정가 단가 공제 · 원단위 절사' : '구매단가 비례 정산 · 원단위 절사';
       $('t3TimePostedWrap').style.display = isPosted ? 'block' : 'none';
@@ -4474,12 +5294,16 @@
   }
 
   function applyT3Preset() {
-    const items = DATA[t3State.cat] || DATA.singleRoom;
+    const items = getT3Items();
     const item = items.find(x => x.id === t3State.selectedId) || items[0];
     const cashOn = $('t3CashCheck').checked;
-    const paid = cashOn ? getCashDiscountInfo(item.price).finalPrice : item.price;
+    const paid = (cashOn && t3State.cat !== 'single') ? getCashDiscountInfo(item.price).finalPrice : item.price;
 
-    if (t3State.cat === 'time') {
+    if (t3State.cat === 'single') {
+      $('t3SinglePaid').value = paid;
+      $('t3SingleTotalH').value = item.unit;
+      $('t3SinglePostedRate').value = SINGLE_BASE_HOURLY[item.seat] || 1250;
+    } else if (t3State.cat === 'time') {
       $('t3TimePaid').value = paid;
       $('t3TimeTotalH').value = item.unit;
     } else {
@@ -4492,19 +5316,136 @@
   }
 
   function calcTab3() {
-    const items = DATA[t3State.cat] || DATA.singleRoom;
+    const items = getT3Items();
     const preset = items.find(x => x.id === t3State.selectedId) || items[0];
     const cashOn = $('t3CashCheck').checked;
-    const expectedPaid = cashOn ? getCashDiscountInfo(preset.price).finalPrice : preset.price;
+    const expectedPaid = (cashOn && t3State.cat !== 'single') ? getCashDiscountInfo(preset.price).finalPrice : preset.price;
     const isPosted = t3State.policy === 'posted';
     const isTime = t3State.cat === 'time';
+    const isSingle = t3State.cat === 'single';
 
     updateT3InputVisibility();
 
     const hero = $('t3Hero');
     hero.className = isPosted ? 'result-hero' : 'result-hero green';
 
-    if (!isTime) {
+    if (isSingle) {
+      // ==================== 1회 이용권 (시작 시각 ~ 현재/마감 시각 남은시간 + 환불 계산) ====================
+      const paid = Math.max(0, parseFloat($('t3SinglePaid').value) || 0);
+      const totalH = Math.max(1, parseFloat($('t3SingleTotalH').value) || 1);
+      const totalMin = Math.round(totalH * 60);
+
+      const startStr = $('t3SingleStartTime').value || '22:33';
+      const endStr = $('t3SingleEndTime').value || '01:00';
+      const startMin = parseHMToMin(startStr);
+      const endMin = parseHMToMin(endStr);
+
+      // Overnight wrap-around: if endMin < startMin, assume next day (+1440 min)
+      let usedMin = endMin - startMin;
+      if (usedMin < 0) usedMin += 1440;
+      const clampedUsedMin = Math.min(usedMin, totalMin);
+      const remMin = Math.max(0, totalMin - clampedUsedMin);
+      const origEndMin = startMin + totalMin;
+
+      $('t3SingleUsedDisp').textContent = fmtDurationHM(usedMin);
+      $('t3SingleRemDisp').textContent = remMin > 0 ? fmtDurationHM(remMin) : '0분 (초과)';
+      $('t3SingleOrigEndDisp').textContent = fmtClockKor(origEndMin);
+
+      const roundMode = $('t3SingleRoundMode').value || 'exact';
+      let billedMin = clampedUsedMin;
+      let roundLabel = '분 단위 정확 계산';
+      if (clampedUsedMin > 0) {
+        if (roundMode === 'ceil30') {
+          billedMin = Math.min(totalMin, Math.ceil(clampedUsedMin / 30) * 30);
+          roundLabel = '30분 단위 올림';
+        } else if (roundMode === 'ceil60') {
+          billedMin = Math.min(totalMin, Math.ceil(clampedUsedMin / 60) * 60);
+          roundLabel = '1시간 단위 올림';
+        }
+      }
+      const billedH = billedMin / 60;
+      const passLabel = `${preset.name} (${won(paid)})`;
+
+      if (isPosted) {
+        const hourlyRate = Math.max(0, parseFloat($('t3SinglePostedRate').value) || 0);
+        const rawRefund = usedMin === 0 ? paid : (usedMin >= totalMin ? 0 : Math.max(0, paid - hourlyRate * billedH));
+        const rawRefundInt = Math.floor(rawRefund + 1e-6);
+        const finalRefund = usedMin === 0 ? rawRefundInt : Math.floor(rawRefundInt / 10) * 10;
+        const finalDeduct = Math.max(0, paid - finalRefund);
+
+        $('t3ModeTag').textContent = '1회 이용권 · 정가 단가 공제';
+        $('t3ModeTag').className = 'badge badge-blue';
+        $('t3HeroLabel').textContent = `남은 시간 ${fmtDurationHM(remMin)} · 환불 참고액`;
+        $('t3RefundAmt').textContent = won(finalRefund);
+        $('t3RefundSub').textContent = `${startStr} ~ ${endStr} (${fmtDurationHM(usedMin)} 사용) · 시간당 ${won(hourlyRate)} 공제`;
+
+        const kvRows = [
+          ['선택 1회 이용권', passLabel],
+          ['결제 시각 → 종료/마감 시각', `${startStr} → ${endStr} (원래 종료 ${fmtClockKor(origEndMin)})`],
+          ['실제 사용 / 남은 시간', `${fmtDurationHM(usedMin)} 사용 / ${fmtDurationHM(remMin)} 남음`, 'color:var(--primary-dark);'],
+          ['공제 적용 시간', `${fmtDurationHM(billedMin)} (${roundLabel})`],
+          ['1회권 기준 시간당 공제', `${won(hourlyRate)} / 시간 (${preset.seat} 2시간 정가 기준)`],
+          ['공제 금액', `-${won(finalDeduct)}`, 'color:var(--red);']
+        ];
+        if (usedMin > 0 && rawRefundInt !== finalRefund) {
+          kvRows.push(['환불액 (절사 전 → 원단위 절사)', `${won(rawRefundInt)} → ${won(finalRefund)}`, 'color:var(--primary-dark);']);
+        }
+        kvRows.push(['최종 환불 금액', won(finalRefund), 'color:var(--primary-dark); font-size:15px;']);
+        renderKv('t3KvList', kvRows);
+
+        $('t3RuleNote').className = 'alert-box alert-blue';
+        $('t3RuleNote').innerHTML = `<strong>① 1회 이용권 · 정가 단가 공제:</strong><br>• <strong>남은 시간:</strong> <strong>${fmtDurationHM(remMin)}</strong> (현금 환불 대신 남은 시간만큼 재적립·복구 안내도 가능)<br>• <strong>계산 방식:</strong> ${preset.seat} 1회권 기본 시간당 정가(${won(hourlyRate)}) × ${fmtDurationHM(billedMin)} 공제 후 원단위 절사`;
+
+        $('t3Script').textContent = [
+          `[모아스터디카페 1회 이용권 시간·환불 안내]`,
+          `• 이용권: ${passLabel}`,
+          `• 이용 시각: ${startStr} ~ ${endStr} (사용 ${fmtDurationHM(usedMin)} / 잔여 ${fmtDurationHM(remMin)})`,
+          `• 공제 내역: 시간당 ${won(hourlyRate)} × ${fmtDurationHM(billedMin)} = ${won(finalDeduct)}`,
+          `• 환불 금액: ${won(finalRefund)} (원단위 절사 적용)`
+        ].join('\n');
+
+      } else {
+        const rawHourly = paid / totalH;
+        $('t3SingleProrateDisp').value = fmtUnitRate(rawHourly) + '/시간';
+        const remBilledMin = Math.max(0, totalMin - billedMin);
+        const rawRefund = usedMin === 0 ? paid : (usedMin >= totalMin ? 0 : (paid * remBilledMin) / totalMin);
+        const rawRefundInt = Math.floor(rawRefund + 1e-6);
+        const finalRefund = usedMin === 0 ? rawRefundInt : Math.floor(rawRefundInt / 10) * 10;
+        const finalDeduct = Math.max(0, paid - finalRefund);
+
+        $('t3ModeTag').textContent = '1회 이용권 · 비례 정산';
+        $('t3ModeTag').className = 'badge badge-green';
+        $('t3HeroLabel').textContent = `남은 시간 ${fmtDurationHM(remMin)} · 비례 환불액`;
+        $('t3RefundAmt').textContent = won(finalRefund);
+        $('t3RefundSub').textContent = `${startStr} ~ ${endStr} (${fmtDurationHM(usedMin)} 사용) · 시간당 ${fmtUnitRate(rawHourly)}`;
+
+        const kvRows = [
+          ['선택 1회 이용권', passLabel],
+          ['결제 시각 → 종료/마감 시각', `${startStr} → ${endStr} (원래 종료 ${fmtClockKor(origEndMin)})`],
+          ['실제 사용 / 남은 시간', `${fmtDurationHM(usedMin)} 사용 / ${fmtDurationHM(remMin)} 남음`, 'color:var(--green);'],
+          ['공제 적용 시간', `${fmtDurationHM(billedMin)} (${roundLabel})`],
+          ['시간당 구매 단가', `${fmtUnitRate(rawHourly)} / 시간 (${won(paid)} ÷ ${totalH}시간)`],
+          ['사용 공제 금액', `-${won(finalDeduct)}`, 'color:var(--red);']
+        ];
+        if (usedMin > 0 && usedMin < totalMin && rawRefundInt !== finalRefund) {
+          kvRows.push(['환불액 (절사 전 → 원단위 절사)', `${won(rawRefundInt)} → ${won(finalRefund)}`, 'color:var(--primary-dark);']);
+        }
+        kvRows.push(['최종 환불 금액', won(finalRefund), 'color:var(--green); font-size:15px;']);
+        renderKv('t3KvList', kvRows);
+
+        $('t3RuleNote').className = 'alert-box alert-green';
+        $('t3RuleNote').innerHTML = `<strong>② 1회 이용권 · 매장 비례 정산 (납부액 ÷ 총 시간):</strong><br>• <strong>남은 시간:</strong> <strong>${fmtDurationHM(remMin)}</strong> (영업 마감 초기화·고객 우대 시 활용)<br>• <strong>계산 방식:</strong> 실제 납부액(${won(paid)}) ÷ ${totalH}시간 비례 정산 후 원단위 절사`;
+
+        $('t3Script').textContent = [
+          `[모아스터디카페 1회 이용권 비례 정산 안내]`,
+          `• 이용권: ${passLabel}`,
+          `• 이용 시각: ${startStr} ~ ${endStr} (사용 ${fmtDurationHM(usedMin)} / 잔여 ${fmtDurationHM(remMin)})`,
+          `• 사용 공제: ${won(finalDeduct)} (시간당 ${fmtUnitRate(rawHourly)})`,
+          `• 환불 금액: ${won(finalRefund)} (원단위 절사 적용)`
+        ].join('\n');
+      }
+
+    } else if (!isTime) {
       // ==================== 기간권 (1인실 · 특실 · 다인실 · 자유석) ====================
       const paid = Math.max(0, parseFloat($('t3Paid').value) || 0);
       const totalDays = Math.max(1, parseInt($('t3TotalDays').value, 10) || 1);
@@ -4517,7 +5458,6 @@
         : `${preset.name} (${totalDays}일)`;
 
       if (isPosted) {
-        // ① 게시 1일 요금 공제 (1일 이용권 금액 기준 — 학원법 시행령 별표 4)
         const dailyFee = Math.max(0, parseFloat($('t3DailyFee').value) || 0);
         const dailySrcLabel = POSTED_DAILY_LABELS[t3State.cat] || '1일 이용권 정가';
         let rawRefund = 0;
@@ -4585,7 +5525,6 @@
         ].join('\n');
 
       } else {
-        // ② 매장 일할 정산 (납부액 ÷ 총 이용기간, 원단위 절사)
         const rawDaily = paid / totalDays;
         $('t3DailyDisp').value = fmtUnitRate(rawDaily) + '/일';
 
@@ -4646,73 +5585,124 @@
       }
 
     } else {
-      // ==================== 시간제(자유석) — 선택한 방침에 따라 자동 적용 ====================
+      // ==================== 시간제(자유석) — 기존 사용/잔여 + 오늘 입실·현재 시각 누적 합산 ====================
       const paid = Math.max(0, parseFloat($('t3TimePaid').value) || 0);
       const totalH = Math.max(1, parseFloat($('t3TimeTotalH').value) || 1);
-      const usedH = Math.max(0, parseFloat($('t3TimeUsedH').value) || 0);
-      const clampedUsedH = Math.min(usedH, totalH);
-      const remH = Math.max(0, Math.round((totalH - clampedUsedH) * 10) / 10);
+      const totalMin = Math.round(totalH * 60);
+
+      const baseH = Math.max(0, parseInt($('t3TimeBaseH').value, 10) || 0);
+      const baseM = Math.min(59, Math.max(0, parseInt($('t3TimeBaseM').value, 10) || 0));
+      const baseInputMin = baseH * 60 + baseM;
+      const priorUsedMin = t3State.timeBaseMode === 'remain'
+        ? Math.max(0, totalMin - Math.min(baseInputMin, totalMin))
+        : baseInputMin;
+
+      const sessionOn = $('t3TimeSessionOn').checked;
+      $('t3TimeSessionBox').style.display = sessionOn ? 'block' : 'none';
+
+      let todayUsedMin = 0;
+      const checkInStr = $('t3TimeCheckIn').value || '21:00';
+      const checkOutStr = $('t3TimeCheckOut').value || nowHM();
+      if (sessionOn) {
+        const inMin = parseHMToMin(checkInStr);
+        const outMin = parseHMToMin(checkOutStr);
+        todayUsedMin = outMin - inMin;
+        if (todayUsedMin < 0) todayUsedMin += 1440;
+      }
+
+      const totalUsedMin = priorUsedMin + todayUsedMin;
+      const clampedUsedMin = Math.min(totalUsedMin, totalMin);
+      const remMin = Math.max(0, totalMin - clampedUsedMin);
+
+      $('t3TimeTodayDisp').textContent = sessionOn ? fmtDurationHM(todayUsedMin) : '미합산';
+      $('t3TimeTotalUsedDisp').textContent = fmtDurationHM(totalUsedMin);
+      $('t3TimeFinalRemDisp').textContent = remMin > 0 ? fmtDurationHM(remMin) : '0분 (소진)';
+
+      const roundMode = $('t3TimeRoundMode').value || 'exact';
+      let billedMin = clampedUsedMin;
+      let roundLabel = '분 단위 정확 계산';
+      if (clampedUsedMin > 0) {
+        if (roundMode === 'ceil30') {
+          billedMin = Math.min(totalMin, Math.ceil(clampedUsedMin / 30) * 30);
+          roundLabel = '30분 단위 올림';
+        } else if (roundMode === 'ceil60') {
+          billedMin = Math.min(totalMin, Math.ceil(clampedUsedMin / 60) * 60);
+          roundLabel = '1시간 단위 올림';
+        }
+      }
+      const billedH = billedMin / 60;
+
       const isEdited = (Math.round(paid) !== Math.round(expectedPaid)) || (totalH !== preset.unit);
       const passLabel = isEdited
         ? `${preset.name} (직접 수정 · ${totalH}시간)`
         : `${preset.name} (유효 ${preset.validDays}일)`;
 
+      const priorDesc = t3State.timeBaseMode === 'remain'
+        ? `입실 전 잔여 ${fmtDurationHM(baseInputMin)} (기사용 ${fmtDurationHM(priorUsedMin)})`
+        : `기존 사용 ${fmtDurationHM(priorUsedMin)}`;
+      const sessionDesc = sessionOn
+        ? `${checkInStr} ~ ${checkOutStr} (${fmtDurationHM(todayUsedMin)})`
+        : '미합산 (0분)';
+
       if (isPosted) {
-        // ① 게시 1회권 정가 단가 공제 (자유석 2시간 2,500원 = 시간당 1,250원)
         const hourlyRate = Math.max(0, parseFloat($('t3TimePostedRate').value) || 0);
-        const rawRefund = usedH === 0 ? paid : Math.max(0, paid - hourlyRate * usedH);
+        const rawRefund = totalUsedMin === 0 ? paid : (totalUsedMin >= totalMin ? 0 : Math.max(0, paid - hourlyRate * billedH));
         const rawRefundInt = Math.floor(rawRefund + 1e-6);
-        const finalRefund = usedH === 0 ? rawRefundInt : Math.floor(rawRefundInt / 10) * 10;
+        const finalRefund = totalUsedMin === 0 ? rawRefundInt : Math.floor(rawRefundInt / 10) * 10;
         const finalDeduct = Math.max(0, paid - finalRefund);
 
         $('t3ModeTag').textContent = '시간제 · 1회권 정가 공제';
         $('t3ModeTag').className = 'badge badge-blue';
-        $('t3HeroLabel').textContent = '최종 환불 금액 (1회권 정가 단가 공제)';
+        $('t3HeroLabel').textContent = `총 ${fmtDurationHM(totalUsedMin)} 이용 · 환불 금액`;
         $('t3RefundAmt').textContent = won(finalRefund);
-        $('t3RefundSub').textContent = `사용 ${usedH}시간 / 총 ${totalH}시간 · 시간당 ${won(hourlyRate)} 공제`;
+        $('t3RefundSub').textContent = `잔여 ${fmtDurationHM(remMin)} / 총 ${totalH}시간 · 시간당 ${won(hourlyRate)} 공제`;
 
         const kvRows = [
           ['적용 방침 / 사유', '1회권 정가 공제 (고객 개인 사정·변심)'],
           ['선택 이용권', passLabel],
           ['실제 납부액', cashOn && !isEdited ? `${won(paid)} (현금할인 적용)` : won(paid)],
-          ['1회권 기준 시간당 공제 단가', `${won(hourlyRate)} / 시간 (자유석 2시간 2,500원 기준)`],
-          ['사용 / 잔여 시간', `${usedH}시간 사용 / ${remH}시간 잔여 (총 ${totalH}시간)`],
+          ['입실 전 기준', priorDesc],
+          ['오늘 이용 시각 · 시간', sessionDesc],
+          ['총 누적 사용 / 최종 잔여', `${fmtDurationHM(totalUsedMin)} 사용 / ${fmtDurationHM(remMin)} 남음`, 'color:var(--primary-dark);'],
+          ['공제 적용 시간 / 단가', `${fmtDurationHM(billedMin)} (${roundLabel}) × ${won(hourlyRate)}/시간`],
           ['공제 금액', `-${won(finalDeduct)}`, 'color:var(--red);']
         ];
-        if (usedH > 0 && rawRefundInt !== finalRefund) {
+        if (totalUsedMin > 0 && rawRefundInt !== finalRefund) {
           kvRows.push(['환불액 (절사 전 → 원단위 절사)', `${won(rawRefundInt)} → ${won(finalRefund)}`, 'color:var(--primary-dark);']);
         }
         kvRows.push(['최종 환불 금액', won(finalRefund), 'color:var(--primary-dark); font-size:15px;']);
         renderKv('t3KvList', kvRows);
 
         $('t3RuleNote').className = 'alert-box alert-blue';
-        $('t3RuleNote').innerHTML = `<strong>① 시간제 · 1회 이용권 정가 공제:</strong><br>• <strong>언제 쓰나요?</strong> 고객 개인 사정·단순 변심으로 시간제 중도 환불 시<br>• <strong>계산 방식:</strong> 자유석 1회권 정가(2시간 2,500원 = 시간당 ${won(hourlyRate)}) × 사용 시간 공제 후 원단위 절사`;
+        $('t3RuleNote').innerHTML = `<strong>① 시간제 · 1회 이용권 정가 공제:</strong><br>• <strong>누적 시간:</strong> 기존 ${fmtDurationHM(priorUsedMin)}${sessionOn ? ` + 오늘 ${fmtDurationHM(todayUsedMin)}` : ''} = <strong>총 ${fmtDurationHM(totalUsedMin)}</strong> (잔여 ${fmtDurationHM(remMin)})<br>• <strong>계산 방식:</strong> 자유석 1회권 정가(시간당 ${won(hourlyRate)}) × ${fmtDurationHM(billedMin)} 공제 후 원단위 절사`;
 
-        $('t3Script').textContent = [
+        const scriptLines = [
           `[모아스터디카페 시간제 환불 안내 (1회권 정가 기준)]`,
           `• 이용권: ${passLabel} / 납부액: ${won(paid)}`,
-          `• 공제 기준: 1회권 시간당 ${won(hourlyRate)} × 사용 ${usedH}시간 = ${won(finalDeduct)}`,
-          `• 최종 환불 금액: ${won(finalRefund)}`
-        ].join('\n');
+          `• 이용 내역: 기존 ${fmtDurationHM(priorUsedMin)}${sessionOn ? ` + 오늘 ${fmtDurationHM(todayUsedMin)} (${checkInStr}~${checkOutStr})` : ''} = 총 ${fmtDurationHM(totalUsedMin)} (잔여 ${fmtDurationHM(remMin)})`,
+          `• 공제 내역: 시간당 ${won(hourlyRate)} × ${fmtDurationHM(billedMin)} = ${won(finalDeduct)}`,
+          `• 최종 환불 금액: ${won(finalRefund)} (원단위 절사 적용)`
+        ];
+        $('t3Script').textContent = scriptLines.join('\n');
 
       } else {
-        // ② 매장 일할(비례) 정산: 실제 납부액 ÷ 총 충전 시간
         const rawHourly = paid / totalH;
         $('t3TimeProrateDisp').value = fmtUnitRate(rawHourly) + '/시간';
 
+        const remBilledMin = Math.max(0, totalMin - billedMin);
         let rawRefund = 0;
         let rawRefundInt = 0;
         let finalRefund = 0;
-        if (usedH === 0) {
+        if (totalUsedMin === 0) {
           rawRefund = paid;
           rawRefundInt = Math.floor(paid + 1e-6);
           finalRefund = rawRefundInt;
-        } else if (usedH >= totalH) {
+        } else if (totalUsedMin >= totalMin) {
           rawRefund = 0;
           rawRefundInt = 0;
           finalRefund = 0;
         } else {
-          rawRefund = (paid * (totalH - usedH)) / totalH;
+          rawRefund = (paid * remBilledMin) / totalMin;
           rawRefundInt = Math.floor(rawRefund + 1e-6);
           finalRefund = Math.floor(rawRefundInt / 10) * 10;
         }
@@ -4720,35 +5710,37 @@
 
         $('t3ModeTag').textContent = '시간제 · 구매단가 비례 정산';
         $('t3ModeTag').className = 'badge badge-green';
-        $('t3HeroLabel').textContent = '최종 환불 금액 (구매단가 비례 정산)';
+        $('t3HeroLabel').textContent = `총 ${fmtDurationHM(totalUsedMin)} 이용 · 비례 환불액`;
         $('t3RefundAmt').textContent = won(finalRefund);
-        $('t3RefundSub').textContent = `사용 ${clampedUsedH}시간 / 잔여 ${remH}시간 · 시간당 ${fmtUnitRate(rawHourly)} (원단위 절사)`;
+        $('t3RefundSub').textContent = `잔여 ${fmtDurationHM(remMin)} / 총 ${totalH}시간 · 시간당 ${fmtUnitRate(rawHourly)} (원단위 절사)`;
 
         const kvRows = [
           ['적용 방침 / 사유', '구매단가 비례 정산 (매장 사정·격리·고객 우대)'],
           ['선택 이용권', passLabel],
           ['실제 납부액', cashOn && !isEdited ? `${won(paid)} (현금할인 적용)` : won(paid)],
-          ['시간당 구매 단가 (납부액 ÷ 총 시간)', `${fmtUnitRate(rawHourly)} / 시간 (${won(paid)} ÷ ${totalH}시간)`],
-          ['사용 / 잔여 시간', `${clampedUsedH}시간 사용 / ${remH}시간 잔여 (총 ${totalH}시간)`],
-          ['사용 공제 금액', `-${won(finalDeduct)}`, 'color:var(--red);']
+          ['입실 전 기준', priorDesc],
+          ['오늘 이용 시각 · 시간', sessionDesc],
+          ['총 누적 사용 / 최종 잔여', `${fmtDurationHM(totalUsedMin)} 사용 / ${fmtDurationHM(remMin)} 남음`, 'color:var(--green);'],
+          ['시간당 구매 단가', `${fmtUnitRate(rawHourly)} / 시간 (${won(paid)} ÷ ${totalH}시간)`],
+          ['사용 공제 금액', `-${won(finalDeduct)} (${fmtDurationHM(billedMin)} · ${roundLabel})`, 'color:var(--red);']
         ];
-        if (usedH > 0 && usedH < totalH && rawRefundInt !== finalRefund) {
+        if (totalUsedMin > 0 && totalUsedMin < totalMin && rawRefundInt !== finalRefund) {
           kvRows.push(['환불액 (절사 전 → 원단위 절사)', `${won(rawRefundInt)} → ${won(finalRefund)}`, 'color:var(--primary-dark);']);
         }
         kvRows.push(['최종 환불 금액', won(finalRefund), 'color:var(--green); font-size:15px;']);
         renderKv('t3KvList', kvRows);
 
         $('t3RuleNote').className = 'alert-box alert-green';
-        $('t3RuleNote').innerHTML = `<strong>② 시간제 · 매장 비례 정산 (납부액 ÷ 총 시간):</strong><br>• <strong>언제 쓰나요?</strong> 매장 사정, 감염병 격리, 또는 사장님 재량으로 고객에게 유리하게 환불할 때<br>• <strong>계산 방식:</strong> 실제 납부액 ÷ 총 충전시간으로 사용분 정산 후 최종 환불액 원단위 절사`;
+        $('t3RuleNote').innerHTML = `<strong>② 시간제 · 매장 비례 정산 (납부액 ÷ 총 시간):</strong><br>• <strong>누적 시간:</strong> 기존 ${fmtDurationHM(priorUsedMin)}${sessionOn ? ` + 오늘 ${fmtDurationHM(todayUsedMin)}` : ''} = <strong>총 ${fmtDurationHM(totalUsedMin)}</strong> (잔여 ${fmtDurationHM(remMin)})<br>• <strong>계산 방식:</strong> 실제 납부액 ÷ 총 충전시간으로 사용분 정산 후 최종 환불액 원단위 절사`;
 
         const scriptLines = [
           `[모아스터디카페 시간제 비례 정산 환불 안내]`,
           `• 이용권: ${passLabel}`,
           `• 납부 금액: ${won(paid)} (시간당 ${fmtUnitRate(rawHourly)})`,
-          `• 이용 현황: ${clampedUsedH}시간 사용 / ${remH}시간 잔여`,
+          `• 이용 내역: 기존 ${fmtDurationHM(priorUsedMin)}${sessionOn ? ` + 오늘 ${fmtDurationHM(todayUsedMin)} (${checkInStr}~${checkOutStr})` : ''} = 총 ${fmtDurationHM(totalUsedMin)} (잔여 ${fmtDurationHM(remMin)})`,
           `• 사용 공제: ${won(finalDeduct)}`
         ];
-        if (usedH > 0 && usedH < totalH && rawRefundInt !== finalRefund) {
+        if (totalUsedMin > 0 && totalUsedMin < totalMin && rawRefundInt !== finalRefund) {
           scriptLines.push(`• 최종 환불 금액: ${won(finalRefund)} (절사 전 ${won(rawRefundInt)} → 원단위 절사)`);
         } else {
           scriptLines.push(`• 최종 환불 금액: ${won(finalRefund)} (원단위 절사 적용)`);
@@ -5261,12 +6253,14 @@
   const blState = {
     members: [],
     selectedIds: new Set(),
+    deletedIds: [],
+    notesUpdatedAt: 0,
     filter: 'all',
     search: '',
     activeModalMemberId: null,
     activeModalSlotIndex: null,
     updatedAt: 0,
-    cloudConfigured: null, // null = checking, true = active, false = local only
+    cloudConfigured: null,
     syncTimer: null,
     pushTimer: null,
     isPushing: false,
@@ -5356,7 +6350,7 @@
     } catch (e) {}
   }
 
-  async function pushBlToCloud(immediate = false) {
+  async function pushBlToCloud(immediate = false, forceReplace = false) {
     if (location.protocol === 'file:') {
       blState.cloudConfigured = false;
       setSyncPill('local', `📱 기기 저장 (${nowTimeHMS()})`);
@@ -5376,6 +6370,9 @@
           body: JSON.stringify({
             members: blState.members,
             notes: $('blIncidentNotes').value,
+            notesUpdatedAt: blState.notesUpdatedAt,
+            deletedIds: blState.deletedIds,
+            forceReplace: !!forceReplace,
             updatedAt: blState.updatedAt
           })
         });
@@ -5386,6 +6383,13 @@
           setSyncPill('local', '📱 기기 저장 (동기화 미연결)');
         } else if (json.ok) {
           blState.cloudConfigured = true;
+          if (json.data && Array.isArray(json.data.members) && !isUserEditingBl()) {
+            blState.members = json.data.members;
+            if (typeof json.data.notes === 'string') $('blIncidentNotes').value = json.data.notes;
+            if (Array.isArray(json.data.deletedIds)) blState.deletedIds = json.data.deletedIds;
+            saveBlLocalOnly(json.data.updatedAt || Date.now());
+            renderBlList();
+          }
           setSyncPill('cloud', `☁️ 자동 동기화됨 (${nowTimeHMS()})`);
         }
       } catch (err) {
@@ -5613,6 +6617,7 @@
           if (inp.value !== val) inp.value = val;
         }
         member[inp.dataset.editField] = val;
+        member.updatedAt = Date.now();
         saveBlData(true);
       });
       inp.addEventListener('keydown', (e) => {
@@ -5668,6 +6673,7 @@
     let targetSlot = clickedIdx;
     if (clickedIdx >= member.warnings.length) {
       member.warnings.push({ date: todayISO(), reason: '' });
+      member.updatedAt = Date.now();
       targetSlot = member.warnings.length - 1;
       saveBlData(true);
       renderBlList();
@@ -5731,6 +6737,7 @@
         const idx = Number(inp.dataset.wmDate);
         if (member.warnings[idx]) {
           member.warnings[idx].date = inp.value;
+          member.updatedAt = Date.now();
           saveBlData(true);
           renderBlList();
         }
@@ -5742,6 +6749,7 @@
         const idx = Number(inp.dataset.wmReason);
         if (member.warnings[idx]) {
           member.warnings[idx].reason = inp.value;
+          member.updatedAt = Date.now();
           saveBlData(true);
           renderBlList();
         }
@@ -5757,6 +6765,7 @@
           member.warnings[idx].reason = cur ? `${cur}, ${txt}` : txt;
           const inp = cont.querySelector(`[data-wm-reason="${idx}"]`);
           if (inp) inp.value = member.warnings[idx].reason;
+          member.updatedAt = Date.now();
           saveBlData(true);
           renderBlList();
         }
@@ -5767,6 +6776,7 @@
       btn.addEventListener('click', () => {
         const idx = Number(btn.dataset.wmDel);
         member.warnings.splice(idx, 1);
+        member.updatedAt = Date.now();
         saveBlData(true);
         renderBlList();
         renderWarnModalBody();
@@ -5799,7 +6809,8 @@
         name: '',
         phone: '',
         memo: '',
-        warnings: []
+        warnings: [],
+        updatedAt: Date.now()
       });
       blState.filter = 'all';
       blState.search = '';
@@ -5826,6 +6837,7 @@
         return;
       }
       if (!confirm(`선택한 ${blState.selectedIds.size}명을 명단에서 삭제할까요?`)) return;
+      blState.deletedIds = Array.from(new Set([...blState.deletedIds, ...Array.from(blState.selectedIds)])).slice(-200);
       blState.members = blState.members.filter(m => !blState.selectedIds.has(m.id));
       blState.selectedIds.clear();
       saveBlData(true);
@@ -5838,15 +6850,20 @@
         showToast('삭제할 명단이 없습니다.');
         return;
       }
-      if (!confirm(`경고 명단 전체(${blState.members.length}명)를 모두 삭제할까요?\n(필요 시 [공유·백업]에서 초기 명단 복원이 가능합니다.)`)) return;
-      blState.members = [];
-      blState.selectedIds.clear();
-      saveBlData(true);
-      renderBlList();
-      showToast('전체 명단이 삭제되었습니다.');
+      requireOwnerAuth(() => {
+        if (!confirm(`경고 명단 전체(${blState.members.length}명)를 모두 삭제할까요?\n(필요 시 [공유·백업]에서 초기 명단 복원이 가능합니다.)`)) return;
+        blState.members = [];
+        blState.selectedIds.clear();
+        blState.deletedIds = [];
+        saveBlLocalOnly(Date.now());
+        pushBlToCloud(true, true);
+        renderBlList();
+        showToast('전체 명단이 삭제되었습니다.');
+      }, '경고 명단 전체 삭제는 사장님 인증 후 실행할 수 있습니다.');
     });
 
     $('blIncidentNotes').addEventListener('input', () => {
+      blState.notesUpdatedAt = Date.now();
       saveBlNotes();
       saveBlData(true);
     });
@@ -5855,6 +6872,7 @@
       const member = blState.members.find(x => x.id === blState.activeModalMemberId);
       if (!member) return;
       member.warnings.push({ date: todayISO(), reason: '' });
+      member.updatedAt = Date.now();
       blState.activeModalSlotIndex = member.warnings.length - 1;
       saveBlData(true);
       renderBlList();
@@ -5911,15 +6929,19 @@
     });
 
     $('blResetSeed').addEventListener('click', () => {
-      if (!confirm('초기 등록 명단(17명)과 매장 특이사항으로 복원할까요?')) return;
-      blState.members = JSON.parse(JSON.stringify(INITIAL_BL_MEMBERS));
-      $('blIncidentNotes').value = DEFAULT_INCIDENT_NOTES;
-      blState.selectedIds.clear();
-      saveBlNotes();
-      saveBlData(true, true);
-      renderBlList();
-      $('blShareModal').classList.remove('open');
-      showToast('초기 명단 17명으로 복원되었습니다.');
+      requireOwnerAuth(() => {
+        if (!confirm('초기 등록 명단(17명)과 매장 특이사항으로 복원할까요?')) return;
+        blState.members = JSON.parse(JSON.stringify(INITIAL_BL_MEMBERS));
+        $('blIncidentNotes').value = DEFAULT_INCIDENT_NOTES;
+        blState.notesUpdatedAt = Date.now();
+        blState.selectedIds.clear();
+        blState.deletedIds = [];
+        saveBlLocalOnly(Date.now());
+        pushBlToCloud(true, true);
+        renderBlList();
+        $('blShareModal').classList.remove('open');
+        showToast('초기 명단 17명으로 복원되었습니다.');
+      }, '초기 명단 복원은 사장님 인증 후 실행할 수 있습니다.');
     });
 
     // Manual Sync Now & Status Pill click
@@ -6486,8 +7508,8 @@
   // =========================================================
   // 8.7. Release Notes ("What's New") First-Visit Update Popup
   // =========================================================
-  const APP_VERSION = 'v5.0';
-  const RN_DISMISSED_KEY = 'moa_whatsnew_dismissed_ver_push';
+  const APP_VERSION = 'v5.3';
+  const RN_DISMISSED_KEY = 'moa_whatsnew_dismissed_ver_53';
   const RN_HIDE_DATE_KEY = 'moa_whatsnew_hide_date';
 
   function initReleaseNotesPopup() {
@@ -6511,7 +7533,7 @@
     try {
       const dismissedVer = localStorage.getItem(RN_DISMISSED_KEY);
       const hideDate = localStorage.getItem(RN_HIDE_DATE_KEY);
-      if (dismissedVer !== APP_VERSION && hideDate !== todayISO()) {
+      if (dismissedVer !== APP_VERSION && hideDate !== todayISO() && !$('pinLockOverlay').classList.contains('open')) {
         setTimeout(() => $('releaseModal').classList.add('open'), 350);
       }
     } catch (e) {}
@@ -6694,6 +7716,9 @@
     openCommentPostIds: new Set(),
     openChatPickerId: null,
     openChatDetailId: null,
+    deletedPostIds: [],
+    deletedChatIds: [],
+    deletedCommentIds: [],
     author: '',
     lastReadPostsTs: 0,
     lastReadChatsTs: 0,
@@ -6851,22 +7876,18 @@
     if (lbl) lbl.textContent = txt;
     const invLbl = $('invAuthorLabel');
     if (invLbl) invLbl.textContent = txt;
+    const stLbl = $('stAuthorBadge');
+    if (stLbl) {
+      stLbl.textContent = feedState.author || '미설정';
+      stLbl.className = feedState.author ? 'badge badge-blue' : 'badge badge-amber';
+    }
   }
 
-  function promptSetAuthor(forceAsk = false) {
-    const current = (feedState.author || '').trim();
-    const input = prompt('근무자 이름(닉네임)을 입력하세요.\n(예: 사장님, 홍길동 — 작성자·채팅·재고 처리자 표시에 사용됩니다)', current);
-    if (input === null) {
-      if (forceAsk && !current) {
-        showToast('이름을 설정해야 사용할 수 있습니다.');
-      }
-      return current;
-    }
-    const clean = input.trim().slice(0, 12);
-    if (!clean) {
-      showToast('이름을 1글자 이상 입력해 주세요.');
-      return current;
-    }
+  let _authorResolveFn = null;
+
+  function applyAuthorName(cleanName) {
+    const clean = String(cleanName || '').trim().slice(0, 12);
+    if (!clean) return '';
     feedState.author = clean;
     try { localStorage.setItem(FEED_AUTHOR_KEY, clean); } catch (e) {}
     updateFeedAuthorUI();
@@ -6875,8 +7896,34 @@
     } else {
       renderChatUI(false);
     }
+    if (pushState.subscribed) {
+      refreshPushSubscriptionStatus();
+    }
     showToast(`근무자가 [${clean}]님으로 설정되었습니다.`);
     return clean;
+  }
+
+  function openAuthorPickerModal(forceAsk = false) {
+    return new Promise((resolve) => {
+      _authorResolveFn = (val) => {
+        _authorResolveFn = null;
+        if (forceAsk && !val) {
+          showToast('근무자 이름을 선택해야 사용할 수 있습니다.');
+        }
+        resolve(val || '');
+      };
+      renderAuthorRosterModal();
+      $('authorModal').classList.add('open');
+    });
+  }
+
+  function closeAuthorPickerModal(selectedName = '') {
+    $('authorModal').classList.remove('open');
+    if (_authorResolveFn) {
+      const fn = _authorResolveFn;
+      _authorResolveFn = null;
+      fn(selectedName);
+    }
   }
 
   function cleanupGhostDefaultReader(chats) {
@@ -6925,7 +7972,7 @@
     el.textContent = text;
   }
 
-  async function pushFeedToCloud(notifyEvent = null) {
+  async function pushFeedToCloud(notifyEvent = null, mergeMeta = null) {
     if (location.protocol === 'file:') {
       feedState.cloudConfigured = false;
       setFeedSyncPill('local', '📱 기기 저장');
@@ -6941,6 +7988,10 @@
       const bodyObj = {
         posts: feedState.posts,
         chats: feedState.chats,
+        deletedPostIds: feedState.deletedPostIds,
+        deletedChatIds: feedState.deletedChatIds,
+        deletedCommentIds: feedState.deletedCommentIds,
+        mergeMeta: mergeMeta || { actor: (feedState.author || '').trim() },
         updatedAt: feedState.updatedAt
       };
       if (notifyEvent) {
@@ -6961,6 +8012,16 @@
         setFeedSyncPill('local', '📱 기기 저장');
       } else if (json.ok) {
         feedState.cloudConfigured = true;
+        if (json.data && Array.isArray(json.data.posts)) {
+          feedState.posts = json.data.posts;
+          if (Array.isArray(json.data.chats)) feedState.chats = json.data.chats;
+          if (Array.isArray(json.data.deletedPostIds)) feedState.deletedPostIds = json.data.deletedPostIds;
+          if (Array.isArray(json.data.deletedChatIds)) feedState.deletedChatIds = json.data.deletedChatIds;
+          if (Array.isArray(json.data.deletedCommentIds)) feedState.deletedCommentIds = json.data.deletedCommentIds;
+          saveFeedLocal(json.data.updatedAt || Date.now());
+          renderFeedUI();
+          renderChatUI(false);
+        }
         setFeedSyncPill('cloud', `☁️ 동기화됨 (${nowTimeHMS()})`);
       }
     } catch (e) {
@@ -7294,6 +8355,7 @@
         if (!p) return;
         p.done = !p.done;
         if (p.done) p.isTodo = true;
+        p.updatedAt = Date.now();
         saveFeedLocal(Date.now());
         renderFeedUI();
         showToast(p.done ? '처리완료로 체크되었습니다!' : '미처리 상태로 되돌렸습니다.');
@@ -7307,16 +8369,17 @@
         if (!p) return;
         let who = (feedState.author || '').trim();
         if (!who) {
-          who = promptSetAuthor(true);
+          who = await openAuthorPickerModal(true);
           if (!who) return;
         }
         if (!Array.isArray(p.acks)) p.acks = [];
         const idx = p.acks.indexOf(who);
         if (idx >= 0) p.acks.splice(idx, 1);
         else p.acks.push(who);
+        p.updatedAt = Date.now();
         saveFeedLocal(Date.now());
         renderFeedUI();
-        await pushFeedToCloud();
+        await pushFeedToCloud(null, { actor: who, touchedPostId: p.id });
       });
     });
 
@@ -7344,7 +8407,7 @@
       if (!p) return;
       let who = (feedState.author || '').trim();
       if (!who) {
-        who = promptSetAuthor(true);
+        who = await openAuthorPickerModal(true);
         if (!who) return;
       }
       if (!Array.isArray(p.comments)) p.comments = [];
@@ -7388,6 +8451,7 @@
         const [pid, cid] = btn.dataset.fcmtdel.split('|');
         const p = feedState.posts.find(x => x.id === pid);
         if (!p || !Array.isArray(p.comments)) return;
+        feedState.deletedCommentIds = Array.from(new Set([...feedState.deletedCommentIds, cid])).slice(-300);
         p.comments = p.comments.filter(c => c.id !== cid);
         saveFeedLocal(Date.now());
         renderFeedUI();
@@ -7432,6 +8496,7 @@
     document.querySelectorAll('[data-fdel]').forEach(btn => {
       btn.addEventListener('click', async () => {
         if (!confirm('이 인수인계 글을 삭제할까요?')) return;
+        feedState.deletedPostIds = Array.from(new Set([...feedState.deletedPostIds, btn.dataset.fdel])).slice(-200);
         feedState.posts = feedState.posts.filter(x => x.id !== btn.dataset.fdel);
         saveFeedLocal(Date.now());
         renderFeedUI();
@@ -7480,7 +8545,7 @@
     if (!msg) return;
     let me = (feedState.author || '').trim();
     if (!me) {
-      me = promptSetAuthor(true);
+      me = await openAuthorPickerModal(true);
       if (!me) return;
     }
     if (!msg.reactions || typeof msg.reactions !== 'object') {
@@ -7506,7 +8571,7 @@
     feedState.openChatPickerId = null;
     saveFeedLocal(Date.now());
     renderChatUI(false);
-    await pushFeedToCloud(null);
+    await pushFeedToCloud(null, { actor: me, touchedChatId: msg.id });
   }
 
   function renderChatUI(scrollToBottom = false) {
@@ -7622,7 +8687,7 @@
 
     const promptBtn = $('chatPromptNameBtn');
     if (promptBtn) {
-      promptBtn.addEventListener('click', () => promptSetAuthor(false));
+      promptBtn.addEventListener('click', () => openAuthorPickerModal(false));
     }
 
     area.querySelectorAll('[data-chat-lightbox]').forEach(img => {
@@ -7659,6 +8724,7 @@
     area.querySelectorAll('[data-chat-del]').forEach(btn => {
       btn.addEventListener('click', async () => {
         if (!confirm('이 채팅 메시지를 삭제할까요?')) return;
+        feedState.deletedChatIds = Array.from(new Set([...feedState.deletedChatIds, btn.dataset.chatDel])).slice(-300);
         feedState.chats = feedState.chats.filter(x => x.id !== btn.dataset.chatDel);
         saveFeedLocal(Date.now());
         renderChatUI(false);
@@ -7680,7 +8746,7 @@
 
     let author = (feedState.author || '').trim();
     if (!author) {
-      author = promptSetAuthor(true);
+      author = await openAuthorPickerModal(true);
       if (!author) return;
     }
 
@@ -7772,7 +8838,7 @@
 
     $('btnOpenFeedModal').addEventListener('click', () => openFeedModal(null));
     $('t5BtnOpenFeed').addEventListener('click', () => openFeedModal('posts'));
-    $('feedBtnSetAuthor').addEventListener('click', () => promptSetAuthor(false));
+    $('feedBtnSetAuthor').addEventListener('click', () => openAuthorPickerModal(false));
     $('feedBtnSyncNow').addEventListener('click', () => pullFeedFromCloud(true));
 
     // Sub-tab switch
@@ -7838,7 +8904,7 @@
       const isTodo = $('feedComposerTodo').checked;
       let author = (feedState.author || '').trim();
       if (!author) {
-        author = promptSetAuthor(true);
+        author = await openAuthorPickerModal(true);
         if (!author) return;
       }
 
@@ -7851,6 +8917,7 @@
           target.photos = photos;
           target.isTodo = isTodo;
           if (!isTodo) target.done = false;
+          target.updatedAt = Date.now();
         }
         showToast('인수인계 글이 수정되었습니다!');
       } else {
@@ -7981,7 +9048,8 @@
 
   const invState = {
     items: [],
-    filter: 'all', // 'all' | 'urgent' | 'ordered' | 'ok'
+    deletedIds: [],
+    filter: 'all',
     cat: 'all',
     search: '',
     updatedAt: 0,
@@ -8042,26 +9110,34 @@
     if ($('invCntOk')) $('invCntOk').textContent = okCnt;
   }
 
-  async function pushInvToCloud() {
+  async function pushInvToCloud(notifyEvent = null) {
     if (location.protocol === 'file:') {
       invState.cloudConfigured = false;
       setInvSyncPill('local', '📱 기기 저장');
-      return;
+      return null;
     }
     if (invState.cloudConfigured === false) {
       setInvSyncPill('local', '📱 기기 저장');
-      return;
+      return null;
     }
     invState.isPushing = true;
     setInvSyncPill('busy', '☁️ 저장 중...');
     try {
+      const bodyObj = {
+        items: invState.items,
+        deletedIds: invState.deletedIds,
+        updatedAt: invState.updatedAt
+      };
+      if (notifyEvent) {
+        bodyObj.notifyEvent = {
+          ...notifyEvent,
+          senderDeviceId: getDeviceId()
+        };
+      }
       const res = await fetch(INV_ENDPOINT, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          items: invState.items,
-          updatedAt: invState.updatedAt
-        })
+        body: JSON.stringify(bodyObj)
       });
       if (!res.ok) throw new Error('HTTP ' + res.status);
       const json = await res.json();
@@ -8070,12 +9146,62 @@
         setInvSyncPill('local', '📱 기기 저장');
       } else if (json.ok) {
         invState.cloudConfigured = true;
+        if (json.data && Array.isArray(json.data.items)) {
+          invState.items = json.data.items;
+          if (Array.isArray(json.data.deletedIds)) invState.deletedIds = json.data.deletedIds;
+          saveInvLocal(json.data.updatedAt || Date.now());
+          renderInvUI();
+        }
         setInvSyncPill('cloud', `☁️ 동기화됨 (${nowTimeHMS()})`);
       }
+      return json;
     } catch (e) {
       setInvSyncPill('err', '⚠️ 오프라인 저장');
+      return null;
     } finally {
       invState.isPushing = false;
+    }
+  }
+
+  async function sendOwnerInventorySummaryAlert() {
+    const outs = invState.items.filter(x => x.status === 'out');
+    const lows = invState.items.filter(x => x.status === 'low');
+    if (!outs.length && !lows.length) {
+      showToast('현재 주문필요·품절 물품이 없습니다.');
+      return;
+    }
+    const parts = [];
+    if (outs.length) parts.push(`🔴 품절: ${outs.map(x => x.name).join(', ')}`);
+    if (lows.length) parts.push(`🟠 주문필요: ${lows.map(x => x.name).join(', ')}`);
+    const who = (feedState.author || '').trim();
+    showToast('사장님 기기로 부족 재고 알림을 보내는 중...');
+    try {
+      const res = await fetch(INV_ENDPOINT, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'notify_owner_only',
+          notifyEvent: {
+            title: `📦 [재고 주문 요청] 총 ${outs.length + lows.length}건${who ? ' · ' + who : ''}`,
+            body: parts.join(' / '),
+            senderDeviceId: getDeviceId(),
+            includeSelf: isOwnerMode(),
+            tag: 'moa-inv-summary-' + Date.now()
+          }
+        })
+      });
+      const json = await res.json();
+      if (json && json.ok) {
+        if ((json.ownerPushSent || 0) > 0) {
+          showToast(`📢 사장님 기기(${json.ownerPushSent}대)로 재고 알림 전송 완료!`);
+        } else {
+          showToast('사장님 인증 + 푸시 알림이 켜진 기기가 아직 없습니다. (⚙️ 설정 → 사장님 인증)');
+        }
+      } else {
+        showToast('알림 전송에 실패했습니다.');
+      }
+    } catch (e) {
+      showToast('알림 요청 중 오류가 발생했습니다.');
     }
   }
 
@@ -8193,13 +9319,31 @@
         const nextSt = btn.dataset.setst;
         if (item.status === nextSt) return;
         item.status = nextSt;
-        const d = new Date();
+        const nowTs = Date.now();
+        const d = new Date(nowTs);
         item.updatedTime = `${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getDate()).padStart(2, '0')} ${nowHM()}`;
         item.updatedBy = feedState.author || '';
-        saveInvLocal(Date.now());
+        item.updatedAt = nowTs;
+        saveInvLocal(nowTs);
         renderInvUI();
-        showToast(`[${item.name}] → ${INV_STATUS_LABELS[nextSt]} 처리됨`);
-        await pushInvToCloud();
+
+        let notifyEv = null;
+        if (nextSt === 'out' || nextSt === 'low') {
+          const urgentCount = invState.items.filter(x => x.status === 'out' || x.status === 'low').length;
+          const badgeIcon = nextSt === 'out' ? '🔴 품절' : '🟠 주문필요';
+          const who = (feedState.author || '').trim();
+          notifyEv = {
+            title: `📦 [${badgeIcon}] ${item.name}`,
+            body: `${who ? who + '님이 ' : ''}[${item.name}] 상태를 ${INV_STATUS_LABELS[nextSt]}(으)로 변경했습니다. (총 부족 ${urgentCount}건)`,
+            tag: `moa-inv-${item.id}`
+          };
+        }
+        const pushRes = await pushInvToCloud(notifyEv);
+        if (notifyEv && pushRes && (pushRes.ownerPushSent || 0) > 0) {
+          showToast(`[${item.name}] ${INV_STATUS_LABELS[nextSt]} · 사장님 기기 알림 발송됨!`);
+        } else {
+          showToast(`[${item.name}] → ${INV_STATUS_LABELS[nextSt]} 처리됨`);
+        }
       });
     });
 
@@ -8236,9 +9380,14 @@
     updateFeedAuthorUI();
 
     $('btnOpenInvModal').addEventListener('click', openInvModal);
-    $('invBtnSetAuthor').addEventListener('click', () => promptSetAuthor(false));
+    $('invBtnSetAuthor').addEventListener('click', () => openAuthorPickerModal(false));
     $('invBtnSyncNow').addEventListener('click', () => pullInvFromCloud(true));
     $('invBtnAdd').addEventListener('click', () => openInvEditModal(null));
+    $('invBtnNotifyOwner').addEventListener('click', sendOwnerInventorySummaryAlert);
+    $('invBtnOwnerAuthQuick').addEventListener('click', () => {
+      if (isOwnerMode()) { $('invModal').classList.remove('open'); openSettingsModal(); }
+      else openOwnerPinModal();
+    });
 
     $('invKpiGrid').querySelectorAll('.inv-kpi').forEach(btn => {
       btn.addEventListener('click', () => {
@@ -8291,10 +9440,12 @@
       const cat = $('ieCat').value;
       const memo = $('ieMemo').value.trim();
       const idx = invState.items.findIndex(x => x.id === id);
+      const nowTs = Date.now();
       if (idx >= 0) {
         invState.items[idx].name = name;
         invState.items[idx].cat = cat;
         invState.items[idx].memo = memo;
+        invState.items[idx].updatedAt = nowTs;
       } else {
         invState.items.push({
           id,
@@ -8303,7 +9454,8 @@
           status: 'ok',
           memo,
           updatedBy: feedState.author || '',
-          updatedTime: `${todayISO().slice(5).replace('-', '.')} ${nowHM()}`
+          updatedTime: `${todayISO().slice(5).replace('-', '.')} ${nowHM()}`,
+          updatedAt: nowTs
         });
       }
       saveInvLocal(Date.now());
@@ -8317,6 +9469,7 @@
       const id = $('ieId').value;
       if (!id) return;
       if (!confirm('이 물품을 목록에서 삭제할까요?')) return;
+      invState.deletedIds = Array.from(new Set([...invState.deletedIds, id])).slice(-100);
       invState.items = invState.items.filter(x => x.id !== id);
       saveInvLocal(Date.now());
       renderInvUI();
@@ -8455,6 +9608,15 @@
         pushState.configured = !!json.configured;
         pushState.webPushAvailable = !!json.webPushAvailable;
         if (json.publicKey) pushState.publicKey = json.publicKey;
+        if (typeof json.ownerSubscriberCount === 'number') authState.ownerSubscriberCount = json.ownerSubscriberCount;
+        if (typeof json.ownerPinCustomized === 'boolean') authState.ownerPinCustomized = json.ownerPinCustomized;
+        if (typeof json.ownerPinLockedByEnv === 'boolean') authState.ownerPinLockedByEnv = json.ownerPinLockedByEnv;
+        if (Array.isArray(json.staffRoster) && json.staffRoster.length) {
+          authState.staffRoster = json.staffRoster;
+          try { localStorage.setItem(STAFF_ROSTER_KEY, JSON.stringify(authState.staffRoster)); } catch (e) {}
+          if ($('authorModal') && $('authorModal').classList.contains('open')) renderAuthorRosterModal();
+        }
+        updateOwnerUI();
       }
     } catch (e) {}
   }
@@ -8559,6 +9721,7 @@
       btnToggle.className = 'btn btn-primary btn-sm';
       btnTest.style.display = 'none';
     }
+    if (typeof updateOwnerUI === 'function') updateOwnerUI();
   }
 
   async function refreshPushSubscriptionStatus() {
@@ -8581,6 +9744,8 @@
               action: 'subscribe',
               deviceId: getDeviceId(),
               author: feedState.author || '',
+              role: isOwnerMode() ? 'owner' : 'staff',
+              ownerToken: authState.ownerToken || '',
               subscription: existing.toJSON()
             })
           }).catch(() => {});
@@ -8658,6 +9823,8 @@
           action: 'subscribe',
           deviceId: getDeviceId(),
           author: feedState.author || '',
+          role: isOwnerMode() ? 'owner' : 'staff',
+          ownerToken: authState.ownerToken || '',
           subscription: sub.toJSON()
         })
       });
@@ -8752,23 +9919,725 @@
       navigator.serviceWorker.addEventListener('message', (event) => {
         if (event.data && event.data.type === 'OPEN_FEED') {
           openFeedModal(event.data.tab || 'posts');
+        } else if (event.data && event.data.type === 'OPEN_INV') {
+          openInvModal();
         }
       });
     }
 
     try {
       const params = new URLSearchParams(window.location.search);
-      if (params.get('open') === 'feed') {
+      const openParam = params.get('open');
+      if (openParam === 'feed') {
         const targetTab = params.get('tab') === 'chat' ? 'chat' : 'posts';
         setTimeout(() => openFeedModal(targetTab), 250);
-        if (window.history && window.history.replaceState) {
-          window.history.replaceState({}, document.title, window.location.pathname);
-        }
+      } else if (openParam === 'inv') {
+        setTimeout(() => openInvModal(), 250);
+      }
+      if (openParam && window.history && window.history.replaceState) {
+        window.history.replaceState({}, document.title, window.location.pathname);
       }
     } catch (e) {}
 
     updatePushBarUI();
     refreshPushSubscriptionStatus();
+  }
+
+  // =========================================================
+  // 8.11. v5.2: 매장 잠금(2486) · 사장님 인증 · 근무자 선택형 프로필 · 설정 허브
+  // =========================================================
+  const ACCESS_UNLOCK_KEY = 'moa_access_unlocked_v52';
+  const OWNER_ROLE_KEY = 'moa_owner_role_v52';
+  const OWNER_TOKEN_KEY = 'moa_owner_token_v52';
+  const STAFF_ROSTER_KEY = 'moa_staff_roster_v52';
+  const FALLBACK_APP_PIN = '2486';
+
+  const authState = {
+    role: 'staff',
+    ownerToken: '',
+    ownerSubscriberCount: 0,
+    ownerPinCustomized: false,
+    ownerPinLockedByEnv: false,
+    staffRoster: ['사장님', '총무1', '총무2'],
+    pinBuffer: '',
+    pinBusy: false,
+    pendingOwnerCb: null
+  };
+
+  function isOwnerMode() {
+    return authState.role === 'owner' && !!authState.ownerToken;
+  }
+
+  function loadAuthLocal() {
+    try {
+      authState.role = localStorage.getItem(OWNER_ROLE_KEY) === 'owner' ? 'owner' : 'staff';
+      authState.ownerToken = localStorage.getItem(OWNER_TOKEN_KEY) || '';
+      if (!authState.ownerToken) authState.role = 'staff';
+      const rawRoster = localStorage.getItem(STAFF_ROSTER_KEY);
+      if (rawRoster) {
+        const parsed = JSON.parse(rawRoster);
+        if (Array.isArray(parsed) && parsed.length) authState.staffRoster = parsed;
+      }
+    } catch (e) {}
+  }
+
+  function updateOwnerUI() {
+    const ownerOn = isOwnerMode();
+
+    // Header Settings button crown indicator
+    const hdrBtn = $('btnOpenSettingsModal');
+    const hdrIco = $('hdrSettingsIcon');
+    const hdrLbl = $('hdrSettingsLbl');
+    if (hdrBtn) hdrBtn.classList.toggle('is-owner', ownerOn);
+    if (hdrIco) hdrIco.textContent = ownerOn ? '👑' : '⚙️';
+    if (hdrLbl) hdrLbl.textContent = ownerOn ? '사장님' : '설정';
+
+    // Settings Modal Owner section
+    const stGroup = $('stOwnerGroup');
+    const stBadge = $('stOwnerStatusBadge');
+    const stDesc = $('stOwnerDesc');
+    const stPushHint = $('stOwnerPushHint');
+    if (stGroup) stGroup.classList.toggle('owner-on', ownerOn);
+    if (stBadge) {
+      stBadge.textContent = ownerOn ? '👑 사장님 인증됨' : '일반 근무자 모드';
+      stBadge.className = ownerOn ? 'badge badge-amber' : 'badge badge-slate';
+    }
+    if (stDesc) {
+      stDesc.innerHTML = ownerOn
+        ? `이 기기는 <strong>사장님 기기</strong>로 인증되었습니다. 직원이 재고를 <strong>[주문필요]·[품절]</strong>로 바꾸면 휴대폰 팝업 알림이 전송됩니다.${!authState.ownerPinCustomized && !authState.ownerPinLockedByEnv ? '<br><span style="color:#b45309;">💡 보안을 위해 아래 <strong>[🔑 사장님 PIN 변경]</strong>으로 직원 암호(2486)와 다른 번호로 설정해 두세요.</span>' : ''}`
+        : `사장님 기기에서 인증하면 직원이 <strong>[주문필요]·[품절]</strong> 등록 시 이 기기로만 휴대폰 알림 팝업이 전송되며, 경고 명단 <strong>전체 삭제</strong> 권한이 열립니다.`;
+    }
+    if ($('btnSettingsOwnerAuth')) $('btnSettingsOwnerAuth').style.display = ownerOn ? 'none' : 'inline-flex';
+    if ($('btnSettingsOwnerEnablePush')) $('btnSettingsOwnerEnablePush').style.display = (ownerOn && !pushState.subscribed) ? 'inline-flex' : 'none';
+    if ($('btnSettingsOwnerTestInv')) $('btnSettingsOwnerTestInv').style.display = (ownerOn && pushState.subscribed) ? 'inline-flex' : 'none';
+    if ($('btnSettingsOwnerChangePin')) $('btnSettingsOwnerChangePin').style.display = (ownerOn && !authState.ownerPinLockedByEnv) ? 'inline-flex' : 'none';
+    if ($('btnSettingsOwnerRevoke')) $('btnSettingsOwnerRevoke').style.display = ownerOn ? 'inline-flex' : 'none';
+
+    if (stPushHint) {
+      if (ownerOn && !pushState.subscribed) {
+        stPushHint.style.display = 'block';
+        stPushHint.innerHTML = '⚠️ 아직 이 기기의 <strong>휴대폰 푸시 알림이 꺼져 있습니다.</strong> 아래 <strong>[🔔 이 기기 푸시 켜기]</strong>를 눌러야 재고 부족 팝업이 도착합니다.';
+      } else {
+        stPushHint.style.display = 'none';
+      }
+    }
+
+    // Inventory Modal Owner Banner
+    const invBar = $('invOwnerBar');
+    const invTxt = $('invOwnerBarText');
+    const invQuickBtn = $('invBtnOwnerAuthQuick');
+    if (invBar && invTxt) {
+      invBar.classList.toggle('is-owner', ownerOn);
+      if (ownerOn) {
+        invTxt.innerHTML = pushState.subscribed
+          ? '👑 <strong>사장님 기기 연결됨</strong> — 직원이 [주문필요·품절] 등록 시 이 폰으로 자동 팝업이 도착합니다.'
+          : '👑 <strong>사장님 인증됨</strong> — [⚙️ 설정]에서 휴대폰 푸시 알림을 켜야 팝업이 도착합니다.';
+      } else {
+        const cntTxt = authState.ownerSubscriberCount > 0
+          ? ` (사장님 알림 기기 ${authState.ownerSubscriberCount}대 연결됨)`
+          : '';
+        invTxt.innerHTML = `📢 [주문필요]·[품절] 처리 시 사장님 기기로 자동 푸시 전송${cntTxt}`;
+      }
+    }
+    if (invQuickBtn) {
+      invQuickBtn.textContent = ownerOn ? '👑 사장님 설정' : '👑 사장님 인증';
+    }
+
+    // Author Modal Owner hint
+    const authOwnerStatus = $('authorOwnerQuickStatus');
+    const authOwnerBtn = $('btnAuthorOpenOwnerAuth');
+    if (authOwnerStatus) {
+      authOwnerStatus.textContent = ownerOn ? '👑 사장님 기기 인증됨 (재고 알림 수신)' : '👑 사장님 기기인가요?';
+    }
+    if (authOwnerBtn) {
+      authOwnerBtn.textContent = ownerOn ? '⚙️ 사장님 설정' : '👑 사장님 인증';
+    }
+  }
+
+  function openSettingsModal() {
+    updateFeedAuthorUI();
+    updateOwnerUI();
+    updatePwaStatusUI();
+    $('settingsModal').classList.add('open');
+    prefetchPushConfig();
+  }
+
+  function openOwnerPinModal(onSuccessCb = null, customHint = '') {
+    authState.pendingOwnerCb = typeof onSuccessCb === 'function' ? onSuccessCb : null;
+    $('ownerPinInput').value = '';
+    $('ownerPinErr').textContent = '';
+    if (customHint) {
+      $('ownerPinHintText').textContent = customHint;
+    } else {
+      $('ownerPinHintText').textContent = authState.ownerPinCustomized
+        ? '사장님 전용으로 설정한 인증 암호를 입력해 주세요.'
+        : '※ 최초 기본값은 매장 암호(2486)와 동일하며, 인증 후 [⚙️ 설정 → 사장님 PIN 변경]에서 사장님만 아는 번호로 바꿀 수 있습니다.';
+    }
+    $('ownerPinModal').classList.add('open');
+    setTimeout(() => $('ownerPinInput').focus(), 80);
+  }
+
+  function requireOwnerAuth(actionFn, noticeMsg) {
+    if (isOwnerMode()) {
+      actionFn();
+      return;
+    }
+    showToast(noticeMsg || '사장님 인증이 필요한 기능입니다.');
+    openOwnerPinModal(actionFn, noticeMsg || '이 작업을 진행하려면 사장님 인증 암호를 입력해 주세요.');
+  }
+
+  async function submitOwnerPin() {
+    const pin = ($('ownerPinInput').value || '').trim();
+    if (!pin) {
+      $('ownerPinErr').textContent = '암호를 입력해 주세요.';
+      return;
+    }
+    $('ownerPinErr').textContent = '확인 중...';
+
+    if (location.protocol === 'file:') {
+      if (pin === FALLBACK_APP_PIN) {
+        authState.role = 'owner';
+        authState.ownerToken = 'local_owner_token';
+        try {
+          localStorage.setItem(OWNER_ROLE_KEY, 'owner');
+          localStorage.setItem(OWNER_TOKEN_KEY, authState.ownerToken);
+        } catch (e) {}
+        $('ownerPinModal').classList.remove('open');
+        updateOwnerUI();
+        showToast('👑 사장님 모드가 활성화되었습니다!');
+        if (authState.pendingOwnerCb) {
+          const cb = authState.pendingOwnerCb;
+          authState.pendingOwnerCb = null;
+          cb();
+        }
+      } else {
+        $('ownerPinErr').textContent = '사장님 암호가 올바르지 않습니다.';
+      }
+      return;
+    }
+
+    try {
+      const res = await fetch(PUSH_ENDPOINT, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'verify_owner',
+          pin,
+          deviceId: getDeviceId(),
+          author: feedState.author || ''
+        })
+      });
+      const json = await res.json();
+      if (json && json.ok && json.ownerToken) {
+        authState.role = 'owner';
+        authState.ownerToken = json.ownerToken;
+        if (typeof json.ownerPinCustomized === 'boolean') authState.ownerPinCustomized = json.ownerPinCustomized;
+        if (typeof json.ownerPinLockedByEnv === 'boolean') authState.ownerPinLockedByEnv = json.ownerPinLockedByEnv;
+        if (typeof json.ownerSubscriberCount === 'number') authState.ownerSubscriberCount = json.ownerSubscriberCount;
+        try {
+          localStorage.setItem(OWNER_ROLE_KEY, 'owner');
+          localStorage.setItem(OWNER_TOKEN_KEY, authState.ownerToken);
+        } catch (e) {}
+        $('ownerPinModal').classList.remove('open');
+        if (!feedState.author) {
+          applyAuthorName('사장님');
+        }
+        if (pushState.subscribed) {
+          await refreshPushSubscriptionStatus();
+        }
+        updateOwnerUI();
+        showToast(pushState.subscribed
+          ? '👑 사장님 인증 완료! 이제 재고 부족 시 이 기기로 알림이 옵니다.'
+          : '👑 사장님 인증 완료! [⚙️ 설정 → 푸시 켜기]를 누르면 재고 알림을 받을 수 있습니다.');
+        if (authState.pendingOwnerCb) {
+          const cb = authState.pendingOwnerCb;
+          authState.pendingOwnerCb = null;
+          cb();
+        }
+      } else {
+        $('ownerPinErr').textContent = (json && json.error) || '사장님 인증 암호가 올바르지 않습니다.';
+      }
+    } catch (e) {
+      $('ownerPinErr').textContent = '서버 연결에 실패했습니다. 잠시 후 다시 시도해 주세요.';
+    }
+  }
+
+  async function revokeOwnerMode() {
+    if (!confirm('이 기기의 사장님 인증을 해제할까요? (재고 부족 푸시 알림도 중단됩니다)')) return;
+    authState.role = 'staff';
+    authState.ownerToken = '';
+    try {
+      localStorage.removeItem(OWNER_ROLE_KEY);
+      localStorage.removeItem(OWNER_TOKEN_KEY);
+    } catch (e) {}
+    if (location.protocol !== 'file:') {
+      fetch(PUSH_ENDPOINT, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'revoke_owner', deviceId: getDeviceId() })
+      }).catch(() => {});
+    }
+    updateOwnerUI();
+    showToast('사장님 모드가 해제되었습니다.');
+  }
+
+  async function changeOwnerPinFlow() {
+    if (!isOwnerMode()) return;
+    const newPin = prompt('새 사장님 전용 PIN을 입력하세요 (숫자 4~8자리, 매장 암호 2486과 다른 번호 권장):');
+    if (newPin === null) return;
+    const clean = newPin.trim();
+    if (!/^\d{4,8}$/.test(clean)) {
+      showToast('숫자 4~8자리로 입력해 주세요.');
+      return;
+    }
+    try {
+      const res = await fetch(PUSH_ENDPOINT, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'change_owner_pin',
+          ownerToken: authState.ownerToken,
+          newPin: clean
+        })
+      });
+      const json = await res.json();
+      if (json && json.ok && json.ownerToken) {
+        authState.ownerToken = json.ownerToken;
+        authState.ownerPinCustomized = !!json.ownerPinCustomized;
+        try { localStorage.setItem(OWNER_TOKEN_KEY, authState.ownerToken); } catch (e) {}
+        if (pushState.subscribed) refreshPushSubscriptionStatus();
+        updateOwnerUI();
+        showToast('🔑 사장님 전용 PIN이 변경되었습니다!');
+      } else {
+        showToast((json && json.error) || 'PIN 변경에 실패했습니다.');
+      }
+    } catch (e) {
+      showToast('PIN 변경 요청 중 오류가 발생했습니다.');
+    }
+  }
+
+  async function sendOwnerInvTestPush() {
+    try {
+      showToast('사장님 재고 알림 테스트 발송 중...');
+      const res = await fetch(PUSH_ENDPOINT, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'test',
+          testType: 'inv',
+          deviceId: getDeviceId(),
+          subscription: pushState.subscription ? pushState.subscription.toJSON() : null
+        })
+      });
+      const json = await res.json();
+      if (json && json.ok) {
+        showToast('📨 사장님 재고 테스트 알림 발송 완료! 상단 알림바를 확인하세요.');
+      } else {
+        showToast((json && json.error) || '테스트 알림 발송에 실패했습니다.');
+      }
+    } catch (e) {
+      showToast('테스트 알림 요청 중 오류가 발생했습니다.');
+    }
+  }
+
+  // ----- Selectable Staff Roster Modal -----
+  async function saveStaffRosterToCloud() {
+    try { localStorage.setItem(STAFF_ROSTER_KEY, JSON.stringify(authState.staffRoster)); } catch (e) {}
+    if (location.protocol === 'file:') return;
+    try {
+      await fetch(PUSH_ENDPOINT, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'save_roster', list: authState.staffRoster })
+      });
+    } catch (e) {}
+  }
+
+  function renderAuthorRosterModal() {
+    const grid = $('authorRosterGrid');
+    if (!grid) return;
+    const cur = (feedState.author || '').trim();
+    const list = authState.staffRoster.length ? authState.staffRoster : ['사장님', '총무1', '총무2'];
+
+    grid.innerHTML = list.map((name, idx) => {
+      const isAct = cur === name;
+      const prefix = name === '사장님' ? '👑 ' : '👤 ';
+      return `
+        <div class="roster-chip-wrap">
+          <button type="button" class="roster-pick-btn ${isAct ? 'active' : ''}" data-pick-author="${escapeHtml(name)}">${prefix}${escapeHtml(name)}</button>
+          ${list.length > 1 ? `<button type="button" class="roster-del-btn" data-del-roster="${idx}" title="목록에서 제거">×</button>` : ''}
+        </div>
+      `;
+    }).join('');
+
+    grid.querySelectorAll('[data-pick-author]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const chosen = applyAuthorName(btn.dataset.pickAuthor);
+        closeAuthorPickerModal(chosen);
+      });
+    });
+
+    grid.querySelectorAll('[data-del-roster]').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const idx = Number(btn.dataset.delRoster);
+        const targetName = authState.staffRoster[idx];
+        if (!confirm(`[${targetName}] 이름을 근무자 목록에서 삭제할까요?`)) return;
+        authState.staffRoster.splice(idx, 1);
+        if (!authState.staffRoster.length) authState.staffRoster = ['사장님'];
+        renderAuthorRosterModal();
+        saveStaffRosterToCloud();
+      });
+    });
+
+    updateOwnerUI();
+  }
+
+  // ----- Store 4-Digit Access PIN Lock Screen (2486) -----
+  function renderPinDots(isError = false) {
+    const dots = $('pinDots').querySelectorAll('.pin-dot');
+    dots.forEach((dot, i) => {
+      dot.classList.toggle('filled', i < authState.pinBuffer.length);
+      dot.classList.toggle('err', isError);
+    });
+  }
+
+  async function verifyAccessPin(pin) {
+    if (authState.pinBusy) return;
+    authState.pinBusy = true;
+    $('pinErrMsg').textContent = '확인 중...';
+    let ok = false;
+    try {
+      if (location.protocol === 'file:') {
+        ok = (pin === FALLBACK_APP_PIN);
+      } else {
+        const res = await fetch(PUSH_ENDPOINT, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'verify_access', pin })
+        });
+        if (res.ok) {
+          const json = await res.json();
+          ok = (json.configured === false) ? (pin === FALLBACK_APP_PIN) : !!json.ok;
+        } else {
+          ok = (pin === FALLBACK_APP_PIN);
+        }
+      }
+    } catch (e) {
+      ok = (pin === FALLBACK_APP_PIN);
+    } finally {
+      authState.pinBusy = false;
+    }
+
+    if (ok) {
+      try { localStorage.setItem(ACCESS_UNLOCK_KEY, '1'); } catch (e) {}
+      $('pinLockOverlay').classList.remove('open');
+      authState.pinBuffer = '';
+      $('pinErrMsg').textContent = '';
+      renderPinDots(false);
+      showToast('🔓 인증되었습니다!');
+    } else {
+      renderPinDots(true);
+      $('pinErrMsg').textContent = '암호가 올바르지 않습니다. 다시 입력해 주세요.';
+      setTimeout(() => {
+        authState.pinBuffer = '';
+        renderPinDots(false);
+      }, 420);
+    }
+  }
+
+  function handlePinInput(key) {
+    if (!$('pinLockOverlay').classList.contains('open') || authState.pinBusy) return;
+    $('pinErrMsg').textContent = '';
+    if (key === 'clear') {
+      authState.pinBuffer = '';
+    } else if (key === 'back') {
+      authState.pinBuffer = authState.pinBuffer.slice(0, -1);
+    } else if (/^\d$/.test(key) && authState.pinBuffer.length < 4) {
+      authState.pinBuffer += key;
+    }
+    renderPinDots(false);
+    if (authState.pinBuffer.length === 4) {
+      verifyAccessPin(authState.pinBuffer);
+    }
+  }
+
+  function initSecurityAndSettings() {
+    loadAuthLocal();
+    updateOwnerUI();
+
+    // Check store access lock
+    let unlocked = false;
+    try { unlocked = localStorage.getItem(ACCESS_UNLOCK_KEY) === '1'; } catch (e) {}
+    if (!unlocked) {
+      $('pinLockOverlay').classList.add('open');
+    }
+
+    $('pinKeypad').querySelectorAll('[data-pinkey]').forEach(btn => {
+      btn.addEventListener('click', () => handlePinInput(btn.dataset.pinkey));
+    });
+    document.addEventListener('keydown', (e) => {
+      if (!$('pinLockOverlay').classList.contains('open')) return;
+      if (/^\d$/.test(e.key)) handlePinInput(e.key);
+      else if (e.key === 'Backspace') handlePinInput('back');
+      else if (e.key === 'Escape') handlePinInput('clear');
+    });
+
+    // Settings Modal Wiring
+    $('btnOpenSettingsModal').addEventListener('click', openSettingsModal);
+    $('btnSettingsPickAuthor').addEventListener('click', () => openAuthorPickerModal(false));
+    $('btnSettingsOwnerAuth').addEventListener('click', () => openOwnerPinModal());
+    $('btnSettingsOwnerEnablePush').addEventListener('click', async () => {
+      await enablePushNotifications();
+      updateOwnerUI();
+    });
+    $('btnSettingsOwnerTestInv').addEventListener('click', sendOwnerInvTestPush);
+    $('btnSettingsOwnerChangePin').addEventListener('click', changeOwnerPinFlow);
+    $('btnSettingsOwnerRevoke').addEventListener('click', revokeOwnerMode);
+    $('btnLockApp').addEventListener('click', () => {
+      try { localStorage.removeItem(ACCESS_UNLOCK_KEY); } catch (e) {}
+      $('settingsModal').classList.remove('open');
+      authState.pinBuffer = '';
+      renderPinDots(false);
+      $('pinErrMsg').textContent = '';
+      $('pinLockOverlay').classList.add('open');
+    });
+
+    // Author Roster Modal Wiring
+    $('btnCloseAuthorModal').addEventListener('click', () => closeAuthorPickerModal(''));
+    $('authorModal').addEventListener('click', (e) => {
+      if (e.target === $('authorModal')) closeAuthorPickerModal('');
+    });
+    $('btnAuthorAdd').addEventListener('click', () => {
+      const inp = $('authorAddInput');
+      const name = (inp.value || '').trim().slice(0, 12);
+      if (!name) {
+        showToast('추가할 근무자 이름을 입력해 주세요.');
+        inp.focus();
+        return;
+      }
+      if (!authState.staffRoster.includes(name)) {
+        authState.staffRoster.push(name);
+        saveStaffRosterToCloud();
+      }
+      inp.value = '';
+      const chosen = applyAuthorName(name);
+      closeAuthorPickerModal(chosen);
+    });
+    $('authorAddInput').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && !e.isComposing) {
+        e.preventDefault();
+        $('btnAuthorAdd').click();
+      }
+    });
+    $('btnAuthorOpenOwnerAuth').addEventListener('click', () => {
+      closeAuthorPickerModal('');
+      if (isOwnerMode()) openSettingsModal();
+      else openOwnerPinModal();
+    });
+
+    // Owner PIN Modal Wiring
+    $('btnCloseOwnerPinModal').addEventListener('click', () => {
+      authState.pendingOwnerCb = null;
+      $('ownerPinModal').classList.remove('open');
+    });
+    $('ownerPinModal').addEventListener('click', (e) => {
+      if (e.target === $('ownerPinModal')) {
+        authState.pendingOwnerCb = null;
+        $('ownerPinModal').classList.remove('open');
+      }
+    });
+    $('btnSubmitOwnerPin').addEventListener('click', submitOwnerPin);
+    $('ownerPinInput').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        submitOwnerPin();
+      }
+    });
+  }
+
+  // =========================================================
+  // 8.12. v5.3: 모아스터디카페 전담 AI 카운터 상담 (Gemini API 프록시)
+  // =========================================================
+  const AI_ENDPOINT = '/api/ai';
+
+  const aiState = {
+    configured: null,
+    busy: false,
+    messages: [
+      {
+        role: 'model',
+        text: '안녕하세요! 모아스터디카페 카운터 AI 상담 도우미입니다.\n요금·현금할인·환불 계산, 새벽 1시 마감 응대, 소음·경고 멘트 등 카운터에서 생긴 상황을 편하게 물어보세요.\n\n(※ 회원 실명·전화번호는 제외하고 상황만 입력해 주세요.)',
+        isWelcome: true
+      }
+    ]
+  };
+
+  function setAiStatusPill(mode, text) {
+    const el = $('aiStatusPill');
+    if (!el) return;
+    el.className = `bl-save-pill sync-${mode}`;
+    el.textContent = text;
+  }
+
+  async function checkAiConfig() {
+    if (location.protocol === 'file:') {
+      aiState.configured = false;
+      setAiStatusPill('local', '📱 Vercel 배포 필요');
+      if ($('aiSetupGuide')) $('aiSetupGuide').style.display = 'block';
+      return;
+    }
+    try {
+      const res = await fetch(AI_ENDPOINT + '?t=' + Date.now(), { cache: 'no-store' });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const json = await res.json();
+      aiState.configured = !!json.configured;
+      if (aiState.configured) {
+        setAiStatusPill('cloud', '✨ AI 연결됨');
+        if ($('aiSetupGuide')) $('aiSetupGuide').style.display = 'none';
+      } else {
+        setAiStatusPill('local', '🔑 API 키 설정 필요');
+        if ($('aiSetupGuide')) $('aiSetupGuide').style.display = 'block';
+      }
+    } catch (e) {
+      setAiStatusPill('err', '⚠️ 연결 확인 실패');
+    }
+  }
+
+  function renderAiMessages() {
+    const area = $('aiMessagesArea');
+    if (!area) return;
+
+    const parts = aiState.messages.map((m, idx) => {
+      const isUser = m.role === 'user';
+      const bubbleCls = `ai-bubble ${m.isError ? 'error' : ''}`;
+      const copyBtn = (!isUser && !m.isWelcome && !m.isError)
+        ? `<div class="ai-msg-actions"><button type="button" class="ex-mini-btn" data-ai-copy="${idx}">📋 답변 복사</button></div>`
+        : '';
+      return `
+        <div class="ai-msg ${isUser ? 'user' : 'model'}">
+          <div class="ai-msg-role">${isUser ? (escapeHtml(feedState.author || '카운터')) : '🤖 모아 AI 도우미'}</div>
+          <div class="${bubbleCls}">${escapeHtml(m.text)}</div>
+          ${copyBtn}
+        </div>
+      `;
+    });
+
+    if (aiState.busy) {
+      parts.push(`
+        <div class="ai-msg model">
+          <div class="ai-msg-role">🤖 모아 AI 도우미</div>
+          <div class="ai-bubble loading">⏳ 모아스터디카페 규정 확인 및 답변 작성 중...</div>
+        </div>
+      `);
+    }
+
+    area.innerHTML = parts.join('');
+    area.querySelectorAll('[data-ai-copy]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const item = aiState.messages[Number(btn.dataset.aiCopy)];
+        if (item && item.text) copyText(item.text);
+      });
+    });
+
+    setTimeout(() => { area.scrollTop = area.scrollHeight; }, 30);
+  }
+
+  async function sendAiQuestion(presetText = null) {
+    if (aiState.busy) return;
+    const inp = $('aiInputText');
+    const txt = (presetText !== null ? String(presetText) : (inp.value || '')).trim();
+    if (!txt) return;
+
+    if (presetText === null) inp.value = '';
+    aiState.messages.push({ role: 'user', text: txt });
+    aiState.busy = true;
+    $('aiBtnSend').disabled = true;
+    renderAiMessages();
+
+    if (location.protocol === 'file:') {
+      aiState.busy = false;
+      $('aiBtnSend').disabled = false;
+      aiState.messages.push({
+        role: 'model',
+        text: '로컬 파일(file://)에서는 AI 상담 API를 호출할 수 없습니다. Vercel 배포 주소에서 접속해 주세요.',
+        isError: true
+      });
+      renderAiMessages();
+      return;
+    }
+
+    try {
+      const payloadMsgs = aiState.messages
+        .filter(m => !m.isWelcome && !m.isError)
+        .slice(-10)
+        .map(m => ({ role: m.role, text: m.text }));
+
+      const res = await fetch(AI_ENDPOINT, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ messages: payloadMsgs })
+      });
+      const json = await res.json();
+
+      if (json && json.configured === false) {
+        aiState.configured = false;
+        setAiStatusPill('local', '🔑 API 키 설정 필요');
+        if ($('aiSetupGuide')) $('aiSetupGuide').style.display = 'block';
+        aiState.messages.push({
+          role: 'model',
+          text: '아직 Vercel에 무료 GEMINI_API_KEY가 등록되지 않았습니다. 위 노란색 안내 박스 순서대로 1분만 설정하시면 바로 AI 상담을 이용하실 수 있습니다.',
+          isError: true
+        });
+      } else if (json && json.ok && json.reply) {
+        aiState.configured = true;
+        setAiStatusPill('cloud', '✨ AI 연결됨');
+        if ($('aiSetupGuide')) $('aiSetupGuide').style.display = 'none';
+        aiState.messages.push({ role: 'model', text: json.reply });
+      } else {
+        aiState.messages.push({
+          role: 'model',
+          text: (json && json.error) || 'AI 응답을 받아오지 못했습니다. 잠시 후 다시 시도해 주세요.',
+          isError: true
+        });
+      }
+    } catch (err) {
+      aiState.messages.push({
+        role: 'model',
+        text: '네트워크 오류로 AI 서버에 연결하지 못했습니다. 인터넷 상태를 확인 후 다시 시도해 주세요.',
+        isError: true
+      });
+    } finally {
+      aiState.busy = false;
+      $('aiBtnSend').disabled = false;
+      renderAiMessages();
+    }
+  }
+
+  function openAiModal() {
+    $('aiModal').classList.add('open');
+    renderAiMessages();
+    checkAiConfig();
+    setTimeout(() => { if ($('aiInputText')) $('aiInputText').focus(); }, 100);
+  }
+
+  function initAiAssistant() {
+    $('btnOpenAiModal').addEventListener('click', openAiModal);
+    $('aiBtnSend').addEventListener('click', () => sendAiQuestion(null));
+    $('aiInputText').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) {
+        e.preventDefault();
+        sendAiQuestion(null);
+      }
+    });
+    $('aiBtnClear').addEventListener('click', () => {
+      aiState.messages = [aiState.messages[0]];
+      renderAiMessages();
+      showToast('AI 상담 대화가 초기화되었습니다.');
+    });
+    $('aiQuickChips').querySelectorAll('[data-aiprompt]').forEach(btn => {
+      btn.addEventListener('click', () => sendAiQuestion(btn.dataset.aiprompt));
+    });
   }
 
   // =========================================================
@@ -8817,6 +10686,7 @@
       btn.addEventListener('click', () => $(btn.dataset.closeModal).classList.remove('open'));
     });
     document.querySelectorAll('.modal-backdrop').forEach(bg => {
+      if (bg.id === 'authorModal' || bg.id === 'ownerPinModal') return;
       bg.addEventListener('click', (e) => {
         if (e.target === bg) bg.classList.remove('open');
       });
@@ -8928,8 +10798,56 @@
         calcTab3();
       });
     });
-    ['t3Paid', 't3TotalDays', 't3DailyFee', 't3UsedDays', 't3TimePaid', 't3TimeTotalH', 't3TimePostedRate', 't3TimeUsedH'].forEach(id => {
+    $('t3SingleSeatPills').querySelectorAll('[data-t3sseat]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        t3State.singleSeat = btn.dataset.t3sseat;
+        $('t3SingleSeatPills').querySelectorAll('[data-t3sseat]').forEach(b => b.classList.toggle('active', b === btn));
+        renderT3Presets();
+        applyT3Preset();
+      });
+    });
+    $('t3BtnNowTime').addEventListener('click', () => {
+      $('t3SingleEndTime').value = nowHM();
+      calcTab3();
+    });
+    $('t3BtnClose1am').addEventListener('click', () => {
+      $('t3SingleEndTime').value = '01:00';
+      calcTab3();
+    });
+    // Set default checkout time of Time Pass to current clock time
+    $('t3TimeCheckOut').value = nowHM();
+
+    $('t3TimeBaseModeBar').querySelectorAll('[data-t3tbase]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const nextMode = btn.dataset.t3tbase;
+        if (t3State.timeBaseMode === nextMode) return;
+        // Seamlessly convert currently entered hours/mins between used <-> remain
+        const totalMin = Math.round(Math.max(1, parseFloat($('t3TimeTotalH').value) || 1) * 60);
+        const curH = Math.max(0, parseInt($('t3TimeBaseH').value, 10) || 0);
+        const curM = Math.min(59, Math.max(0, parseInt($('t3TimeBaseM').value, 10) || 0));
+        const converted = Math.max(0, totalMin - Math.min(totalMin, curH * 60 + curM));
+        $('t3TimeBaseH').value = Math.floor(converted / 60);
+        $('t3TimeBaseM').value = converted % 60;
+
+        t3State.timeBaseMode = nextMode;
+        $('t3TimeBaseModeBar').querySelectorAll('[data-t3tbase]').forEach(b => b.classList.toggle('active', b === btn));
+        const isRem = nextMode === 'remain';
+        $('t3TimeBaseHLabel').textContent = isRem ? '입실 전 남은 시간 (시간)' : '기존 사용 시간 (시간)';
+        $('t3TimeBaseMLabel').textContent = isRem ? '입실 전 남은 분 (분)' : '기존 사용 분 (분)';
+        calcTab3();
+      });
+    });
+    $('t3TimeBtnNow').addEventListener('click', () => {
+      $('t3TimeCheckOut').value = nowHM();
+      calcTab3();
+    });
+    $('t3TimeBtnClose1am').addEventListener('click', () => {
+      $('t3TimeCheckOut').value = '01:00';
+      calcTab3();
+    });
+    ['t3Paid', 't3TotalDays', 't3DailyFee', 't3UsedDays', 't3TimePaid', 't3TimeTotalH', 't3TimePostedRate', 't3TimeBaseH', 't3TimeBaseM', 't3TimeSessionOn', 't3TimeCheckIn', 't3TimeCheckOut', 't3TimeRoundMode', 't3SingleStartTime', 't3SingleEndTime', 't3SinglePaid', 't3SingleTotalH', 't3SinglePostedRate', 't3SingleRoundMode'].forEach(id => {
       $(id).addEventListener('input', calcTab3);
+      $(id).addEventListener('change', calcTab3);
     });
     $('t3CopyBtn').addEventListener('click', () => copyText($('t3Script').textContent));
 
@@ -8996,9 +10914,11 @@
     buildPriceModal();
     initTab5();
     initTab6();
+    initSecurityAndSettings();
     initFeedMessenger();
     initInventoryBoard();
     initPushNotifications();
+    initAiAssistant();
     initReleaseNotesPopup();
     updatePwaStatusUI();
   });
