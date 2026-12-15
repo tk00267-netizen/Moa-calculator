@@ -1,11 +1,11 @@
-// Vercel Serverless Function (v5.3): MOA Study Cafe Dedicated AI Counter Assistant
+// Vercel Serverless Function (v5.4.1): MOA Study Cafe Dedicated AI Counter Assistant
 // Zero external npm dependencies (uses Node.js built-in fetch + Gemini REST API)
-// Requires GEMINI_API_KEY in Vercel Environment Variables (Free at https://aistudio.google.com)
+// Updated model list (gemini-3.5-flash-lite first) + automatic available-model discovery fallback
 
 const MODEL_CANDIDATES = [
+  'gemini-3.5-flash-lite',
   'gemini-2.5-flash',
-  'gemini-2.0-flash',
-  'gemini-2.0-flash-lite'
+  'gemini-2.5-flash-lite'
 ];
 
 const MOA_SYSTEM_PROMPT = `당신은 '모아스터디카페' 카운터 전담 AI 상담 도우미입니다.
@@ -62,7 +62,8 @@ function getApiKey() {
 }
 
 async function callGeminiModel(apiKey, model, contents) {
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+  const cleanModel = String(model || '').replace(/^models\//, '').trim();
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(cleanModel)}:generateContent?key=${encodeURIComponent(apiKey)}`;
   const res = await fetch(url, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -81,6 +82,31 @@ async function callGeminiModel(apiKey, model, contents) {
   return { ok: res.ok, status: res.status, json };
 }
 
+async function discoverFlashModels(apiKey, alreadyTried) {
+  try {
+    const url = `https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`;
+    const res = await fetch(url);
+    if (!res.ok) return [];
+    const json = await res.json().catch(() => ({}));
+    const list = Array.isArray(json.models) ? json.models : [];
+    return list
+      .filter(m =>
+        m &&
+        typeof m.name === 'string' &&
+        Array.isArray(m.supportedGenerationMethods) &&
+        m.supportedGenerationMethods.includes('generateContent') &&
+        /gemini.*flash/i.test(m.name) &&
+        !/embedding|tts|image|audio|vision|robotics|computer-use|2\.0/i.test(m.name)
+      )
+      .map(m => m.name.replace(/^models\//, ''))
+      .filter(name => !alreadyTried.has(name))
+      .sort((a, b) => b.localeCompare(a))
+      .slice(0, 3);
+  } catch (e) {
+    return [];
+  }
+}
+
 module.exports = async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
   res.setHeader('Content-Type', 'application/json; charset=utf-8');
@@ -90,9 +116,10 @@ module.exports = async function handler(req, res) {
   const apiKey = getApiKey();
 
   if (req.method === 'GET') {
+    const preferred = String(process.env.GEMINI_MODEL || '').replace(/^models\//, '').trim();
     return res.status(200).json({
       configured: !!apiKey,
-      model: MODEL_CANDIDATES[0]
+      model: preferred || MODEL_CANDIDATES[0]
     });
   }
 
@@ -126,7 +153,6 @@ module.exports = async function handler(req, res) {
       parts: [{ text: m.text.trim().slice(0, 1500) }]
     }));
 
-    // Ensure conversation starts with a user turn (Gemini API requirement)
     while (contents.length > 0 && contents[0].role !== 'user') {
       contents.shift();
     }
@@ -134,47 +160,82 @@ module.exports = async function handler(req, res) {
       return res.status(400).json({ configured: true, ok: false, error: '질문 내용을 입력해 주세요.' });
     }
 
-    const preferredModel = String(process.env.GEMINI_MODEL || '').trim();
-    const modelsToTry = preferredModel
+    const preferredModel = String(process.env.GEMINI_MODEL || '').replace(/^models\//, '').trim();
+    const initialQueue = preferredModel
       ? [preferredModel, ...MODEL_CANDIDATES.filter(m => m !== preferredModel)]
-      : MODEL_CANDIDATES;
+      : [...MODEL_CANDIDATES];
 
+    const tried = new Set();
     let lastErr = '';
-    for (const model of modelsToTry) {
-      const result = await callGeminiModel(apiKey, model, contents);
-      if (result.ok) {
-        const candidates = result.json && result.json.candidates;
-        const parts = candidates && candidates[0] && candidates[0].content && candidates[0].content.parts;
-        const reply = Array.isArray(parts)
-          ? parts.map(p => p.text || '').join('').trim()
-          : '';
-        if (reply) {
-          return res.status(200).json({
-            configured: true,
-            ok: true,
-            model,
-            reply
-          });
+    let sawQuotaErr = false;
+    let sawAuthErr = false;
+    let allNotFound = true;
+
+    async function runQueue(queue) {
+      for (const model of queue) {
+        if (!model || tried.has(model)) continue;
+        tried.add(model);
+        const result = await callGeminiModel(apiKey, model, contents);
+        if (result.ok) {
+          const candidates = result.json && result.json.candidates;
+          const parts = candidates && candidates[0] && candidates[0].content && candidates[0].content.parts;
+          const reply = Array.isArray(parts)
+            ? parts.map(p => p.text || '').join('').trim()
+            : '';
+          if (reply) {
+            return { ok: true, model, reply };
+          }
+          allNotFound = false;
+          lastErr = 'AI 응답이 비어 있습니다. 질문을 조금 다르게 입력해 주세요.';
+          continue;
         }
-        lastErr = 'AI 응답이 비어 있습니다. 질문을 조금 다르게 입력해 주세요.';
-      } else {
+
         const apiErrMsg = result.json && result.json.error && result.json.error.message
           ? result.json.error.message
           : `HTTP ${result.status}`;
         lastErr = apiErrMsg;
-        // Retry next fallback model on 404 (deprecated model) or 429/503 (temporary quota/overload)
+
+        if (result.status !== 404) allNotFound = false;
+        if (result.status === 429 || /quota|rate|RESOURCE_EXHAUSTED/i.test(apiErrMsg)) {
+          sawQuotaErr = true;
+        }
+        if (result.status === 400 || result.status === 401 || result.status === 403) {
+          if (/API key not valid|API_KEY_INVALID|permission/i.test(apiErrMsg)) {
+            sawAuthErr = true;
+            break;
+          }
+        }
         if (result.status === 404 || result.status === 429 || result.status === 503) {
           continue;
         }
-        // Invalid key (400/401/403) -> stop immediately
         break;
+      }
+      return null;
+    }
+
+    let success = await runQueue(initialQueue);
+
+    // If all hardcoded candidates returned 404 or failed without auth error, dynamically discover active Flash models
+    if (!success && !sawAuthErr && (allNotFound || sawQuotaErr)) {
+      const discovered = await discoverFlashModels(apiKey, tried);
+      if (discovered.length) {
+        success = await runQueue(discovered);
       }
     }
 
+    if (success) {
+      return res.status(200).json({
+        configured: true,
+        ok: true,
+        model: success.model,
+        reply: success.reply
+      });
+    }
+
     let friendlyErr = 'AI 응답을 불러오지 못했습니다.';
-    if (/API key not valid|API_KEY_INVALID|permission/i.test(lastErr)) {
+    if (sawAuthErr || /API key not valid|API_KEY_INVALID|permission/i.test(lastErr)) {
       friendlyErr = 'GEMINI_API_KEY가 올바르지 않습니다. Google AI Studio에서 발급한 키를 다시 확인해 주세요.';
-    } else if (/quota|rate|429|RESOURCE_EXHAUSTED/i.test(lastErr)) {
+    } else if (sawQuotaErr || /quota|rate|429|RESOURCE_EXHAUSTED/i.test(lastErr)) {
       friendlyErr = '무료 사용량 한도에 잠시 도달했습니다. 1분 뒤 다시 시도해 주세요.';
     } else if (lastErr) {
       friendlyErr = `AI 연결 오류: ${lastErr.slice(0, 140)}`;
