@@ -2959,7 +2959,7 @@
         <div class="brand-badge">MOA</div>
         <div>
           <div class="brand-title">모아스터디카페 계산기</div>
-          <div class="brand-sub">요금 · 좌석변경 · 환불 · 연장 · 경고 · 시험 D-Day · AI상담 (v5.3)</div>
+          <div class="brand-sub">요금 · 좌석변경 · 환불 · 연장 · 경고 · 시험 D-Day · AI상담 (v5.4)</div>
         </div>
       </div>
       <div class="header-actions">
@@ -3762,7 +3762,7 @@
           <div class="ex-stat-sub" id="exSumCsatSub">매년 11월 셋째 주 목요일</div>
         </div>
         <div class="ex-stat-card">
-          <div class="ex-stat-lbl">🏛️ 다음 공무원 · 임용</div>
+          <div class="ex-stat-lbl">🏛️ 공무원 · 소방 · 임용</div>
           <div class="ex-stat-val" id="exSumPubDday">-</div>
           <div class="ex-stat-sub" id="exSumPubName">-</div>
         </div>
@@ -3784,8 +3784,10 @@
             <button type="button" class="pill-btn" data-excat="samgye">🏫 삼계·내서 (5개교)</button>
             <button type="button" class="pill-btn" data-excat="masan_high">🏫 마산 인문계고 (14개교)</button>
             <button type="button" class="pill-btn" data-excat="csat">📝 수능 · 모의고사</button>
-            <button type="button" class="pill-btn" data-excat="civil">🏛️ 공무원 (9·7급)</button>
-            <button type="button" class="pill-btn" data-excat="teacher">🎓 임용고시 (유·초·중등)</button>
+            <button type="button" class="pill-btn" data-excat="civil">🏛️ 국가·지방직 (9·7급)</button>
+            <button type="button" class="pill-btn" data-excat="safety">🚒 소방 · 경찰</button>
+            <button type="button" class="pill-btn" data-excat="teacher">🎓 임용고시</button>
+            <button type="button" class="pill-btn" data-excat="cert">📜 기사 · 자격증</button>
           </div>
 
           <div class="bl-toolbar">
@@ -3824,11 +3826,15 @@
               <span class="badge badge-blue">확정일 확인</span>
             </div>
             <div style="display:flex; flex-direction:column; gap:7px;">
-              <a class="btn btn-outline btn-sm btn-full" style="justify-content:flex-start; text-decoration:none;" href="https://www.gosi.kr" target="_blank" rel="noopener noreferrer">🏛️ 사이버국가고시센터 (국가직 9·7급) ↗</a>
+              <a class="btn btn-outline btn-sm btn-full" style="justify-content:flex-start; text-decoration:none;" href="https://gongmuwon.gosi.kr" target="_blank" rel="noopener noreferrer">🏛️ 국가공무원 채용시스템 (국가직 9·7급) ↗</a>
               <a class="btn btn-outline btn-sm btn-full" style="justify-content:flex-start; text-decoration:none;" href="https://local.gosi.go.kr" target="_blank" rel="noopener noreferrer">🏛️ 지방자치단체 원서접수센터 (지방직) ↗</a>
+              <a class="btn btn-outline btn-sm btn-full" style="justify-content:flex-start; text-decoration:none;" href="https://119gosi.kr" target="_blank" rel="noopener noreferrer">🚒 소방청 119고시 (소방공무원) ↗</a>
+              <a class="btn btn-outline btn-sm btn-full" style="justify-content:flex-start; text-decoration:none;" href="https://www.police.go.kr" target="_blank" rel="noopener noreferrer">🚓 경찰청 채용공고 (순경 공채) ↗</a>
+              <a class="btn btn-outline btn-sm btn-full" style="justify-content:flex-start; text-decoration:none;" href="https://www.q-net.or.kr" target="_blank" rel="noopener noreferrer">📜 큐넷 Q-Net (기사·공인중개사·사복) ↗</a>
+              <a class="btn btn-outline btn-sm btn-full" style="justify-content:flex-start; text-decoration:none;" href="https://www.historyexam.go.kr" target="_blank" rel="noopener noreferrer">📚 한국사능력검정시험 (한능검) ↗</a>
               <a class="btn btn-outline btn-sm btn-full" style="justify-content:flex-start; text-decoration:none;" href="https://www.gne.go.kr" target="_blank" rel="noopener noreferrer">🎓 경상남도교육청 (유·초·중등 임용) ↗</a>
               <a class="btn btn-outline btn-sm btn-full" style="justify-content:flex-start; text-decoration:none;" href="https://www.suneung.re.kr" target="_blank" rel="noopener noreferrer">📝 한국교육과정평가원 (수능·6/9모평) ↗</a>
-              <a class="btn btn-outline btn-sm btn-full" style="justify-content:flex-start; text-decoration:none;" href="https://open.neis.go.kr" target="_blank" rel="noopener noreferrer">🏫 나이스 교육정보 개방 포털 (무료 API) ↗</a>
+              <button type="button" class="btn btn-primary btn-sm btn-full" id="exBtnRestoreOfficial" style="margin-top:4px;">📥 2027 공식일정 최신화 (커스텀 유지)</button>
             </div>
 
             <div class="alert-box alert-blue" id="exNeisSetupBox" style="margin-top:12px; margin-bottom:0; font-size:12px;">
@@ -3965,8 +3971,10 @@
               <option value="samgye">🏫 삼계·내서 학교 (5개교)</option>
               <option value="masan_high">🏫 마산 인문계고 (14개교)</option>
               <option value="csat">📝 수능 · 모의고사</option>
-              <option value="civil">🏛️ 공무원 (9·7급)</option>
+              <option value="civil">🏛️ 국가·지방직 (9·7급)</option>
+              <option value="safety">🚒 소방 · 경찰</option>
               <option value="teacher">🎓 임용고시 (유·초·중등)</option>
+              <option value="cert">📜 기사 · 자격증 · 한능검</option>
             </select>
           </div>
           <div class="field">
@@ -3980,7 +3988,7 @@
         </div>
         <div class="form-row">
           <div class="field">
-            <label for="emDate">시험 시작일</label>
+            <label for="emDate">시험 시작일 (미확정·공고대기 시 비워둠)</label>
             <input type="date" id="emDate" class="input">
           </div>
           <div class="field">
@@ -4011,14 +4019,27 @@
   <div id="releaseModal" class="modal-backdrop">
     <div class="modal-card" style="max-width:560px;">
       <div class="modal-head">
-        <h3>🆕 모아스터디카페 앱 업데이트 안내 (v5.3)</h3>
+        <h3>🆕 모아스터디카페 앱 업데이트 안내 (v5.4)</h3>
         <button type="button" class="modal-close" data-close-modal="releaseModal">×</button>
       </div>
       <div class="modal-body">
         <div class="rn-version-block latest">
           <div class="rn-ver-head">
-            <span class="rn-ver-title">✨ v5.3 AI 카운터 상담 · 시간제(100시간권 등) 입실 시각 누적 계산</span>
+            <span class="rn-ver-title">✨ v5.4 2027 공식 시험일정 전면 교정 · 소방·경찰·기사·자격증 추가</span>
             <span class="badge badge-blue">최신 버전</span>
+          </div>
+          <ul class="rn-list">
+            <li><strong>🏛️ 2027 공무원·임용 공식 확정일 교정:</strong> 인사혁신처·행안부·경남교육청 최신 공고에 맞춰 <strong>국가직 9급(3.27) · 국가직 7급 PSAT(7.10)/2차(10.2) · 지방직 9급(6.19)/7급(10.16) · 경남 유초등(1.6~8)/중등(1.20~21) 임용 2차</strong> 일정을 모두 정확하게 반영했습니다.</li>
+            <li><strong>🚒 소방·경찰 & 📜 기사·자격증 탭 신설:</strong> <strong>소방공무원(3.6 사전공고) · 경찰 순경 1·2차(공고 대기)</strong>와 <strong>기사·산업기사 1~3회 필기/실기 · 공인중개사(10.30) · 사회복지사 1급(1.16) · 한능검 82~86회</strong> 공식 확정 일정을 추가했습니다.</li>
+            <li><strong>📢 공고 대기 상태 도입 & 커스텀 일정 보호:</strong> 아직 공식 공고 전인 시험은 추측 날짜 대신 <code>공고 대기</code>로 표시하여 날짜 오류를 없앴고, 직접 추가한 일정은 그대로 유지됩니다.</li>
+            <li><strong>🆕 암호 해제 직후 업데이트 안내 표시:</strong> 매장 암호(2486)를 풀면 새 버전 업데이트 내역이 바로 표시되도록 보완했습니다.</li>
+          </ul>
+        </div>
+
+        <div class="rn-version-block">
+          <div class="rn-ver-head">
+            <span class="rn-ver-title">📌 v5.3 AI 카운터 상담 · 시간제(100시간권 등) 입실 시각 누적 계산</span>
+            <span class="badge badge-slate">적용 완료</span>
           </div>
           <ul class="rn-list">
             <li><strong>🤖 상단 헤더 [🤖 AI상담] 추가:</strong> 모아스터디카페 공식 요금표·현금할인·환불 규정·경고 기준을 숙지한 전용 AI가 카운터 현장 상황(진상·항의·마감 초기화·경고 멘트·복잡한 정산)에 맞는 대응법과 <strong>복사 가능한 고객 안내 멘트</strong>를 바로 알려줍니다.</li>
@@ -4371,7 +4392,7 @@
         <!-- 4. App Tools & Lock -->
         <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:4px;">
           <button type="button" class="btn btn-outline btn-sm" id="btnHeaderInstall">📲 앱 설치 안내</button>
-          <button type="button" class="btn btn-outline btn-sm" id="btnOpenReleaseModal">🆕 업데이트 내역 (v5.3)</button>
+          <button type="button" class="btn btn-outline btn-sm" id="btnOpenReleaseModal">🆕 업데이트 내역 (v5.4)</button>
           <button type="button" class="btn btn-danger-outline btn-sm" id="btnLockApp" style="grid-column:1/-1;">🔒 매장 화면 잠금 (암호 다시 입력)</button>
         </div>
       </div>
@@ -6979,10 +7000,12 @@
 
 
   // =========================================================
-  // 8.6. TAB 6: 시험 일정 D-Day (마산 학교 16개교 + 수능 + 공무원 + 임용)
+  // 8.6. TAB 6: 시험 일정 D-Day (마산 17개교 + 수능 + 국가/지방직 + 소방·경찰 + 임용 + 기사·자격증)
   // =========================================================
   const EX_STORAGE_KEY = 'moa_exams_custom_v4';
   const EX_UPDATED_KEY = 'moa_exams_updated_at_v4';
+  const EX_CATALOG_VER_KEY = 'moa_exams_catalog_ver_v54';
+  const EX_CATALOG_VER = '2027_official_v54';
   const EX_ENDPOINT = '/api/exams';
 
   const SAMGYE_SCHOOLS = ['삼계중', '내서중', '광려중', '마산내서여고', '마산제일고'];
@@ -6992,28 +7015,65 @@
     '마산가포고', '성지여고', '창신고', '합포고'
   ];
 
-  // Official / Estimated baseline national & school-season exams (anchored around 2026-11-30 ~ 2027)
-  // Any date not yet officially finalized is clearly marked confirmed: false ("예정·공고확인") and 1-click editable + synced via Redis!
+  // Legacy v4 unconfirmed guessed dates (auto-upgraded to official 2027 dates during migration)
+  const LEGACY_V4_GUESSED_DATES = {
+    mock_2703: '2027-03-25',
+    mock_2706: '2027-06-03',
+    mock_2709: '2027-09-01',
+    mock_2710: '2027-10-14',
+    civ_nat9_27: '2027-04-03',
+    civ_loc9_27: '2027-06-19',
+    civ_nat7_1_27: '2027-07-17',
+    civ_nat7_2_27: '2027-10-16',
+    civ_loc7_27: '2027-10-30',
+    tch_kinder_2_27: '2027-01-13',
+    tch_mid_2_27: '2027-01-20',
+    tch_kinder_1_28: '2027-11-06',
+    tch_mid_1_28: '2027-11-20'
+  };
+
+  // Official 2027 Exam Schedule Catalog (verified against official agency announcements as of Dec 2026)
+  // Exams without official 2027 dates yet use tbd: true ("공고 대기") instead of guessed dates!
   const DEFAULT_CUSTOM_EXAMS = [
-    // 수능 & 모의고사 (2028학년도 대비 / 2027년 시행)
-    { id: 'csat_2028', category: 'csat', school: '평가원', title: '2028학년도 대학수학능력시험 (수능)', date: '2027-11-18', endDate: '2027-11-18', memo: '매년 11월 셋째 주 목요일', confirmed: true, link: 'https://www.suneung.re.kr' },
-    { id: 'mock_2703', category: 'csat', school: '서울교육청', title: '2027년 3월 전국연합학력평가', date: '2027-03-25', endDate: '2027-03-25', memo: '고1·2·3 대상 (확정 공고 시 수정)', confirmed: false, link: 'https://www.suneung.re.kr' },
-    { id: 'mock_2706', category: 'csat', school: '평가원', title: '2027년 6월 수능 모의평가', date: '2027-06-03', endDate: '2027-06-03', memo: '고3·N수생 (확정 공고 시 수정)', confirmed: false, link: 'https://www.suneung.re.kr' },
-    { id: 'mock_2709', category: 'csat', school: '평가원', title: '2027년 9월 수능 모의평가', date: '2027-09-01', endDate: '2027-09-01', memo: '고3·N수생 (확정 공고 시 수정)', confirmed: false, link: 'https://www.suneung.re.kr' },
-    { id: 'mock_2710', category: 'csat', school: '서울교육청', title: '2027년 10월 전국연합학력평가', date: '2027-10-14', endDate: '2027-10-14', memo: '고1·2·3 대상 (확정 공고 시 수정)', confirmed: false, link: 'https://www.suneung.re.kr' },
+    // 1. 수능 & 모의고사
+    { id: 'csat_2028', category: 'csat', school: '평가원', title: '2028학년도 대학수학능력시험 (수능)', date: '2027-11-18', endDate: '2027-11-18', memo: '매년 11월 셋째 주 목요일 · 성적통지 12.10', confirmed: true, link: 'https://www.suneung.re.kr' },
+    { id: 'mock_2703', category: 'csat', school: '교육청', title: '2027년 3월 전국연합학력평가', date: '', endDate: '', tbd: true, tbdPeriod: '3월 말 예상', memo: '공고 대기 · 확정 발표 시 [확정일 입력]으로 등록', confirmed: false, link: 'https://www.suneung.re.kr' },
+    { id: 'mock_2706', category: 'csat', school: '평가원', title: '2028학년도 6월 수능 모의평가', date: '', endDate: '', tbd: true, tbdPeriod: '6월 초 예상', memo: '공고 대기 (통상 3월 말 평가원 공고)', confirmed: false, link: 'https://www.suneung.re.kr' },
+    { id: 'mock_2709', category: 'csat', school: '평가원', title: '2028학년도 9월 수능 모의평가', date: '', endDate: '', tbd: true, tbdPeriod: '9월 초 예상', memo: '공고 대기 (통상 6월 평가원 공고)', confirmed: false, link: 'https://www.suneung.re.kr' },
+    { id: 'mock_2710', category: 'csat', school: '교육청', title: '2027년 10월 전국연합학력평가', date: '', endDate: '', tbd: true, tbdPeriod: '10월 중순 예상', memo: '공고 대기 · 고1·2·3 대상', confirmed: false, link: 'https://www.suneung.re.kr' },
 
-    // 공무원 (국가직·지방직 9급·7급, 2027년 시행 기준)
-    { id: 'civ_nat9_27', category: 'civil', school: '인사혁신처', title: '2027 국가직 9급 공채 필기', date: '2027-04-03', endDate: '2027-04-03', memo: '통상 4월 첫째 토요일 (공고 확정 시 수정)', confirmed: false, link: 'https://www.gosi.kr' },
-    { id: 'civ_loc9_27', category: 'civil', school: '경상남도', title: '2027 지방직 9급 공채 필기', date: '2027-06-19', endDate: '2027-06-19', memo: '통상 6월 중순 토요일 (공고 확정 시 수정)', confirmed: false, link: 'https://local.gosi.go.kr' },
-    { id: 'civ_nat7_1_27', category: 'civil', school: '인사혁신처', title: '2027 국가직 7급 1차 필기 (PSAT)', date: '2027-07-17', endDate: '2027-07-17', memo: '통상 7월 중·하순 토요일 (공고 확정 시 수정)', confirmed: false, link: 'https://www.gosi.kr' },
-    { id: 'civ_nat7_2_27', category: 'civil', school: '인사혁신처', title: '2027 국가직 7급 2차 필기 (전문과목)', date: '2027-10-16', endDate: '2027-10-16', memo: '통상 10월 중순 토요일 (공고 확정 시 수정)', confirmed: false, link: 'https://www.gosi.kr' },
-    { id: 'civ_loc7_27', category: 'civil', school: '경상남도', title: '2027 지방직 7급 공채 필기', date: '2027-10-30', endDate: '2027-10-30', memo: '통상 10월 말~11월 초 토요일 (공고 확정 시 수정)', confirmed: false, link: 'https://local.gosi.go.kr' },
+    // 2. 국가직 · 지방직 공무원 (2026.11 인사혁신처 공고 제2026-595호 & 행안부 2026.11.26 공식 확정)
+    { id: 'civ_nat9_27', category: 'civil', school: '인사혁신처', title: '2027 국가직 9급 공채 필기', date: '2027-03-27', endDate: '2027-03-27', memo: '접수 1.25~1.29 · 한국사 한능검(3급↑) 대체 (공고 확정)', confirmed: true, link: 'https://gongmuwon.gosi.kr' },
+    { id: 'civ_loc9_27', category: 'civil', school: '경상남도', title: '2027 지방직 8·9급 공채 필기', date: '2027-06-19', endDate: '2027-06-19', memo: '전국 동시 시행 · 한국사 한능검 대체 (26.11.26 확정)', confirmed: true, link: 'https://local.gosi.go.kr' },
+    { id: 'civ_nat7_1_27', category: 'civil', school: '인사혁신처', title: '2027 국가직 7급 1차 (PSAT 기본)', date: '2027-07-10', endDate: '2027-07-10', memo: 'PSAT 별도 접수 5.17~5.21 · 인사혁신처 공식 확정', confirmed: true, link: 'https://gongmuwon.gosi.kr' },
+    { id: 'civ_nat7_2_27', category: 'civil', school: '인사혁신처', title: '2027 국가직 7급 2차 (전문과목)', date: '2027-10-02', endDate: '2027-10-02', memo: '채용 원서접수 7.12~7.16 · 인사혁신처 공식 확정', confirmed: true, link: 'https://gongmuwon.gosi.kr' },
+    { id: 'civ_loc7_27', category: 'civil', school: '경상남도', title: '2027 지방직 7급 공채 필기', date: '2027-10-16', endDate: '2027-10-16', memo: '전국 동시 시행 · 국어→PSAT 대체 (26.11.26 확정)', confirmed: true, link: 'https://local.gosi.go.kr' },
 
-    // 임용고시 (유치원·초등 / 중등 — 2027학년도 2차 & 2028학년도 1차)
-    { id: 'tch_kinder_2_27', category: 'teacher', school: '경남교육청', title: '2027학년도 유치원·초등 임용 2차', date: '2027-01-13', endDate: '2027-01-15', memo: '수업실연·면접 (확정 공고 확인)', confirmed: false, link: 'https://www.gne.go.kr' },
-    { id: 'tch_mid_2_27', category: 'teacher', school: '경남교육청', title: '2027학년도 중등 임용 2차', date: '2027-01-20', endDate: '2027-01-27', memo: '실기·수업실연·면접 (확정 공고 확인)', confirmed: false, link: 'https://www.gne.go.kr' },
-    { id: 'tch_kinder_1_28', category: 'teacher', school: '경남교육청', title: '2028학년도 유치원·초등 임용 1차', date: '2027-11-06', endDate: '2027-11-06', memo: '통상 11월 첫째/둘째 토요일 (공고 확정 시 수정)', confirmed: false, link: 'https://www.gne.go.kr' },
-    { id: 'tch_mid_1_28', category: 'teacher', school: '경남교육청', title: '2028학년도 중등 임용 1차', date: '2027-11-20', endDate: '2027-11-20', memo: '통상 11월 셋째/넷째 토요일 (공고 확정 시 수정)', confirmed: false, link: 'https://www.gne.go.kr' }
+    // 3. 소방 · 경찰 공무원
+    { id: 'fire_27', category: 'safety', school: '소방청', title: '2027 소방공무원 채용 필기', date: '2027-03-06', endDate: '2027-03-06', memo: '접수 2.1~2.5 · 체력 3월/면접 4월 (26.12.04 사전공고)', confirmed: false, noticeType: 'pre', link: 'https://119gosi.kr' },
+    { id: 'pol_1_27', category: 'safety', school: '경찰청', title: '2027 경찰공무원(순경) 1차 필기', date: '', endDate: '', tbd: true, tbdPeriod: '3월 시행 예상', memo: '2027년 1월 초 경찰청 공고 예정 (26년 1차: 3.14 시행)', confirmed: false, link: 'https://www.police.go.kr' },
+    { id: 'pol_2_27', category: 'safety', school: '경찰청', title: '2027 경찰공무원(순경) 2차 필기', date: '', endDate: '', tbd: true, tbdPeriod: '8월 시행 예상', memo: '2027년 1월 초 경찰청 공고 예정 (26년 2차: 8.22 시행)', confirmed: false, link: 'https://www.police.go.kr' },
+
+    // 4. 임용고시 (경상남도교육청 2027학년도 공식 확정 + 2028학년도 1차 공고 대기)
+    { id: 'tch_kinder_2_27', category: 'teacher', school: '경남교육청', title: '2027학년도 경남 유·초등 임용 2차', date: '2027-01-06', endDate: '2027-01-08', memo: '수업실연·심층면접 (경남교육청 공식 확정)', confirmed: true, link: 'https://www.gne.go.kr' },
+    { id: 'tch_mid_2_27', category: 'teacher', school: '경남교육청', title: '2027학년도 경남 중등 임용 2차', date: '2027-01-20', endDate: '2027-01-21', memo: '실기평가 과목 1.14(목) · 지도안/수업실연/면접 1.20~21 확정', confirmed: true, link: 'https://www.gne.go.kr' },
+    { id: 'tch_kinder_1_28', category: 'teacher', school: '경남교육청', title: '2028학년도 유·초등 임용 1차', date: '', endDate: '', tbd: true, tbdPeriod: '11월 초 예상', memo: '공고 대기 · 2027년 하반기 경남교육청 공고 예정', confirmed: false, link: 'https://www.gne.go.kr' },
+    { id: 'tch_mid_1_28', category: 'teacher', school: '경남교육청', title: '2028학년도 중등 임용 1차', date: '', endDate: '', tbd: true, tbdPeriod: '11월 하순 예상', memo: '공고 대기 · 2027년 하반기 경남교육청 공고 예정', confirmed: false, link: 'https://www.gne.go.kr' },
+
+    // 5. 기사 · 산업기사 · 공인중개사 · 사회복지사 · 한국사능력검정시험 (2027 공식 확정)
+    { id: 'cert_sw1_27', category: 'cert', school: '큐넷', title: '2027 제25회 사회복지사 1급', date: '2027-01-16', endDate: '2027-01-16', memo: '빈자리 접수 1.7~1.8 · 큐넷 공식 확정', confirmed: true, link: 'https://www.q-net.or.kr/site/welfare' },
+    { id: 'cert_eng1_w_27', category: 'cert', school: '큐넷', title: '2027 제1회 기사·산업기사 필기', date: '2027-02-12', endDate: '2027-03-02', memo: '접수 1.18~1.21 · CBT 기간 시행 (발표 3.10)', confirmed: true, link: 'https://www.q-net.or.kr' },
+    { id: 'cert_kh82_27', category: 'cert', school: '국사편찬위', title: '제82회 한국사능력검정시험 (심화)', date: '2027-02-13', endDate: '2027-02-13', memo: '접수 1.12~1.19 · 국가직 9급(3.27) 대체 마지막 회차!', confirmed: true, link: 'https://www.historyexam.go.kr' },
+    { id: 'cert_eng1_p_27', category: 'cert', school: '큐넷', title: '2027 제1회 기사·산업기사 실기', date: '2027-04-17', endDate: '2027-05-04', memo: '접수 3.22~3.25 · 필답형 4.18(일) (최종발표 6.4/6.11)', confirmed: true, link: 'https://www.q-net.or.kr' },
+    { id: 'cert_eng2_w_27', category: 'cert', school: '큐넷', title: '2027 제2회 기사·산업기사 필기', date: '2027-05-07', endDate: '2027-05-26', memo: '접수 4.12~4.15 · CBT 기간 시행 (발표 6.2)', confirmed: true, link: 'https://www.q-net.or.kr' },
+    { id: 'cert_kh83_27', category: 'cert', school: '국사편찬위', title: '제83회 한국사능력검정시험', date: '2027-05-23', endDate: '2027-05-23', memo: '접수 4.20~4.27 · 지방직 9급(6.19) 대체 대비', confirmed: true, link: 'https://www.historyexam.go.kr' },
+    { id: 'cert_eng2_p_27', category: 'cert', school: '큐넷', title: '2027 제2회 기사·산업기사 실기', date: '2027-07-10', endDate: '2027-07-28', memo: '접수 6.15~6.18 · 필답형 7.10(토) (최종발표 9.3/9.10)', confirmed: true, link: 'https://www.q-net.or.kr' },
+    { id: 'cert_kh84_27', category: 'cert', school: '국사편찬위', title: '제84회 한국사능력검정시험', date: '2027-08-07', endDate: '2027-08-07', memo: '접수 7.6~7.13 · 발표 8.20', confirmed: true, link: 'https://www.historyexam.go.kr' },
+    { id: 'cert_eng3_w_27', category: 'cert', school: '큐넷', title: '2027 제3회 기사·산업기사 필기', date: '2027-08-13', endDate: '2027-09-01', memo: '접수 7.20~7.23 · CBT 기간 시행 (발표 9.8)', confirmed: true, link: 'https://www.q-net.or.kr' },
+    { id: 'cert_kh85_27', category: 'cert', school: '국사편찬위', title: '제85회 한국사능력검정시험 (심화)', date: '2027-10-16', endDate: '2027-10-16', memo: '접수 9.6~9.13 · 발표 10.29', confirmed: true, link: 'https://www.historyexam.go.kr' },
+    { id: 'cert_re38_27', category: 'cert', school: '큐넷', title: '2027 제38회 공인중개사 (1·2차)', date: '2027-10-30', endDate: '2027-10-30', memo: '정기접수 8.2~8.6 · 합격발표 12.1 (큐넷 사전공고)', confirmed: true, link: 'https://www.q-net.or.kr/site/junggae' },
+    { id: 'cert_eng3_p_27', category: 'cert', school: '큐넷', title: '2027 제3회 기사·산업기사 실기', date: '2027-10-30', endDate: '2027-11-19', memo: '접수 9.21~9.24 · 필답형 11.6(토)/11.14(일) 분산 시행', confirmed: true, link: 'https://www.q-net.or.kr' },
+    { id: 'cert_kh86_27', category: 'cert', school: '국사편찬위', title: '제86회 한국사능력검정시험 (심화)', date: '2027-11-27', endDate: '2027-11-27', memo: '접수 11.2~11.9 · 발표 12.10', confirmed: true, link: 'https://www.historyexam.go.kr' }
   ];
 
   const exState = {
@@ -7029,20 +7089,53 @@
     redisConfigured: null,
     lastNeisSync: 0,
     syncedSchools: 0,
-    totalSchools: 16
+    totalSchools: 17
   };
 
   const EX_CAT_LABELS = {
     samgye: '🏫 삼계·내서',
     masan_high: '🏫 마산 인문계고',
     csat: '📝 수능·모고',
-    civil: '🏛️ 공무원',
-    teacher: '🎓 임용고시'
+    civil: '🏛️ 국가·지방직',
+    safety: '🚒 소방·경찰',
+    teacher: '🎓 임용고시',
+    cert: '📜 기사·자격증'
   };
+
+  // Non-destructive upgrade: adds new official 2027 exams (소방/경찰/기사/중개사/한능검) & fixes old v4 guessed dates,
+  // while strictly preserving all user-added exams and user-confirmed edits!
+  function mergeOfficialCatalogInto(currentList, forceOverwriteBuiltin = false) {
+    const list = Array.isArray(currentList) ? [...currentList] : [];
+    const byId = new Map();
+    for (const item of list) {
+      if (item && item.id) byId.set(item.id, item);
+    }
+    let changed = false;
+
+    for (const def of DEFAULT_CUSTOM_EXAMS) {
+      const existing = byId.get(def.id);
+      if (!existing) {
+        list.push({ ...def });
+        changed = true;
+      } else {
+        const legacyDate = LEGACY_V4_GUESSED_DATES[def.id];
+        const isUnverifiedLegacy = legacyDate && (!existing.confirmed || existing.date === legacyDate);
+        if (forceOverwriteBuiltin || isUnverifiedLegacy) {
+          const idx = list.findIndex(x => x && x.id === def.id);
+          if (idx >= 0) {
+            list[idx] = { ...def };
+            changed = true;
+          }
+        }
+      }
+    }
+    return { list, changed };
+  }
 
   function loadExLocal() {
     try {
       const raw = localStorage.getItem(EX_STORAGE_KEY);
+      const appliedVer = localStorage.getItem(EX_CATALOG_VER_KEY);
       if (raw) {
         const parsed = JSON.parse(raw);
         exState.customExams = Array.isArray(parsed) ? parsed : JSON.parse(JSON.stringify(DEFAULT_CUSTOM_EXAMS));
@@ -7051,6 +7144,15 @@
         localStorage.setItem(EX_STORAGE_KEY, JSON.stringify(exState.customExams));
       }
       exState.updatedAt = Number(localStorage.getItem(EX_UPDATED_KEY)) || 0;
+
+      if (appliedVer !== EX_CATALOG_VER) {
+        const mig = mergeOfficialCatalogInto(exState.customExams, false);
+        exState.customExams = mig.list;
+        localStorage.setItem(EX_CATALOG_VER_KEY, EX_CATALOG_VER);
+        if (mig.changed) {
+          saveExLocal(Date.now());
+        }
+      }
     } catch (e) {
       exState.customExams = JSON.parse(JSON.stringify(DEFAULT_CUSTOM_EXAMS));
     }
@@ -7061,6 +7163,7 @@
     try {
       localStorage.setItem(EX_STORAGE_KEY, JSON.stringify(exState.customExams));
       localStorage.setItem(EX_UPDATED_KEY, String(exState.updatedAt));
+      localStorage.setItem(EX_CATALOG_VER_KEY, EX_CATALOG_VER);
     } catch (e) {}
   }
 
@@ -7091,19 +7194,24 @@
       exState.neisEvents = Array.isArray(json.neisEvents) ? json.neisEvents : [];
       exState.lastNeisSync = json.lastNeisSync || 0;
       exState.syncedSchools = json.syncedSchools || 0;
-      exState.totalSchools = json.totalSchools || 16;
+      exState.totalSchools = json.totalSchools || 17;
 
       if (json.redisConfigured) {
         if (json.customData && Array.isArray(json.customData.exams)) {
           const rTs = Number(json.customData.updatedAt) || 0;
           if (rTs > exState.updatedAt) {
-            exState.customExams = json.customData.exams;
-            saveExLocal(rTs);
+            const mig = mergeOfficialCatalogInto(json.customData.exams, false);
+            exState.customExams = mig.list;
+            if (mig.changed) {
+              saveExLocal(Date.now());
+              await pushExamsToServer();
+            } else {
+              saveExLocal(rTs);
+            }
           } else if (exState.updatedAt > rTs) {
             await pushExamsToServer();
           }
         } else {
-          // Initialize cloud custom exams once
           await pushExamsToServer();
         }
       }
@@ -7158,12 +7266,16 @@
   }
 
   function getDurationDays(exam) {
+    if (!exam.date) return 0;
     if (exam.examDays && exam.examDays > 0) return exam.examDays;
     const endDate = exam.endDate || exam.date;
     return Math.max(1, diffDays(exam.date, endDate) + 1);
   }
 
   function fmtExamPeriodText(exam) {
+    if (!exam.date || exam.tbd) {
+      return `일정 미확정${exam.tbdPeriod ? ` (${exam.tbdPeriod})` : ' (공고 확인)'}`;
+    }
     const endDate = exam.endDate || exam.date;
     const dur = getDurationDays(exam);
     const calSpan = Math.max(1, diffDays(exam.date, endDate) + 1);
@@ -7179,10 +7291,8 @@
     return `${yearPrefix}${fmtShortMD(exam.date)} (당일)`;
   }
 
-  // Combine NEIS fetched events + Custom/National exams (automatically drop legacy unconfirmed sch_* placeholders)
   function getMergedExams() {
     const filteredCustom = exState.customExams.filter(e => {
-      // Remove legacy v4 guessed school placeholders so NEIS official schedules never conflict!
       if (e.id && e.id.startsWith('sch_') && !e.confirmed) {
         return false;
       }
@@ -7192,6 +7302,16 @@
   }
 
   function getExamStatus(exam, todayStr) {
+    if (!exam.date || exam.tbd) {
+      return {
+        state: 'tbd',
+        startDiff: 9999,
+        endDiff: 9999,
+        label: '공고 대기',
+        sub: exam.tbdPeriod || '일정 확인',
+        pillCls: 'd-gray'
+      };
+    }
     const startDiff = diffDays(todayStr, exam.date);
     const endDate = exam.endDate || exam.date;
     const endDiff = diffDays(todayStr, endDate);
@@ -7221,26 +7341,26 @@
   }
 
   function renderExTopSummary(allExams, todayStr) {
-    const active = allExams
+    const activeDated = allExams
       .map(e => ({ e, st: getExamStatus(e, todayStr) }))
-      .filter(x => x.st.state !== 'past')
+      .filter(x => x.st.state !== 'past' && x.st.state !== 'tbd')
       .sort((a, b) => a.e.date.localeCompare(b.e.date));
 
-    const nextAny = active[0];
+    const nextAny = activeDated[0];
     $('exSumNextDday').textContent = nextAny ? nextAny.st.label : '-';
     $('exSumNextName').textContent = nextAny ? nextAny.e.title : '등록된 예정 시험 없음';
 
-    const nextSamgye = active.find(x => x.e.category === 'samgye' || SAMGYE_SCHOOLS.includes(x.e.school));
+    const nextSamgye = activeDated.find(x => x.e.category === 'samgye' || SAMGYE_SCHOOLS.includes(x.e.school));
     $('exSumSchoolDday').textContent = nextSamgye ? nextSamgye.st.label : '-';
     $('exSumSchoolName').textContent = nextSamgye ? nextSamgye.e.title : 'NEIS 연동 또는 직접 추가';
 
-    const csat = active.find(x => x.e.id === 'csat_2028' || (x.e.category === 'csat' && x.e.title.includes('수능')));
+    const csat = activeDated.find(x => x.e.id === 'csat_2028' || (x.e.category === 'csat' && x.e.title.includes('수능')));
     $('exSumCsatDday').textContent = csat ? csat.st.label : '-';
     $('exSumCsatSub').textContent = csat ? `${fmtDateKor(csat.e.date)}` : '수능 일정 확인';
 
-    const nextPub = active.find(x => x.e.category === 'civil' || x.e.category === 'teacher');
+    const nextPub = activeDated.find(x => x.e.category === 'civil' || x.e.category === 'safety' || x.e.category === 'teacher');
     $('exSumPubDday').textContent = nextPub ? nextPub.st.label : '-';
-    $('exSumPubName').textContent = nextPub ? nextPub.e.title : '공무원·임용 일정 없음';
+    $('exSumPubName').textContent = nextPub ? nextPub.e.title : '공무원·소방·임용 일정 없음';
   }
 
   function renderSchoolChips() {
@@ -7254,7 +7374,7 @@
     const list = exState.cat === 'samgye' ? SAMGYE_SCHOOLS : MASAN_HIGH_SCHOOLS;
     $('exSchoolChipTitle').textContent = exState.cat === 'samgye'
       ? '🏫 삼계·내서 핵심 5개교 빠른 선택'
-      : '🏫 마산 일반 인문계고 13개교 빠른 선택';
+      : '🏫 마산 일반 인문계고 14개교 빠른 선택';
 
     const chips = ['all', ...list];
     $('exSchoolChips').innerHTML = chips.map(sc => `
@@ -7277,7 +7397,6 @@
     renderExTopSummary(allExams, todayStr);
     renderSchoolChips();
 
-    // NEIS status banner inside Tab 6
     const noticeBox = $('exNeisNoticeBox');
     const sideSetup = $('exNeisSetupBox');
     if (exState.neisConfigured === true) {
@@ -7285,15 +7404,21 @@
       noticeBox.innerHTML = `<div class="alert-box alert-green" style="margin-top:0;">✅ <strong>나이스(NEIS) 학사일정 무료 자동 연동 활성</strong> (${exState.syncedSchools}/${exState.totalSchools}개 학교 · 시험 ${exState.neisEvents.length}건 자동 수집${syncTimeStr ? ` · 최근 갱신 ${syncTimeStr}` : ''})</div>`;
       if (sideSetup) {
         sideSetup.className = 'alert-box alert-green';
-        sideSetup.innerHTML = `<strong>✅ NEIS 무료 API 연결 완료!</strong><br>마산 16개 중·고교의 중간·기말고사 학사일정이 12시간마다 자동 업데이트됩니다. 학교가 나이스에 미등록한 경우 <strong>[+ 시험 직접 추가]</strong>로 보완할 수 있습니다.`;
+        sideSetup.innerHTML = `<strong>✅ NEIS 무료 API 연결 완료!</strong><br>마산 17개 중·고교의 중간·기말고사 학사일정이 12시간마다 자동 업데이트됩니다. 학교가 나이스에 미등록한 경우 <strong>[+ 시험 직접 추가]</strong>로 보완할 수 있습니다.`;
       }
     } else if (exState.cat === 'samgye' || exState.cat === 'masan_high') {
-      noticeBox.innerHTML = `<div class="alert-box alert-amber" style="margin-top:0;">💡 <strong>학교별 시험 자동 수집(NEIS) 대기 중:</strong> 우측(모바일은 하단) 안내대로 무료 <code>NEIS_API_KEY</code>만 Vercel에 넣으면 <strong>삼계·내서 5개교 + 마산 인문계고 13개교</strong> 학사일정이 자동 업데이트됩니다. 지금 바로 <strong>[수정]</strong> 또는 <strong>[+ 시험 직접 추가]</strong>로 입력해도 모든 기기에 즉시 동기화됩니다!</div>`;
+      noticeBox.innerHTML = `<div class="alert-box alert-amber" style="margin-top:0;">💡 <strong>학교별 시험 자동 수집(NEIS) 대기 중:</strong> 우측(모바일은 하단) 안내대로 무료 <code>NEIS_API_KEY</code>만 Vercel에 넣으면 <strong>삼계·내서 5개교 + 마산 인문계고 14개교(총 17개교)</strong> 학사일정이 자동 업데이트됩니다.</div>`;
     } else {
       noticeBox.innerHTML = '';
     }
 
     const q = exState.search.trim().toLowerCase();
+    const stateRank = (st) => {
+      if (st.state === 'ongoing' || st.state === 'soon' || st.state === 'upcoming') return 0;
+      if (st.state === 'tbd') return 1;
+      return 2; // past
+    };
+
     let filtered = allExams
       .map(e => ({ e, st: getExamStatus(e, todayStr) }))
       .filter(({ e, st }) => {
@@ -7313,13 +7438,14 @@
         return true;
       })
       .sort((a, b) => {
-        const aPast = a.st.state === 'past' ? 1 : 0;
-        const bPast = b.st.state === 'past' ? 1 : 0;
-        if (aPast !== bPast) return aPast - bPast;
-        return aPast === 0 ? a.e.date.localeCompare(b.e.date) : b.e.date.localeCompare(a.e.date);
+        const ra = stateRank(a.st);
+        const rb = stateRank(b.st);
+        if (ra !== rb) return ra - rb;
+        if (ra === 0) return a.e.date.localeCompare(b.e.date);
+        if (ra === 1) return (a.e.title || '').localeCompare(b.e.title || '');
+        return (b.e.date || '').localeCompare(a.e.date || '');
       });
 
-    // "학교당 다음 시험만 보기": When ON (and no specific single school selected/searched), show only the soonest upcoming exam per school!
     if (exState.onePerSchool && exState.selectedSchool === 'all' && !q) {
       const seenSchools = new Set();
       filtered = filtered.filter(({ e, st }) => {
@@ -7341,11 +7467,16 @@
       const cardCls = `ex-card ${st.state === 'ongoing' ? 'is-ongoing' : (st.state === 'soon' ? 'is-soon' : (st.state === 'past' ? 'is-past' : ''))}`;
       const isNeis = e.source === 'neis';
       const catTag = EX_CAT_LABELS[e.category] || '📆 시험';
-      const statusBadge = isNeis
-        ? `<span class="badge badge-green">NEIS 공식</span>`
-        : (e.confirmed ? `<span class="badge badge-blue">확정</span>` : `<span class="badge badge-amber">예정·공고확인</span>`);
+      let statusBadge = '';
+      if (isNeis) statusBadge = `<span class="badge badge-green">NEIS 공식</span>`;
+      else if (st.state === 'tbd') statusBadge = `<span class="badge badge-amber">📢 공고 대기</span>`;
+      else if (e.noticeType === 'pre') statusBadge = `<span class="badge badge-amber">사전공고</span>`;
+      else if (e.confirmed) statusBadge = `<span class="badge badge-blue">공식 확정</span>`;
+      else statusBadge = `<span class="badge badge-amber">예정·공고확인</span>`;
+
       const dateTxt = fmtExamPeriodText(e);
       const subMemo = [e.grades, e.memo].filter(Boolean).join(' · ');
+      const editBtnLbl = st.state === 'tbd' ? '📅 확정일 입력' : '✏️ 날짜·내용 수정';
 
       return `
         <div class="${cardCls}">
@@ -7358,7 +7489,7 @@
             <div class="ex-card-date">📅 ${dateTxt}</div>
             ${subMemo ? `<div class="ex-card-memo">${escapeHtml(subMemo)}</div>` : ''}
             <div class="ex-card-actions">
-              ${!isNeis ? `<button type="button" class="ex-mini-btn" data-ex-edit="${e.id}">✏️ 날짜·내용 수정</button>` : `<button type="button" class="ex-mini-btn" data-ex-clone="${e.id}">✏️ 직접 수정본 만들기</button>`}
+              ${!isNeis ? `<button type="button" class="ex-mini-btn" data-ex-edit="${e.id}">${editBtnLbl}</button>` : `<button type="button" class="ex-mini-btn" data-ex-clone="${e.id}">✏️ 직접 수정본 만들기</button>`}
               ${e.link ? `<a class="ex-mini-btn" href="${e.link}" target="_blank" rel="noopener noreferrer">공고 확인 ↗</a>` : ''}
             </div>
           </div>
@@ -7403,10 +7534,10 @@
     $('emCategory').value = (exam && exam.category) || (exState.cat !== 'all' ? exState.cat : 'samgye');
     $('emSchool').value = (exam && exam.school) || (exState.selectedSchool !== 'all' ? exState.selectedSchool : '');
     $('emTitle').value = (exam && exam.title) || '';
-    $('emDate').value = (exam && exam.date) || todayISO();
+    $('emDate').value = (exam && exam.date) ? exam.date : (isEdit ? '' : todayISO());
     $('emEndDate').value = (exam && exam.endDate && exam.endDate !== exam.date) ? exam.endDate : '';
     $('emMemo').value = (exam && exam.memo) || '';
-    $('emConfirmed').checked = exam ? !!exam.confirmed : true;
+    $('emConfirmed').checked = exam ? (exam.tbd ? true : !!exam.confirmed) : true;
     $('emBtnDelete').style.display = isEdit ? 'inline-flex' : 'none';
     $('examEditModal').classList.add('open');
   }
@@ -7443,28 +7574,41 @@
     $('exBtnRefreshNeis').addEventListener('click', () => pullExamsFromServer(true));
     $('exSyncStatus').addEventListener('click', () => pullExamsFromServer(true));
 
+    $('exBtnRestoreOfficial').addEventListener('click', async () => {
+      if (!confirm('2027년 공식 확정 일정(국가직·지방직·소방·경찰·임용·기사·공인중개사·한능검)을 최신 기준에 맞춰 반영할까요?\n(직접 추가하신 커스텀 시험 일정은 유지됩니다.)')) return;
+      const mig = mergeOfficialCatalogInto(exState.customExams, true);
+      exState.customExams = mig.list;
+      saveExLocal(Date.now());
+      renderExTab();
+      await pushExamsToServer();
+      showToast('2027 공식 시험일정으로 최신화되었습니다!');
+    });
+
     $('emBtnSave').addEventListener('click', async () => {
       const title = $('emTitle').value.trim();
-      const date = $('emDate').value;
-      if (!title || !date) {
-        showToast('시험명과 시작일을 입력해 주세요.');
+      const date = $('emDate').value.trim();
+      if (!title) {
+        showToast('시험명을 입력해 주세요.');
         return;
       }
       const id = $('emId').value || ('ex_' + Date.now());
-      const endDate = $('emEndDate').value || date;
+      const isTbd = !date;
+      const endDate = isTbd ? '' : ($('emEndDate').value || date);
       const obj = {
         id,
         category: $('emCategory').value,
         school: $('emSchool').value.trim(),
         title,
         date,
-        endDate: endDate < date ? date : endDate,
+        endDate: (!isTbd && endDate < date) ? date : endDate,
+        tbd: isTbd,
         memo: $('emMemo').value.trim(),
-        confirmed: $('emConfirmed').checked
+        confirmed: isTbd ? false : $('emConfirmed').checked
       };
       const idx = exState.customExams.findIndex(x => x.id === id);
       if (idx >= 0) {
         obj.link = exState.customExams[idx].link || '';
+        if (isTbd && exState.customExams[idx].tbdPeriod) obj.tbdPeriod = exState.customExams[idx].tbdPeriod;
         exState.customExams[idx] = obj;
       } else {
         exState.customExams.push(obj);
@@ -7492,9 +7636,9 @@
       const todayStr = todayISO();
       const upcoming = getMergedExams()
         .map(e => ({ e, st: getExamStatus(e, todayStr) }))
-        .filter(x => x.st.state !== 'past')
+        .filter(x => x.st.state !== 'past' && x.st.state !== 'tbd')
         .sort((a, b) => a.e.date.localeCompare(b.e.date))
-        .slice(0, 12);
+        .slice(0, 15);
       const lines = [`[모아스터디카페 주요 시험 D-Day (${fmtDateKor(todayStr)} 기준)]`];
       upcoming.forEach(({ e, st }) => {
         lines.push(`• [${st.label}] ${e.title} (${fmtExamPeriodText(e)})`);
@@ -7508,9 +7652,19 @@
   // =========================================================
   // 8.7. Release Notes ("What's New") First-Visit Update Popup
   // =========================================================
-  const APP_VERSION = 'v5.3';
-  const RN_DISMISSED_KEY = 'moa_whatsnew_dismissed_ver_53';
+  const APP_VERSION = 'v5.4';
+  const RN_DISMISSED_KEY = 'moa_whatsnew_dismissed_ver_54';
   const RN_HIDE_DATE_KEY = 'moa_whatsnew_hide_date';
+
+  function maybeAutoShowReleaseNotes() {
+    try {
+      const dismissedVer = localStorage.getItem(RN_DISMISSED_KEY);
+      const hideDate = localStorage.getItem(RN_HIDE_DATE_KEY);
+      if (dismissedVer !== APP_VERSION && hideDate !== todayISO() && !$('pinLockOverlay').classList.contains('open')) {
+        setTimeout(() => $('releaseModal').classList.add('open'), 320);
+      }
+    } catch (e) {}
+  }
 
   function initReleaseNotesPopup() {
     $('btnOpenReleaseModal').addEventListener('click', () => {
@@ -7529,14 +7683,7 @@
       showToast('확인 완료! 다음 새 업데이트 때 다시 안내해 드립니다.');
     });
 
-    // Auto-show on first visit after update
-    try {
-      const dismissedVer = localStorage.getItem(RN_DISMISSED_KEY);
-      const hideDate = localStorage.getItem(RN_HIDE_DATE_KEY);
-      if (dismissedVer !== APP_VERSION && hideDate !== todayISO() && !$('pinLockOverlay').classList.contains('open')) {
-        setTimeout(() => $('releaseModal').classList.add('open'), 350);
-      }
-    } catch (e) {}
+    maybeAutoShowReleaseNotes();
   }
 
 
@@ -10336,6 +10483,7 @@
       $('pinErrMsg').textContent = '';
       renderPinDots(false);
       showToast('🔓 인증되었습니다!');
+      if (typeof maybeAutoShowReleaseNotes === 'function') maybeAutoShowReleaseNotes();
     } else {
       renderPinDots(true);
       $('pinErrMsg').textContent = '암호가 올바르지 않습니다. 다시 입력해 주세요.';
