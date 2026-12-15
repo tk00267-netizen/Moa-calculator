@@ -4469,10 +4469,10 @@
       </div>
 
       <div class="ai-quick-wrap" id="aiQuickChips">
-        <button type="button" class="ai-quick-chip" data-aiprompt="밤 10시 반쯤 9시간권을 결제한 손님이 새벽 1시 마감으로 초기화됐다며 환불이나 복구를 요청하고 있어요. 어떻게 대응하고 어떤 멘트로 안내하면 좋을까요?">🌙 1시 마감 초기화 응대</button>
-        <button type="button" class="ai-quick-chip" data-aiprompt="1인실에 학생 2명이 같이 들어가서 떠드는 걸 적발했습니다. 기분 상하지 않으면서도 단호하게 2차 경고를 안내하는 카운터 멘트를 작성해 주세요.">🔇 1인실 2인 입실 경고 멘트</button>
-        <button type="button" class="ai-quick-chip" data-aiprompt="1인실 1개월권(15만원)을 10일 쓰고 단순 변심으로 환불 요청하는데, 왜 일할(10만원)이 아니라 1일권 공제(5만원)인지 항의하고 있습니다. 차분하게 설명할 멘트를 알려주세요.">💸 중도 환불 기준 항의 설명</button>
-        <button type="button" class="ai-quick-chip" data-aiprompt="1인실 2개월권(현금 결제)을 20일 사용 후 특실로 업그레이드하고 싶다고 문의가 왔습니다. 차액 계산 방식과 고객 안내 멘트를 정리해 주세요.">🔄 좌석 변경 · 현금가 안내</button>
+        <button type="button" class="ai-quick-chip" data-aiprompt="1인실 2개월권(현금 결제) 고객이 15일 쓰고 단순 변심으로 환불해달라고 할 때, 이 앱 계산기에서 어디로 들어가서 뭘 입력해야 하는지 경로만 딱 알려줘.">🧾 환불 계산기 입력법</button>
+        <button type="button" class="ai-quick-chip" data-aiprompt="100시간권 고객이 기존에 20시간 쓰고 오늘 21:30에 입실했는데 현재 시각 기준으로 총 몇 시간 썼고 남은 시간·환불액이 얼마인지 앱에서 어디에 입력하는지 알려줘.">⏱️ 100시간권 누적시간 입력법</button>
+        <button type="button" class="ai-quick-chip" data-aiprompt="1인실 2개월권(현금가)을 20일 쓰고 특실로 업그레이드할 때 앱에서 현금가 기준으로 차액 계산하는 순서만 짧게 알려줘.">🔄 좌석변경 현금가 입력법</button>
+        <button type="button" class="ai-quick-chip" data-aiprompt="밤 10시 반에 9시간권 결제한 손님이 새벽 1시 마감으로 초기화됐다며 환불·복구를 요청할 때 대응 순서와 고객 안내 멘트만 짧게 알려줘.">🌙 1시 마감 초기화 응대</button>
       </div>
 
       <div id="aiSetupGuide" class="alert-box alert-amber" style="display:none; margin:10px 14px 0; font-size:12px;">
@@ -4487,7 +4487,7 @@
 
       <div class="ai-input-bar">
         <div class="chat-input-row">
-          <textarea id="aiInputText" class="chat-textarea" rows="1" placeholder="예: 100시간권 고객이 20시간 쓰고 환불해달라는데 어떻게 안내할까?"></textarea>
+          <textarea id="aiInputText" class="chat-textarea" rows="1" placeholder="예: 1인실 2개월권 환불하려면 앱에서 어디로 들어가? / 1시 마감 응대 멘트"></textarea>
           <button type="button" class="btn btn-primary btn-sm" id="aiBtnSend" style="min-height:40px; padding:0 15px; background:#6d28d9;">질문</button>
         </div>
       </div>
@@ -10615,7 +10615,7 @@
     messages: [
       {
         role: 'model',
-        text: '안녕하세요! 모아스터디카페 카운터 AI 상담 도우미입니다.\n요금·현금할인·환불 계산, 새벽 1시 마감 응대, 소음·경고 멘트 등 카운터에서 생긴 상황을 편하게 물어보세요.\n\n(※ 회원 실명·전화번호는 제외하고 상황만 입력해 주세요.)',
+        text: '모아스터디카페 AI 카운터 도우미입니다.\n• 앱 사용법 (예: 환불·좌석변경·연장·재고 어디서 뭘 입력하나요?)\n• 카운터 응대 · 요금/환불 계산 · 고객 안내 멘트\n\n핵심만 짧게 답해드립니다. (회원 실명·전화번호 제외)',
         isWelcome: true
       }
     ]

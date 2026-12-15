@@ -1,11 +1,13 @@
-// Vercel Serverless Function (v5.4.2): MOA Study Cafe Dedicated AI Counter Assistant
+// Vercel Serverless Function (v5.4.3): MOA Study Cafe Dedicated AI Counter Assistant
 // Zero external npm dependencies (uses Node.js built-in fetch + Gemini REST API)
-// Includes full MOA Counter App (v5.4) UI navigation map + strict concise/core-only response rules
+// Removes deprecated gemini-2.5-flash-lite & always auto-discovers active Flash models for your API key
 
 const MODEL_CANDIDATES = [
   'gemini-3.5-flash-lite',
+  'gemini-flash-latest',
+  'gemini-flash-lite-latest',
   'gemini-2.5-flash',
-  'gemini-2.5-flash-lite'
+  'gemini-3-flash-preview'
 ];
 
 const MOA_SYSTEM_PROMPT = `당신은 '모아스터디카페 카운터 계산기(v5.4)' 앱 내장 전담 AI 도우미입니다.
@@ -117,12 +119,12 @@ async function discoverFlashModels(apiKey, alreadyTried) {
         Array.isArray(m.supportedGenerationMethods) &&
         m.supportedGenerationMethods.includes('generateContent') &&
         /gemini.*flash/i.test(m.name) &&
-        !/embedding|tts|image|audio|vision|robotics|computer-use|2\.0/i.test(m.name)
+        !/embedding|tts|image|audio|vision|robotics|computer-use|2\.0|2\.5-flash-lite/i.test(m.name)
       )
       .map(m => m.name.replace(/^models\//, ''))
       .filter(name => !alreadyTried.has(name))
       .sort((a, b) => b.localeCompare(a))
-      .slice(0, 3);
+      .slice(0, 5);
   } catch (e) {
     return [];
   }
@@ -187,10 +189,9 @@ module.exports = async function handler(req, res) {
       : [...MODEL_CANDIDATES];
 
     const tried = new Set();
-    let lastErr = '';
+    const errors = [];
     let sawQuotaErr = false;
     let sawAuthErr = false;
-    let allNotFound = true;
 
     async function runQueue(queue) {
       for (const model of queue) {
@@ -206,17 +207,15 @@ module.exports = async function handler(req, res) {
           if (reply) {
             return { ok: true, model, reply };
           }
-          allNotFound = false;
-          lastErr = 'AI 응답이 비어 있습니다. 질문을 조금 다르게 입력해 주세요.';
+          errors.push({ model, status: 200, msg: '응답 텍스트가 비어 있습니다.' });
           continue;
         }
 
         const apiErrMsg = result.json && result.json.error && result.json.error.message
           ? result.json.error.message
           : `HTTP ${result.status}`;
-        lastErr = apiErrMsg;
+        errors.push({ model, status: result.status, msg: apiErrMsg });
 
-        if (result.status !== 404) allNotFound = false;
         if (result.status === 429 || /quota|rate|RESOURCE_EXHAUSTED/i.test(apiErrMsg)) {
           sawQuotaErr = true;
         }
@@ -226,7 +225,8 @@ module.exports = async function handler(req, res) {
             break;
           }
         }
-        if (result.status === 404 || result.status === 429 || result.status === 503) {
+        // Try next candidate on 404 (not available), 429 (quota), 500/503 (temporary overload)
+        if (result.status === 404 || result.status === 429 || result.status === 500 || result.status === 503) {
           continue;
         }
         break;
@@ -236,7 +236,8 @@ module.exports = async function handler(req, res) {
 
     let success = await runQueue(initialQueue);
 
-    if (!success && !sawAuthErr && (allNotFound || sawQuotaErr)) {
+    // Always try dynamically discovered active Flash models if initial candidates failed (except invalid API key)
+    if (!success && !sawAuthErr) {
       const discovered = await discoverFlashModels(apiKey, tried);
       if (discovered.length) {
         success = await runQueue(discovered);
@@ -252,13 +253,14 @@ module.exports = async function handler(req, res) {
       });
     }
 
+    const primaryErr = errors.find(e => e.status !== 404) || errors[0] || { msg: '' };
     let friendlyErr = 'AI 응답을 불러오지 못했습니다.';
-    if (sawAuthErr || /API key not valid|API_KEY_INVALID|permission/i.test(lastErr)) {
+    if (sawAuthErr || /API key not valid|API_KEY_INVALID|permission/i.test(primaryErr.msg)) {
       friendlyErr = 'GEMINI_API_KEY가 올바르지 않습니다. Google AI Studio에서 발급한 키를 다시 확인해 주세요.';
-    } else if (sawQuotaErr || /quota|rate|429|RESOURCE_EXHAUSTED/i.test(lastErr)) {
+    } else if (sawQuotaErr || /quota|rate|429|RESOURCE_EXHAUSTED/i.test(primaryErr.msg)) {
       friendlyErr = '무료 사용량 한도에 잠시 도달했습니다. 1분 뒤 다시 시도해 주세요.';
-    } else if (lastErr) {
-      friendlyErr = `AI 연결 오류: ${lastErr.slice(0, 140)}`;
+    } else if (primaryErr.msg) {
+      friendlyErr = `AI 연결 오류 (${primaryErr.model || 'model'}): ${primaryErr.msg.slice(0, 140)}`;
     }
 
     return res.status(200).json({
